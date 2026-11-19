@@ -1,0 +1,55 @@
+/* Design tokens — Banana Plantation Mapping (spec §7). Use these, never raw hex, in components. */
+:root {
+  /* Color */
+  --bg: #0e1311;
+  --surface: #161d1a;
+  --surface-2: #1d2622;
+  --border: #2a3530;
+  --primary: #1f5c3f;
+  --primary-hover: #2e7d55;
+  --earth: #8a7350;
+  --gold: #c9a227;
+  --demo: #d9a441;
+  --text: #f2f1ec;
+  --text-muted: #a7b0aa;
+  --danger: #e5654f;
+
+  /* Map */
+  --plantation: #7fa650;
+
+  /* Typography */
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.875rem;
+  --fs-3xl: clamp(2.25rem, 5vw, 3.5rem);
+  --fs-hero: clamp(2.5rem, 7vw, 5rem);
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Shape & effects */
+  --radius: 10px;
+  --radius-sm: 6px;
+  --focus-ring: 0 0 0 3px var(--gold);
+  --shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  --header-h: 64px;
+  --content-w: 1200px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur: 250ms;
+}
