@@ -4,3 +4,6 @@ dist/
 .env.local
 .superpowers/
 *.log
+/ChatGPT Image*.png
+/Geospatial_animation*.mp4
+/Banana Plantation Mapping Badge*.png
