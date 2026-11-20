@@ -114,6 +114,14 @@ variable: anything starting with `VITE_` is visible in the browser.
 When verified MAO data is ready, upload it through the portal and approve it there. Only approved
 data appears on the public map, and the mock files stay separate.
 
+**What the demo map shows:** 32 sample plantation areas in 17 barangays. Several barangays have
+2 to 4 areas (Lombog has 4). Each barangay name shows its count, for example *"4 plantation
+areas"*. Each area is coloured by its **banana variety** (Lakatan, Saba (Cardaba), Latundan or
+Cavendish), as explained in the legend. Varieties are assigned at random to the samples, so
+they say nothing about where varieties actually grow. Click a barangay to list its areas; click
+an area to see its variety. Records from the database don't carry a variety yet, so they show
+grey as *Not recorded*.
+
 To regenerate the sample polygons (same result every time, fixed seed):
 
 ```powershell
