@@ -28,7 +28,7 @@ export default function MapPage() {
     let alive = true
     Promise.all([getBoundaries(), getPublicPlantations()])
       .then(([b, plantations]) => alive && setData({ ...b, plantations }))
-      .catch((e) => alive && setError(e.message))
+      .catch((e) => alive && setError(`Could not load map data: ${e.message}`))
     return () => {
       alive = false
     }
@@ -42,8 +42,14 @@ export default function MapPage() {
     }
     const feature = data.barangays.features.find((f) => f.properties.psgc_code === selection.id)
     if (!feature) return null
-    const plantationCount = data.plantations.features.filter((f) => f.properties.barangay_psgc === selection.id).length
-    return { type: 'barangay', feature, plantationCount }
+    const inBarangay = data.plantations.features.filter((f) => f.properties.barangay_psgc === selection.id)
+    return {
+      type: 'barangay',
+      feature,
+      plantationCount: inBarangay.length,
+      // The whole sample layer is demo data, so a count of it is demo-derived even when zero.
+      countIsDemo: data.plantations.features.some((f) => f.properties.is_demo),
+    }
   }, [selection, data])
 
   const hasDemo = data?.plantations.features.some((f) => f.properties.is_demo) ?? true
@@ -61,6 +67,7 @@ export default function MapPage() {
           flyTarget={flyTarget}
           onReady={() => setReady(true)}
           onSatelliteStatus={setSatelliteAvailable}
+          onMapError={setError}
         />
 
         {hasDemo && (

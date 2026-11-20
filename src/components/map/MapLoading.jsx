@@ -3,7 +3,7 @@ export default function MapLoading({ error }) {
   return (
     <div className="map-loading" role={error ? 'alert' : 'status'}>
       {error ? (
-        <p>Could not load map data: {error}</p>
+        <p>{error}</p>
       ) : (
         <>
           <span className="map-loading__spinner" aria-hidden="true" />

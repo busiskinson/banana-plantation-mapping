@@ -40,7 +40,8 @@ export default function AboutPage() {
         </section>
 
         <section className="content-section reveal" aria-labelledby="flow-h">
-          <h2 id="flow-h">From upload to public map</h2>
+          <h2 id="flow-h">{about.workflowTitle}</h2>
+          <p className="content-note">{about.workflowNote}</p>
           <ol className="steps">
             {about.workflow.map((s, i) => (
               <li key={s.title} className="step">

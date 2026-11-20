@@ -70,6 +70,7 @@ export default function InfoPanel({ selection, onClose }) {
             </Row>
             <Row label="Sample plantation areas">{String(selection.plantationCount ?? 0)}</Row>
           </dl>
+          {selection.countIsDemo && <DemoDataBadge className="info-panel__badge" />}
           <p className="info-panel__note">Boundary: NAMRIA / PSA via OCHA HDX (CC BY-IGO).</p>
         </>
       )}

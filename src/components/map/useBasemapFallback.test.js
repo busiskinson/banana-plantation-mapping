@@ -49,6 +49,16 @@ test('recovers when satellite tiles arrive after a slow start', () => {
   expect(result.current.satelliteAvailable).toBe(true)
 })
 
+test('reports offline when tiles start failing after some loaded (cached tiles, then no internet)', () => {
+  const map = fakeMap()
+  const { result } = renderHook(() => useBasemapFallback(map, { timeoutMs: 8000 }))
+  act(() => map.emit('data', { sourceId: 'satellite', tile: {}, dataType: 'source' }))
+  act(() => {
+    for (let i = 0; i < 3; i++) map.emit('error', { sourceId: 'satellite', error: new Error('net') })
+  })
+  expect(result.current.satelliteAvailable).toBe(false)
+})
+
 test('stays on satellite once a tile has loaded', () => {
   const map = fakeMap()
   const { result } = renderHook(() => useBasemapFallback(map, { timeoutMs: 8000 }))

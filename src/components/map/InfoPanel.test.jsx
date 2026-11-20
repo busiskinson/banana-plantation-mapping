@@ -48,6 +48,12 @@ test('barangay details show the name, PSGC code and sample plantation count', ()
   expect(screen.getByText('2')).toBeInTheDocument()
 })
 
+test('a barangay count derived from demonstration data carries the demo badge', () => {
+  setWidth(false)
+  render(<InfoPanel selection={{ ...barangay, countIsDemo: true }} onClose={() => {}} />)
+  expect(screen.getByText('Demonstration data')).toBeInTheDocument()
+})
+
 test('on a phone the panel is a closable bottom sheet', () => {
   setWidth(true)
   const onClose = vi.fn()

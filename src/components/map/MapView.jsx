@@ -35,9 +35,19 @@ const VIS_LAYERS = {
  *   flyTarget: { bbox: number[], key: number } | null,
  *   onReady: () => void,
  *   onSatelliteStatus: (available: boolean) => void,
+ *   onMapError: (message: string) => void,
  * }} props
  */
-export default function MapView({ data, visibility, selection, onSelect, flyTarget, onReady, onSatelliteStatus }) {
+export default function MapView({
+  data,
+  visibility,
+  selection,
+  onSelect,
+  flyTarget,
+  onReady,
+  onSatelliteStatus,
+  onMapError,
+}) {
   const containerRef = useRef(null)
   const [map, setMap] = useState(null)
   // Readiness is tied to a specific map instance, so a re-created map (React StrictMode
@@ -52,21 +62,32 @@ export default function MapView({ data, visibility, selection, onSelect, flyTarg
   const { satelliteAvailable } = useBasemapFallback(map)
 
   // Latest callbacks without re-binding map listeners.
-  const cb = useRef({ onSelect, onReady, onSatelliteStatus })
+  const cb = useRef({ onSelect, onReady, onSatelliteStatus, onMapError })
   useEffect(() => {
-    cb.current = { onSelect, onReady, onSatelliteStatus }
+    cb.current = { onSelect, onReady, onSatelliteStatus, onMapError }
   })
 
   // Create the map once.
   useEffect(() => {
-    const m = new maplibregl.Map({
-      container: containerRef.current,
-      style: buildMapStyle({ satellite: true }),
-      bounds: BOHOL_BOUNDS,
-      attributionControl: false,
-      dragRotate: false,
-      pitchWithRotate: false,
-    })
+    let m
+    try {
+      m = new maplibregl.Map({
+        container: containerRef.current,
+        style: buildMapStyle({ satellite: true }),
+        bounds: BOHOL_BOUNDS,
+        attributionControl: false,
+        dragRotate: false,
+        pitchWithRotate: false,
+      })
+    } catch (err) {
+      // Typically no WebGL (old browser, disabled graphics acceleration). Show a message
+      // instead of letting the error unmount the whole app.
+      console.error(err)
+      cb.current.onMapError?.(
+        "This browser can't display the interactive map (WebGL is unavailable). Try another browser or enable hardware acceleration.",
+      )
+      return undefined
+    }
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right')
     m.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
     // 'style.load' (not 'load'): add our layers as soon as the style is parsed instead of
@@ -76,6 +97,8 @@ export default function MapView({ data, visibility, selection, onSelect, flyTarg
     const syncLabelZoom = () => m.getContainer().classList.toggle('labels-zoomed-out', m.getZoom() < LABEL_MIN_ZOOM)
     m.on('zoom', syncLabelZoom)
     m.on('style.load', syncLabelZoom)
+    // Stores the external MapLibre instance created above (sync with an external system).
+    // oxlint-disable-next-line react/set-state-in-effect
     setMap(m)
     return () => {
       markersRef.current.forEach((mk) => mk.remove())
