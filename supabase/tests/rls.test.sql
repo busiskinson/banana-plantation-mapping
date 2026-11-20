@@ -1,4 +1,6 @@
 -- pgTAP permission tests (spec §6.3, Plan 2a Task 2). Leaves no changes: everything rolls back.
+-- Public-view counts are scoped to this test's own 'T-…' records, so real data in the database
+-- doesn't affect the result.
 -- Each check runs in a DO block: impersonate a user (SET LOCAL ROLE + request.jwt.claims),
 -- act, RESET ROLE, then record a pgTAP line in the temp table `tap` as postgres.
 -- Throwaway users (never real accounts):
@@ -39,7 +41,7 @@ begin
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   execute 'set local role anon';
   select count(*) into n from public.datasets;
-  select count(*) into m from public.public_plantations;
+  select count(*) into m from public.public_plantations where plantation_code like 'T-%';
   execute 'reset role';
   insert into tap (line) values (ok(n = 0, 'anon cannot read datasets'));
   insert into tap (line) values (ok(m = 0, 'anon sees no unapproved plantations'));
@@ -109,7 +111,7 @@ declare n int;
 begin
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   execute 'set local role anon';
-  select count(*) into n from public.public_plantations;
+  select count(*) into n from public.public_plantations where plantation_code like 'T-%';
   execute 'reset role';
   insert into tap (line) values (ok(n = 1, 'anon sees approved, published plantations'));
 end $$;
@@ -160,7 +162,7 @@ begin
   execute 'reset role';
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   execute 'set local role anon';
-  select count(*) into n from public.public_plantations;
+  select count(*) into n from public.public_plantations where plantation_code like 'T-%';
   execute 'reset role';
   insert into tap (line) values (ok(
     (select status = 'ARCHIVED' and not is_published from public.datasets where id = orig) and n = 1,
@@ -187,18 +189,19 @@ begin
 end $$;
 
 -- 16–17: demo rows are public only when show_demo_data is on.
-update public.datasets set is_demo = true where status = 'APPROVED';
-update public.plantation_areas set is_demo = true where status = 'APPROVED';
+update public.app_settings set value = 'false'::jsonb where key = 'show_demo_data';
+update public.datasets set is_demo = true where status = 'APPROVED' and name = 'Test revision';
+update public.plantation_areas set is_demo = true where dataset_id in (select id from public.datasets where name = 'Test revision');
 do $$
 declare off_n int; on_n int;
 begin
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   execute 'set local role anon';
-  select count(*) into off_n from public.public_plantations;
+  select count(*) into off_n from public.public_plantations where plantation_code like 'T-%';
   execute 'reset role';
   update public.app_settings set value = 'true'::jsonb where key = 'show_demo_data';
   execute 'set local role anon';
-  select count(*) into on_n from public.public_plantations;
+  select count(*) into on_n from public.public_plantations where plantation_code like 'T-%';
   execute 'reset role';
   insert into tap (line) values (ok(off_n = 0, 'demo rows are hidden from the public by default'));
   insert into tap (line) values (ok(on_n = 1, 'demo rows appear when show_demo_data is on'));

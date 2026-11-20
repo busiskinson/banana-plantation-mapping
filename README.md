@@ -10,10 +10,17 @@ Guindulman, Bohol, Philippines. It's a thesis prototype.
 - **Plan 1:** the cinematic home page, the Research and About pages, and the interactive GIS map
   viewer (works offline with demonstration data).
 - **Plan 2a:** Supabase login, upload with validation and preview, approve/reject, and a portal with
-  Overview, Upload, Verification and Plantation Records. See [Supabase setup](#supabase-setup)
-  and [Using the portal](#using-the-portal).
+  Overview, Upload, Verification and Plantation Records.
+- **Plan 2b:**
+  - admins create accounts in the portal (temporary password, changed at first sign-in), with
+    Users and System Settings screens;
+  - Account Settings;
+  - Reports with CSV download;
+  - Activity History;
+  - **My submissions**, where rejected data can be fixed and resubmitted.
 
-**Next (Plan 2b):** Reports, Activity History, admin user and layer management, account settings.
+See [Supabase setup](#supabase-setup), [Managing accounts](#managing-accounts) and
+[Using the portal](#using-the-portal).
 
 ---
 
@@ -153,31 +160,31 @@ There is no public sign-up. Accounts are created in the dashboard.
 A new account with no role sees *"Your account is waiting for an administrator to assign a
 role."* That's expected.
 
-### 3. Add the Municipal Agriculturist
+You only need the dashboard for this **first** admin. Everyone else is added from the portal (see
+[Managing accounts](#managing-accounts)).
 
-1. Create their user the same way (step 2.1).
-2. Copy their **User UID** from the Users list.
-3. While signed in to the dashboard, run this in the SQL Editor:
+### 3. Turn off public sign-ups (recommended)
 
-   ```sql
-   update public.profiles set role = 'agriculturist' where id = 'THEIR-USER-UID';
-   ```
+In the Supabase dashboard, open **Authentication → Sign In / Providers** and switch off **Allow
+new users to sign up**.
 
-   (A role-management screen comes in Plan 2b.)
+Strangers who sign themselves up would get no role and see nothing, but turning sign-ups off
+keeps the system clean. Admin-created accounts still work, because the Edge Function creates
+them directly.
+
+Optional: under **Authentication → Attack Protection**, turn on *leaked password protection* if
+your plan offers it.
 
 ### 4. Show approved data on the public map
 
-Set `VITE_DATA_MODE=supabase` in `.env.local` and restart `npm run dev`. The public map now
-shows **approved and published** records only.
+1. Set `VITE_DATA_MODE=supabase` in `.env.local`.
+2. Restart `npm run dev`.
 
-Demo uploads (data source *Demonstration data*) are hidden from the public by default. To show
-them, still labelled as demonstration data, run:
+The public map now shows **approved and published** records only.
 
-```sql
-update public.app_settings set value = 'true'::jsonb where key = 'show_demo_data';
-```
-
-Use `'false'::jsonb` to hide them again.
+Demo uploads (data source *Demonstration data*) are hidden from the public by default. An admin
+can show them, still labelled as demonstration data, with the switch in **Portal → System
+Settings**.
 
 ### 5. Free-tier pause
 
@@ -186,9 +193,31 @@ the dashboard and click **Restore project**. It takes a minute or two.
 
 ### Database tests
 
-`supabase/tests/*.sql` are pgTAP tests that check every permission rule (19 checks in
-`rls.test.sql`). Paste a file into the SQL Editor and click **Run**. Each line should start with
-`ok`. They roll back and leave no data behind.
+`supabase/tests/*.sql` are pgTAP tests that check every permission rule. For example,
+`rls.test.sql` has 19 checks and `portal_completion.test.sql` has 14.
+
+Paste a file into the SQL Editor and click **Run**. Each line should start with `ok`. They roll
+back and leave no data behind.
+
+---
+
+## Managing accounts
+
+**Admins create accounts in the portal.** There is no public sign-up.
+
+1. Go to **Portal → Users → New account**.
+2. Enter the person's full name, email and role.
+3. Enter a temporary password (8 or more characters), or click **Generate**.
+4. Click **Create account**, then give the person the temporary password privately.
+5. The person signs in at `/login`. They are taken to **Account Settings** with *"Please set a new
+   password before continuing."* Until they change it, every other portal page sends them back
+   there.
+6. On **Users**, an admin can change a person's role or untick **Active** to remove their access.
+   Admins can't change their own role or deactivate themselves.
+
+Account creation runs in a small Supabase **Edge Function** (`supabase/functions/admin-create-user`).
+It checks that the caller is an active admin, and it uses Supabase's secret key, which lives
+only on Supabase's servers and is never in this project or the browser.
 
 ---
 
@@ -199,7 +228,13 @@ the dashboard and click **Restore project**. It takes a minute or two.
 | **Overview** | Totals for approved data, plus pending and rejected counts. Demo data is labelled. |
 | **Upload Data** | Choose a GeoJSON, CSV (with a `wkt` polygon column), zipped Shapefile, KML or KMZ file. Every feature is checked: polygon, inside Guindulman, a real barangay that contains it, and a `date_collected` in YYYY-MM-DD. Problems are listed per row and marked red on the map. *Submit for review* only works when there are no errors. |
 | **Verification** | Pending datasets with a map and table. **Approve** publishes the dataset. **Reject** needs a reason. Approving your own upload is allowed and recorded as *self-approved*. |
+| **My submissions** | Your rejected (or unsubmitted) datasets with the reviewer's reason. Edit a record's code, date or remarks and click **Resubmit**. To change a polygon or its barangay, fix the file in QGIS and upload it again. |
 | **Plantation Records** | Every plantation area, filterable by status. |
+| **Reports** | Area by barangay (chart and table), datasets by status, and a dataset list, each with **Download CSV**. Demonstration data is left out unless you tick *Include demonstration data*. Accuracy shows *"Accuracy assessment data has not yet been provided."* until real results exist. |
+| **Activity History** | Every upload, review and account change, with who did it and when, newest first. |
+| **Account Settings** | Change your display name and password. |
+| **Users** *(admins)* | Create accounts, change roles, and activate or deactivate access. |
+| **System Settings** *(admins)* | Show or hide demonstration data on the public map. |
 
 **Sample files** for demonstrating uploads are in `public/demo-uploads/`. Each one is clearly
 marked DEMO:
@@ -254,11 +289,14 @@ the portal understands the shortened names (`date_colle`, `plantation`).
 
 ## Known limitations
 
-- **Plan 2b, not built yet:**
-  - Reports and Activity History pages;
-  - user and role management screens (roles are set with one SQL line for now);
-  - editing records.
-- The portal and `supabase` mode need internet.
+- **The portal and `supabase` mode need internet.** Mock mode (the public site and map) works
+  offline.
+- **Map layers can't be configured from the portal.** The public map's layers are fixed in code
+  (a deliberate scope decision).
+- **Editing in the portal is limited** to the code, date and remarks of rejected or draft
+  records. Polygon changes go through a corrected upload.
+- **Accuracy assessment figures can't be entered yet.** They appear once real validation
+  results are provided.
 - The hero video plays normally rather than scrubbing with scroll. Smooth scrubbing would need
   the video re-encoded.
 - Satellite imagery needs internet the first time it's viewed.
