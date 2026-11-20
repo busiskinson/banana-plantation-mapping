@@ -17,6 +17,7 @@ export default function SiteFooter() {
             <li><Link to="/research">Research</Link></li>
             <li><Link to="/map">Map Viewer</Link></li>
             <li><Link to="/about">About the System</Link></li>
+            <li><Link to="/login">Staff sign-in</Link></li>
           </ul>
         </nav>
         <p className="site-footer__credits">
