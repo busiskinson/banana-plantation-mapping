@@ -4,5 +4,23 @@
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/pages/**", "src/components/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/data/mock/*", "**/data/mock/**"],
+                "message": "UI must not import mock data directly. Use src/services/* instead."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }
