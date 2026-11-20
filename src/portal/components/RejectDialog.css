@@ -3,13 +3,18 @@
   inset: 0;
   z-index: 100;
   display: grid;
-  place-items: center;
+  /* "safe" keeps a dialog taller than the window from being cut off at the top/bottom. */
+  place-items: safe center;
   padding: var(--space-4);
   background: rgb(0 0 0 / 0.6);
+  overflow-y: auto;
 }
 
 .dialog {
   width: min(480px, 100%);
+  /* On short windows the dialog scrolls instead of hiding its buttons below the edge. */
+  max-height: calc(100dvh - 2 * var(--space-4));
+  overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: calc(var(--radius) * 1.4);
@@ -35,6 +40,13 @@
   justify-content: flex-end;
   gap: var(--space-3);
   flex-wrap: wrap;
+  /* Always visible, even when the dialog content scrolls on a short window. */
+  position: sticky;
+  bottom: calc(-1 * var(--space-5));
+  margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
+  padding: var(--space-3) var(--space-5) var(--space-5);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
 }
 
 .btn-danger {
