@@ -10,6 +10,7 @@ vi.mock('../lib/supabase.js', () => ({
 }))
 
 const { default: LoginPage } = await import('./LoginPage.jsx')
+const { default: RequireRole } = await import('../auth/RequireRole.jsx')
 
 function renderLogin(signIn, from = '/portal/verification') {
   return render(
@@ -37,11 +38,56 @@ test('explains what is missing when Supabase is not configured', () => {
   supabaseState.configured = true
 })
 
-test('after signing in, returns to the page the user was trying to open', async () => {
+test('submits the email and password to signIn', async () => {
   const signIn = vi.fn().mockResolvedValue({})
   renderLogin(signIn)
   await fillAndSubmit()
   expect(signIn).toHaveBeenCalledWith('agri@example.test', 'not-a-real-password')
+})
+
+test('waits for the profile: navigates only once the session reports signed in', async () => {
+  // Realistic order: signIn resolves first, the auth state (with role) arrives a moment later.
+  const { useState } = await import('react')
+  function Harness() {
+    const [status, setStatus] = useState('signedOut')
+    const signIn = vi.fn(async () => {
+      setTimeout(() => setStatus('signedIn'), 30)
+      return {}
+    })
+    return (
+      <AuthContext.Provider value={{ status, user: null, profile: status === 'signedIn' ? { role: 'admin' } : null, signIn, signOut: vi.fn() }}>
+        <MemoryRouter initialEntries={[{ pathname: '/login', state: { from: { pathname: '/portal/verification' } } }]}>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route
+              path="/portal/verification"
+              element={
+                <RequireRole roles={['agriculturist', 'admin']}>
+                  <p>verification page</p>
+                </RequireRole>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      </AuthContext.Provider>
+    )
+  }
+  render(<Harness />)
+  await fillAndSubmit()
+  expect(await screen.findByText('verification page')).toBeInTheDocument()
+})
+
+test('an already signed-in visitor to /login goes straight on', async () => {
+  render(
+    <AuthContext.Provider value={{ status: 'signedIn', user: { id: 'u' }, profile: { role: 'admin' }, signIn: vi.fn(), signOut: vi.fn() }}>
+      <MemoryRouter initialEntries={[{ pathname: '/login', state: { from: { pathname: '/portal/verification' } } }]}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/portal/verification" element={<p>verification page</p>} />
+        </Routes>
+      </MemoryRouter>
+    </AuthContext.Provider>,
+  )
   expect(await screen.findByText('verification page')).toBeInTheDocument()
 })
 

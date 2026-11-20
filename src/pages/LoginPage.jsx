@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { LockKeyhole } from 'lucide-react'
 import useAuth from '../auth/useAuth.js'
@@ -6,7 +6,7 @@ import { getSupabase } from '../lib/supabase.js'
 import './LoginPage.css'
 
 export default function LoginPage() {
-  const { signIn } = useAuth()
+  const { signIn, status } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const configured = !!getSupabase()
@@ -14,6 +14,13 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
+  const target = location.state?.from?.pathname ?? '/portal'
+
+  // Navigate only once the session (and the profile with its role) has loaded. signIn() resolves
+  // before that, and leaving early would bounce straight back here from the role guard.
+  useEffect(() => {
+    if (status === 'signedIn') navigate(target, { replace: true })
+  }, [status, target, navigate])
 
   const onSubmit = async (e) => {
     e.preventDefault()
@@ -21,11 +28,7 @@ export default function LoginPage() {
     setError(null)
     const result = await signIn(email.trim(), password)
     setBusy(false)
-    if (result.error) {
-      setError(result.error)
-      return
-    }
-    navigate(location.state?.from?.pathname ?? '/portal', { replace: true })
+    if (result.error) setError(result.error)
   }
 
   return (
