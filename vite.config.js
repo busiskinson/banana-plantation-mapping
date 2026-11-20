@@ -12,5 +12,8 @@ export default defineConfig({
     globals: true,
     css: false,
     testTimeout: 15000,
+    // Tests must not depend on the developer's .env.local (or hit the live database):
+    // always run the data service in mock mode unless a test asks for 'supabase' explicitly.
+    env: { VITE_DATA_MODE: 'mock' },
   },
 })
