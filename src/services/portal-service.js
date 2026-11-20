@@ -141,3 +141,19 @@ export async function getPortalStats(client = getSupabase()) {
     hasDemo,
   }
 }
+
+// ── Account ──
+export async function changePassword(password, client = getSupabase()) {
+  const { error } = await need(client).auth.updateUser({ password })
+  if (error) throw new Error(error.message)
+}
+
+export function clearPasswordChangeFlag(client = getSupabase()) {
+  return run(need(client).rpc('clear_password_change_flag'))
+}
+
+export async function updateMyName(fullName, client = getSupabase()) {
+  const c = need(client)
+  const { data: auth } = await c.auth.getUser()
+  return run(c.from('profiles').update({ full_name: fullName.trim() }).eq('id', auth.user.id))
+}

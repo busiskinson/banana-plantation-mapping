@@ -12,6 +12,7 @@ import OverviewPage from './portal/pages/OverviewPage.jsx'
 import UploadPage from './portal/pages/UploadPage.jsx'
 import VerificationPage from './portal/pages/VerificationPage.jsx'
 import RecordsPage from './portal/pages/RecordsPage.jsx'
+import AccountPage from './portal/pages/AccountPage.jsx'
 
 export default function App() {
   return (
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="upload" element={<UploadPage />} />
         <Route path="verification" element={<VerificationPage />} />
         <Route path="records" element={<RecordsPage />} />
+        <Route path="account" element={<AccountPage />} />
       </Route>
     </Routes>
   )
