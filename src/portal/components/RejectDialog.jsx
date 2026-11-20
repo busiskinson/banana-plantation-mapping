@@ -5,20 +5,23 @@ import './RejectDialog.css'
  * Asks for the reason before a rejection. (The database refuses blank reasons too.)
  * @param {{ open: boolean, datasetName: string, busy?: boolean, onConfirm: (reason: string) => void, onCancel: () => void }} props
  */
-export default function RejectDialog({ open, datasetName, busy = false, onConfirm, onCancel }) {
+export default function RejectDialog({ open, ...props }) {
+  // The body mounts fresh each time the dialog opens, so a previous reason never carries over.
+  return open ? <RejectDialogBody {...props} /> : null
+}
+
+function RejectDialogBody({ datasetName, busy = false, onConfirm, onCancel }) {
   const [reason, setReason] = useState('')
   const titleId = useId()
   const fieldRef = useRef(null)
 
   useEffect(() => {
-    if (!open) return undefined
     fieldRef.current?.focus()
     const onKey = (e) => e.key === 'Escape' && onCancel()
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [open, onCancel])
+  }, [onCancel])
 
-  if (!open) return null
   const trimmed = reason.trim()
 
   return (

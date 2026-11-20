@@ -13,7 +13,11 @@ export function fakeSupabase({ tables = {}, rpc = {}, userId = 'user-1', upload 
   const builder = (table) => {
     const record = { table, chain: [] }
     calls.from.push(record)
-    const result = () => Promise.resolve({ data: null, error: null, ...tables[table] })
+    // A table entry may be a function of the recorded chain (e.g. to return different pages per .range()).
+    const result = () => {
+      const entry = typeof tables[table] === 'function' ? tables[table](record.chain) : tables[table]
+      return Promise.resolve({ data: null, error: null, ...entry })
+    }
     const proxy = new Proxy(
       {},
       {

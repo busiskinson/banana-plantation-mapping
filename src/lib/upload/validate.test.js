@@ -96,3 +96,15 @@ test('toRpcFeatures maps barangay names to PSGC codes and keeps extra columns', 
     variety: 'Lakatan',
   })
 })
+
+test('real longitude/latitude outside the Philippines gets its own message', () => {
+  expect(run([feat(ok, square(2.35, 48.85))]).rows[0].errors).toContain('Coordinates are outside the Philippines.')
+})
+
+test('a file column cannot override the resolved barangay code, and "Remarks" is kept', () => {
+  const r = run([feat({ ...ok, plantation_code: 'B-8', barangay_psgc: 'PH9999999999', Remarks: 'checked on site' })])
+  const props = toRpcFeatures(r.rows, boundaries.barangays).features[0].properties
+  expect(props.barangay_psgc).toBe('PH0701223002')
+  expect(props.remarks).toBe('checked on site')
+  expect(props).not.toHaveProperty('Remarks')
+})

@@ -17,6 +17,18 @@ async function run(promise) {
   return data
 }
 
+const PAGE_SIZE = 1000 // PostgREST's default row cap
+
+/** Fetches every row of a query in 1000-row pages (the API silently stops at 1000 otherwise). */
+export async function fetchAllPages(buildQuery) {
+  const rows = []
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const page = (await run(buildQuery().range(from, from + PAGE_SIZE - 1))) ?? []
+    rows.push(...page)
+    if (page.length < PAGE_SIZE) return rows
+  }
+}
+
 /** @returns {Promise<Array<{ id: string, name: string, type: string }>>} */
 export function listDataSources(client = getSupabase()) {
   return run(need(client).from('data_sources').select('id, name, type').order('name'))
@@ -92,8 +104,13 @@ export async function listDatasets({ status } = {}, client = getSupabase()) {
     data_source_name: data_source?.name ?? null,
     feature_count: plantation_areas?.length ?? 0,
     total_area_ha: round2((plantation_areas ?? []).reduce((s, p) => s + Number(p.area_ha), 0)),
-    self_review: approval_history?.length ? approval_history[approval_history.length - 1].self_review : null,
+    self_review: latestDecision(approval_history)?.self_review ?? null,
   }))
+}
+
+function latestDecision(history) {
+  if (!history?.length) return null
+  return [...history].sort((a, b) => String(a.decided_at).localeCompare(String(b.decided_at))).at(-1)
 }
 
 /** @returns {Promise<GeoJSON.FeatureCollection>} */
@@ -106,12 +123,16 @@ export async function getDatasetFeatures(id, client = getSupabase()) {
 }
 
 export async function listPlantationRecords({ status } = {}, client = getSupabase()) {
-  let q = need(client)
-    .from('plantation_areas')
-    .select('id, plantation_code, area_ha, date_collected, status, is_demo, barangay:barangays(name), dataset:datasets(name, data_source:data_sources(name))')
-    .order('plantation_code')
-  if (status) q = q.eq('status', status)
-  const rows = (await run(q)) ?? []
+  const c = need(client)
+  const rows = await fetchAllPages(() => {
+    let q = c
+      .from('plantation_areas')
+      .select('id, plantation_code, area_ha, date_collected, status, is_demo, barangay:barangays(name), dataset:datasets(name, data_source:data_sources(name))')
+      .order('plantation_code')
+      .order('id')
+    if (status) q = q.eq('status', status)
+    return q
+  })
   return rows.map(({ barangay, dataset, ...r }) => ({
     ...r,
     area_ha: Number(r.area_ha),
@@ -221,4 +242,20 @@ export async function getReportData({ includeDemo = false } = {}, client = getSu
 // ── Activity ──
 export function getActivity({ limit = 50, offset = 0, action = null } = {}, client = getSupabase()) {
   return run(need(client).rpc('get_activity', { p_limit: limit, p_offset: offset, p_action: action }))
+}
+
+// ── My submissions (fix & resubmit) ──
+export function listMySubmissions(client = getSupabase()) {
+  return run(need(client).rpc('list_my_submissions'))
+}
+
+export function updatePlantation(id, { plantationCode, dateCollected, remarks }, client = getSupabase()) {
+  return run(
+    need(client).rpc('update_plantation', {
+      p_id: id,
+      p_plantation_code: plantationCode,
+      p_date_collected: dateCollected,
+      p_remarks: remarks ?? null,
+    }),
+  )
 }

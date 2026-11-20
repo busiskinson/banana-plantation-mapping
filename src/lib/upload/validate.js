@@ -5,7 +5,9 @@ const BARANGAY_KEYS = ['barangay', 'brgy', 'brgy_name', 'adm4_en']
 // Shapefile (DBF) column names are cut to 10 characters, e.g. date_collected → date_colle.
 const DATE_KEYS = ['date_collected', 'date_colle', 'date', 'survey_date']
 const CODE_KEYS = ['plantation_code', 'plantation', 'plant_code', 'code']
-const KNOWN_KEYS = new Set(['area_ha', 'remarks', ...CODE_KEYS, ...BARANGAY_KEYS, ...DATE_KEYS])
+const REMARK_KEYS = ['remarks', 'remark', 'notes']
+// Fields the system fills in itself; a file column with the same name must not override them.
+const KNOWN_KEYS = new Set(['area_ha', 'barangay_psgc', ...REMARK_KEYS, ...CODE_KEYS, ...BARANGAY_KEYS, ...DATE_KEYS])
 const PH_BOX = { minX: 116, maxX: 127, minY: 4, maxY: 21 }
 const PROJECTED_MSG = "Coordinates don't look like longitude/latitude (EPSG:4326). Re-export from QGIS as EPSG:4326."
 
@@ -39,10 +41,14 @@ function findBarangay(name, barangays) {
   )
 }
 
-function coordinatesLookProjected(geometry) {
+/** null when the coordinates look like lon/lat inside the Philippines, otherwise the message to show. */
+function coordinateProblem(geometry) {
   const [minX, minY, maxX, maxY] = bbox(geometry)
-  if (Math.abs(minX) > 180 || Math.abs(maxX) > 180 || Math.abs(minY) > 90 || Math.abs(maxY) > 90) return true
-  return minX < PH_BOX.minX || maxX > PH_BOX.maxX || minY < PH_BOX.minY || maxY > PH_BOX.maxY
+  if (Math.abs(minX) > 180 || Math.abs(maxX) > 180 || Math.abs(minY) > 90 || Math.abs(maxY) > 90) return PROJECTED_MSG
+  if (minX < PH_BOX.minX || maxX > PH_BOX.maxX || minY < PH_BOX.minY || maxY > PH_BOX.maxY) {
+    return 'Coordinates are outside the Philippines.'
+  }
+  return null
 }
 
 const isISODate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.trim()) && !Number.isNaN(Date.parse(v.trim()))
@@ -68,8 +74,8 @@ export function validateFeatures(features, { barangays, municipality }) {
       errors.push('Geometry could not be read.')
     } else if (geometry.type !== 'Polygon' && geometry.type !== 'MultiPolygon') {
       errors.push(`Geometry must be a polygon (found ${geometry.type}).`)
-    } else if (coordinatesLookProjected(geometry)) {
-      errors.push(PROJECTED_MSG)
+    } else if (coordinateProblem(geometry)) {
+      errors.push(coordinateProblem(geometry))
     } else if (!booleanValid(geometry) || kinks(geometry).features.length > 0) {
       // booleanValid misses self-crossing rings; kinks() finds them (PostGIS ST_IsValid would refuse them).
       errors.push('Polygon is invalid (e.g. it crosses itself).')
@@ -130,16 +136,17 @@ export function toRpcFeatures(rows, _barangays) {
       const extra = Object.fromEntries(
         Object.entries(r.feature.properties ?? {}).filter(([k]) => !KNOWN_KEYS.has(k.toLowerCase())),
       )
-      const remarks = r.feature.properties?.remarks
+      const remarks = pick(r.feature.properties, REMARK_KEYS)
       return {
         type: 'Feature',
         geometry: r.feature.geometry,
+        // Resolved values go last so a file column can never override them.
         properties: {
+          ...extra,
           plantation_code: r.code,
           barangay_psgc: r.barangay.properties.psgc_code,
           date_collected: r.date,
-          ...(remarks ? { remarks } : {}),
-          ...extra,
+          ...(remarks ? { remarks: String(remarks) } : {}),
         },
       }
     }),

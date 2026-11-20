@@ -28,3 +28,11 @@ test('renders nothing when closed', () => {
   const { container } = render(<RejectDialog open={false} datasetName="x" onConfirm={() => {}} onCancel={() => {}} />)
   expect(container).toBeEmptyDOMElement()
 })
+
+test('reopening for another dataset starts with an empty reason', async () => {
+  const { rerender } = render(<RejectDialog open datasetName="A" onConfirm={() => {}} onCancel={() => {}} />)
+  await userEvent.type(screen.getByLabelText('Reason for rejection'), 'old reason')
+  rerender(<RejectDialog open={false} datasetName="A" onConfirm={() => {}} onCancel={() => {}} />)
+  rerender(<RejectDialog open datasetName="B" onConfirm={() => {}} onCancel={() => {}} />)
+  expect(screen.getByLabelText('Reason for rejection')).toHaveValue('')
+})

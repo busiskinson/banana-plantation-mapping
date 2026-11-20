@@ -19,9 +19,15 @@ export function createSupabaseAdapter(getClient = getSupabase) {
   }
 
   async function publicRows() {
-    const { data, error } = await client().from('public_plantations').select('*')
-    if (error) throw new Error(error.message)
-    return data ?? []
+    // Page through results: the API silently stops at 1000 rows otherwise.
+    const c = client()
+    const rows = []
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await c.from('public_plantations').select('*').order('id').range(from, from + 999)
+      if (error) throw new Error(error.message)
+      rows.push(...(data ?? []))
+      if (!data || data.length < 1000) return rows
+    }
   }
 
   return {

@@ -15,6 +15,7 @@ import RecordsPage from './portal/pages/RecordsPage.jsx'
 import AccountPage from './portal/pages/AccountPage.jsx'
 import ReportsPage from './portal/pages/ReportsPage.jsx'
 import ActivityPage from './portal/pages/ActivityPage.jsx'
+import SubmissionsPage from './portal/pages/SubmissionsPage.jsx'
 import UsersPage from './portal/pages/admin/UsersPage.jsx'
 import SettingsPage from './portal/pages/admin/SettingsPage.jsx'
 
@@ -46,6 +47,7 @@ export default function App() {
         <Route path="account" element={<AccountPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="activity" element={<ActivityPage />} />
+        <Route path="submissions" element={<SubmissionsPage />} />
         <Route
           path="admin/users"
           element={

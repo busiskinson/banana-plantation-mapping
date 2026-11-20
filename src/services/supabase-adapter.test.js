@@ -48,3 +48,17 @@ test('without Supabase settings the adapter explains what is missing', async () 
     'Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local.',
   )
 })
+
+test('public plantations are fetched page by page past the 1000-row API cap', async () => {
+  const page = (n) => Array.from({ length: n }, (_, i) => row({ id: `p${i}` }))
+  const client = fakeSupabase({
+    tables: {
+      public_plantations: (chain) => {
+        const [, from] = chain.find(([m]) => m === 'range')
+        return { data: from === 0 ? page(1000) : page(2) }
+      },
+    },
+  })
+  const fc = await createSupabaseAdapter(() => client).getPublicPlantations()
+  expect(fc.features).toHaveLength(1002)
+})

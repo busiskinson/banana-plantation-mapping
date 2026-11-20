@@ -5,6 +5,9 @@ import {
   getDatasetFeatures,
   getPortalStats,
   listDatasets,
+  listMySubmissions,
+  listPlantationRecords,
+  updatePlantation,
   reviewDataset,
   submitDataset,
   uploadOriginalFile,
@@ -112,4 +115,47 @@ test('createAndSubmitDataset uploads and submits in one RPC (one transaction)', 
   expect(client.calls.rpc).toEqual([
     ['create_and_submit_dataset', { p_name: 'Survey', p_data_source_id: 'src-1', p_file_format: 'kml', p_original_file_path: 'p', p_features: fc, p_revision_of: null }],
   ])
+})
+
+test('listDatasets reads self_review from the most recent decision, whatever order the API returns', async () => {
+  const client = fakeSupabase({
+    tables: {
+      datasets: {
+        data: [{
+          id: 'ds', name: 'x', status: 'APPROVED', uploader: null, data_source: null, plantation_areas: [],
+          approval_history: [
+            { self_review: false, decided_at: '2026-11-21T00:00:00Z', decision: 'APPROVED' },
+            { self_review: true, decided_at: '2026-11-20T00:00:00Z', decision: 'REJECTED' },
+          ],
+        }],
+      },
+    },
+  })
+  const [d] = await listDatasets({}, client)
+  expect(d.self_review).toBe(false)
+})
+
+test('plantation records are fetched page by page past the 1000-row API cap', async () => {
+  const page = (n, start) => Array.from({ length: n }, (_, i) => ({ id: `r${start + i}`, plantation_code: 'X', area_ha: 1, barangay: null, dataset: null }))
+  const client = fakeSupabase({
+    tables: {
+      plantation_areas: (chain) => {
+        const [, from] = chain.find(([m]) => m === 'range')
+        return { data: from === 0 ? page(1000, 0) : page(5, 1000) }
+      },
+    },
+  })
+  const rows = await listPlantationRecords({}, client)
+  expect(rows).toHaveLength(1005)
+  expect(client.calls.from.map((c) => c.chain.find(([m]) => m === 'range'))).toEqual([
+    ['range', 0, 999],
+    ['range', 1000, 1999],
+  ])
+})
+
+test('submissions, edits and resubmission call their RPCs', async () => {
+  const client = fakeSupabase({ rpc: { list_my_submissions: { data: [{ id: 'ds', status: 'REJECTED' }] } } })
+  expect(await listMySubmissions(client)).toEqual([{ id: 'ds', status: 'REJECTED' }])
+  await updatePlantation('p1', { plantationCode: 'A-1', dateCollected: '2026-03-05', remarks: 'fixed' }, client)
+  expect(client.calls.rpc[1]).toEqual(['update_plantation', { p_id: 'p1', p_plantation_code: 'A-1', p_date_collected: '2026-03-05', p_remarks: 'fixed' }])
 })
