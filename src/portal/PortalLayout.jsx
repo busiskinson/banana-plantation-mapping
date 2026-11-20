@@ -4,12 +4,15 @@ import {
   Activity,
   BarChart3,
   ClipboardCheck,
+  FileWarning,
   LayoutDashboard,
   LogOut,
   Menu,
-  Settings,
+  SlidersHorizontal,
   Table2,
   UploadCloud,
+  UserCog,
+  Users,
   X,
 } from 'lucide-react'
 import useAuth from '../auth/useAuth.js'
@@ -19,12 +22,15 @@ const NAV = [
   { to: '/portal', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/portal/upload', label: 'Upload Data', icon: UploadCloud },
   { to: '/portal/verification', label: 'Verification', icon: ClipboardCheck },
+  { to: '/portal/submissions', label: 'My submissions', icon: FileWarning },
   { to: '/portal/records', label: 'Plantation Records', icon: Table2 },
+  { to: '/portal/reports', label: 'Reports', icon: BarChart3 },
+  { to: '/portal/activity', label: 'Activity History', icon: Activity },
+  { to: '/portal/account', label: 'Account Settings', icon: UserCog },
 ]
-const COMING_SOON = [
-  { label: 'Reports', icon: BarChart3 },
-  { label: 'Activity History', icon: Activity },
-  { label: 'Settings', icon: Settings },
+const ADMIN_NAV = [
+  { to: '/portal/admin/users', label: 'Users', icon: Users },
+  { to: '/portal/admin/settings', label: 'System Settings', icon: SlidersHorizontal },
 ]
 const ROLE_LABEL = { agriculturist: 'Municipal Agriculturist', admin: 'System Administrator' }
 
@@ -65,17 +71,21 @@ export default function PortalLayout() {
               </li>
             ))}
           </ul>
-          <p className="portal__section">Coming soon</p>
-          <ul>
-            {COMING_SOON.map(({ label, icon: Icon }) => (
-              <li key={label}>
-                <span className="portal__link is-disabled" aria-disabled="true">
-                  <Icon size={18} aria-hidden="true" />
-                  {label}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {profile?.role === 'admin' && (
+            <>
+              <p className="portal__section">Admin</p>
+              <ul>
+                {ADMIN_NAV.map(({ to, label, icon: Icon }) => (
+                  <li key={to}>
+                    <NavLink to={to} className="portal__link" onClick={() => setOpen(false)}>
+                      <Icon size={18} aria-hidden="true" />
+                      {label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </nav>
         <div className="portal__user">
           <p className="portal__user-name">{profile?.full_name || user?.email}</p>

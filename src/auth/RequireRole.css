@@ -19,3 +19,10 @@
 .guard-screen svg {
   color: var(--gold);
 }
+
+.guard-screen__actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  justify-content: center;
+}

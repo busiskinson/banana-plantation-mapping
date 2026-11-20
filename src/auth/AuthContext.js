@@ -1,11 +1,14 @@
 import { createContext } from 'react'
 
 /**
- * @typedef {{ id: string, full_name: string | null, role: 'agriculturist' | 'admin' | null }} Profile
+ * @typedef {{ id: string, full_name: string | null, role: 'agriculturist' | 'admin' | null,
+ *             active?: boolean, must_change_password?: boolean }} Profile
  * @typedef {{
  *   status: 'loading' | 'signedOut' | 'signedIn',
  *   user: { id: string, email?: string } | null,
  *   profile: Profile | null,
+ *   profileError?: string | null,
+ *   refreshProfile?: () => Promise<void>,
  *   signIn: (email: string, password: string) => Promise<{ error?: string }>,
  *   signOut: () => Promise<void>,
  * }} AuthValue
@@ -17,6 +20,8 @@ export const AuthContext = createContext(
     status: 'signedOut',
     user: null,
     profile: null,
+    profileError: null,
+    refreshProfile: async () => {},
     signIn: async () => ({ error: 'The portal is not configured.' }),
     signOut: async () => {},
   }),

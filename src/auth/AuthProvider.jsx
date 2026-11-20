@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getSupabase } from '../lib/supabase.js'
 import { AuthContext } from './AuthContext.js'
 
@@ -8,19 +8,37 @@ import { AuthContext } from './AuthContext.js'
  */
 export default function AuthProvider({ children }) {
   const supabase = getSupabase()
-  const [state, setState] = useState({ status: supabase ? 'loading' : 'signedOut', user: null, profile: null })
+  const [state, setState] = useState({ status: supabase ? 'loading' : 'signedOut', user: null, profile: null, profileError: null })
+  const userRef = useRef(null)
 
   const loadProfile = useCallback(
     async (user) => {
+      userRef.current = user
       if (!user) {
-        setState({ status: 'signedOut', user: null, profile: null })
+        setState({ status: 'signedOut', user: null, profile: null, profileError: null })
         return
       }
-      const { data } = await supabase.from('profiles').select('id, full_name, role').eq('id', user.id).maybeSingle()
-      setState({ status: 'signedIn', user, profile: data ?? { id: user.id, full_name: null, role: null } })
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name, role, active, must_change_password')
+        .eq('id', user.id)
+        .maybeSingle()
+      if (error) {
+        // Distinguish "could not load" from "no role yet" so the user isn't told to wait for an admin.
+        setState({ status: 'signedIn', user, profile: null, profileError: error.message })
+        return
+      }
+      setState({
+        status: 'signedIn',
+        user,
+        profile: data ?? { id: user.id, full_name: null, role: null, active: true, must_change_password: false },
+        profileError: null,
+      })
     },
     [supabase],
   )
+
+  const refreshProfile = useCallback(() => loadProfile(userRef.current), [loadProfile])
 
   useEffect(() => {
     if (!supabase) return undefined
@@ -47,9 +65,9 @@ export default function AuthProvider({ children }) {
 
   const signOut = useCallback(async () => {
     if (supabase) await supabase.auth.signOut()
-    setState({ status: 'signedOut', user: null, profile: null })
+    setState({ status: 'signedOut', user: null, profile: null, profileError: null })
   }, [supabase])
 
-  const value = useMemo(() => ({ ...state, signIn, signOut }), [state, signIn, signOut])
+  const value = useMemo(() => ({ ...state, signIn, signOut, refreshProfile }), [state, signIn, signOut, refreshProfile])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

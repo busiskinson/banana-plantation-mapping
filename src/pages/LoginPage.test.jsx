@@ -11,6 +11,11 @@ vi.mock('../lib/supabase.js', () => ({
 
 const { default: LoginPage } = await import('./LoginPage.jsx')
 const { default: RequireRole } = await import('../auth/RequireRole.jsx')
+const { useLocation } = await import('react-router-dom')
+function LocationProbe() {
+  const l = useLocation()
+  return <p>{l.pathname + l.search + l.hash}</p>
+}
 
 function renderLogin(signIn, from = '/portal/verification') {
   return render(
@@ -95,4 +100,18 @@ test('shows the sign-in error under the form', async () => {
   renderLogin(vi.fn().mockResolvedValue({ error: 'Invalid login credentials' }))
   await fillAndSubmit()
   expect(await screen.findByRole('alert')).toHaveTextContent('Invalid login credentials')
+})
+
+test('the return trip keeps the query string and anchor', async () => {
+  render(
+    <AuthContext.Provider value={{ status: 'signedIn', user: { id: 'u' }, profile: { role: 'admin' }, signIn: vi.fn(), signOut: vi.fn() }}>
+      <MemoryRouter initialEntries={[{ pathname: '/login', state: { from: { pathname: '/portal/records', search: '?status=PENDING', hash: '#top' } } }]}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/portal/records" element={<LocationProbe />} />
+        </Routes>
+      </MemoryRouter>
+    </AuthContext.Provider>,
+  )
+  expect(await screen.findByText('/portal/records?status=PENDING#top')).toBeInTheDocument()
 })

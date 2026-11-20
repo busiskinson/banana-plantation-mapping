@@ -14,7 +14,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
-  const target = location.state?.from?.pathname ?? '/portal'
+  const from = location.state?.from
+  const target = from ? `${from.pathname}${from.search ?? ''}${from.hash ?? ''}` : '/portal'
 
   // Navigate only once the session (and the profile with its role) has loaded. signIn() resolves
   // before that, and leaving early would bounce straight back here from the role guard.

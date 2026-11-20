@@ -50,3 +50,51 @@ test('while the session loads, a loading indicator shows', () => {
   renderWith({ status: 'loading', user: null, profile: null })
   expect(screen.getByRole('status')).toHaveTextContent(/checking your session/i)
 })
+
+function renderAt(auth, path, roles = ['agriculturist', 'admin']) {
+  return render(
+    <AuthContext.Provider value={{ signIn: vi.fn(), signOut: vi.fn(), refreshProfile: vi.fn(), ...auth }}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/login" element={<LoginProbe />} />
+          <Route
+            path="/portal/account"
+            element={
+              <RequireRole roles={['agriculturist', 'admin']}>
+                <p>account page</p>
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/portal/*"
+            element={
+              <RequireRole roles={roles}>
+                <p>portal content</p>
+              </RequireRole>
+            }
+          />
+        </Routes>
+      </MemoryRouter>
+    </AuthContext.Provider>,
+  )
+}
+
+test('a failed profile load shows the error with Retry, not the waiting message', () => {
+  const refreshProfile = vi.fn()
+  renderAt({ status: 'signedIn', user: { id: 'u1' }, profile: null, profileError: 'Failed to fetch', refreshProfile }, '/portal')
+  expect(screen.getByText('We could not load your account: Failed to fetch')).toBeInTheDocument()
+  screen.getByRole('button', { name: 'Retry' }).click()
+  expect(refreshProfile).toHaveBeenCalled()
+  expect(screen.queryByText(/waiting for an administrator/)).toBeNull()
+})
+
+test('a user who must change their password is sent to Account Settings first', () => {
+  const profile = { id: 'u1', role: 'agriculturist', must_change_password: true }
+  renderAt({ status: 'signedIn', user: { id: 'u1' }, profile }, '/portal/upload')
+  expect(screen.getByText('account page')).toBeInTheDocument()
+})
+
+test('admin-only pages explain themselves to other roles', () => {
+  renderAt({ status: 'signedIn', user: { id: 'u1' }, profile: { id: 'u1', role: 'agriculturist' } }, '/portal/admin/users', ['admin'])
+  expect(screen.getByText('This page is for administrators.')).toBeInTheDocument()
+})
