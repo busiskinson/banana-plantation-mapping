@@ -1,0 +1,116 @@
+.verify__layout {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.verify__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.verify__item {
+  width: 100%;
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-height: 44px;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.verify__item:hover {
+  border-color: var(--text-muted);
+}
+
+.verify__item.is-selected {
+  border-color: var(--gold);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.verify__item-name {
+  font-weight: 600;
+}
+
+.verify__item-meta {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.verify__detail {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.verify__detail h2 {
+  font-size: var(--fs-xl);
+  margin: 0;
+}
+
+.verify__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.verify__facts dt {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.verify__facts dd {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.verify__self {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid rgb(201 162 39 / 0.45);
+  border-radius: var(--radius-sm);
+  color: var(--gold);
+  font-size: var(--fs-sm);
+}
+
+.verify__actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.empty-panel {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  max-width: 560px;
+}
+
+.empty-panel p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+@media (min-width: 1100px) {
+  .verify__layout {
+    grid-template-columns: 300px 1fr;
+  }
+}
