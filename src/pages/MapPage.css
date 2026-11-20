@@ -75,6 +75,10 @@
   flex-direction: column;
   gap: var(--space-2);
   width: min(320px, calc(100% - 24px));
+  /* Search, layers and legend stack in one column; on a short window it scrolls instead of overlapping. */
+  max-height: calc(100% - var(--space-3) - 44px);
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .map-search {
@@ -217,10 +221,12 @@
 
 /* Legend */
 .map-page__legend {
-  position: absolute;
-  left: var(--space-3);
-  bottom: 44px;
-  z-index: 2;
+  flex: none;
+}
+
+.map-legend__varieties {
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--space-3);
 }
 
 .map-legend {

@@ -15,7 +15,7 @@ export default function MapLegend({ visibility, embedded = false }) {
       {visibility.plantations && (
         <>
           <p className="map-legend__group">Plantation areas by variety (demonstration)</p>
-          <ul>
+          <ul className="map-legend__varieties">
             {[...VARIETIES, NOT_RECORDED].map((v) => (
               <li key={v.name}>
                 <span className="legend-swatch legend-swatch--variety" style={{ '--swatch': v.color }} aria-hidden="true" />

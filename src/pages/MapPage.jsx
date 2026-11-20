@@ -94,6 +94,10 @@ export default function MapPage() {
             onToggle={(k) => setVisibility((v) => ({ ...v, [k]: !v[k] }))}
             satelliteAvailable={satelliteAvailable}
           />
+          {/* Same column as search + layers, so the legend can never slide underneath them. */}
+          <div className="map-page__legend">
+            <MapLegend visibility={visibility} />
+          </div>
         </div>
 
         {!satelliteAvailable && visibility.satellite && (
@@ -101,10 +105,6 @@ export default function MapPage() {
             <WifiOff size={14} aria-hidden="true" /> Satellite imagery unavailable offline
           </p>
         )}
-
-        <div className="map-page__legend">
-          <MapLegend visibility={visibility} />
-        </div>
 
         <InfoPanel selection={selected} onClose={() => setSelection(null)} />
 

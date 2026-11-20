@@ -55,3 +55,14 @@ test('points MapLibre at a bundled worker (GeoJSON layers need it; Vite cannot f
   expect(workerUrls).toHaveLength(1)
   expect(workerUrls[0]).toMatch(/maplibre-gl-worker/)
 })
+
+test('legend sits in the same left column as search and layers, so they can never overlap', async () => {
+  const { container } = render(
+    <MemoryRouter>
+      <MapPage />
+    </MemoryRouter>,
+  )
+  await screen.findByRole('combobox', { name: /search/i })
+  const tools = container.querySelector('.map-page__tools')
+  expect(tools.querySelector('[aria-label="Map legend"]')).not.toBeNull()
+})
