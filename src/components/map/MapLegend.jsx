@@ -6,11 +6,11 @@ const ITEMS = [
 ]
 
 /** Legend for the currently visible vector layers (text + swatch, never color alone). */
-export default function MapLegend({ visibility }) {
+export default function MapLegend({ visibility, embedded = false }) {
   const items = ITEMS.filter((i) => visibility[i.key])
   if (items.length === 0 && !visibility.plantations) return null
   return (
-    <section className="map-card map-legend" aria-label="Map legend">
+    <section className={embedded ? 'map-legend map-legend--embedded' : 'map-card map-legend'} aria-label="Map legend">
       <h2 className="map-legend__title">Legend</h2>
       {visibility.plantations && (
         <>

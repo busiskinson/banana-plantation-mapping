@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Layers, X } from 'lucide-react'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
+import MapLegend from './MapLegend.jsx'
 
 const LAYER_OPTIONS = [
   { key: 'plantations', label: 'Sample plantations' },
@@ -46,7 +47,13 @@ export default function LayerPanel({ visibility, onToggle, satelliteAvailable })
       >
         {open ? <X size={18} aria-hidden="true" /> : <Layers size={18} aria-hidden="true" />}
       </button>
-      {open && <div className="map-card layer-panel__sheet">{list}</div>}
+      {open && (
+        <div className="map-card layer-panel__sheet">
+          {list}
+          {/* The floating legend is hidden on phones, so the colour key lives here. */}
+          <MapLegend visibility={visibility} embedded />
+        </div>
+      )}
     </div>
   )
 }
