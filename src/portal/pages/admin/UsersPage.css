@@ -1,0 +1,46 @@
+.users__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+  max-width: 1100px;
+}
+
+.tag {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--demo);
+  border-radius: 999px;
+  color: var(--demo);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.data-table select {
+  min-height: 36px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-2);
+  font: inherit;
+}
+
+.data-table input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gold);
+}
+
+.pw-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.pw-row input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+}

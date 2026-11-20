@@ -13,6 +13,8 @@ import UploadPage from './portal/pages/UploadPage.jsx'
 import VerificationPage from './portal/pages/VerificationPage.jsx'
 import RecordsPage from './portal/pages/RecordsPage.jsx'
 import AccountPage from './portal/pages/AccountPage.jsx'
+import UsersPage from './portal/pages/admin/UsersPage.jsx'
+import SettingsPage from './portal/pages/admin/SettingsPage.jsx'
 
 export default function App() {
   return (
@@ -40,6 +42,22 @@ export default function App() {
         <Route path="verification" element={<VerificationPage />} />
         <Route path="records" element={<RecordsPage />} />
         <Route path="account" element={<AccountPage />} />
+        <Route
+          path="admin/users"
+          element={
+            <RequireRole roles={['admin']}>
+              <UsersPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/settings"
+          element={
+            <RequireRole roles={['admin']}>
+              <SettingsPage />
+            </RequireRole>
+          }
+        />
       </Route>
     </Routes>
   )

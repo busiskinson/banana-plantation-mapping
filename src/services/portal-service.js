@@ -157,3 +157,15 @@ export async function updateMyName(fullName, client = getSupabase()) {
   const { data: auth } = await c.auth.getUser()
   return run(c.from('profiles').update({ full_name: fullName.trim() }).eq('id', auth.user.id))
 }
+
+// ── Settings ──
+export async function getSetting(key, client = getSupabase()) {
+  const data = await run(need(client).from('app_settings').select('value').eq('key', key).maybeSingle())
+  return data?.value ?? null
+}
+
+/** Admin only (RLS). Confirms a row was changed so a silent RLS no-op is reported. */
+export async function setShowDemoData(show, client = getSupabase()) {
+  const rows = await run(need(client).from('app_settings').update({ value: show }).eq('key', 'show_demo_data').select('key'))
+  if (!rows?.length) throw new Error('Only an administrator can change this setting.')
+}
