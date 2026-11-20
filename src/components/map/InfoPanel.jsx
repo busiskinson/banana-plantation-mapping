@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import DemoDataBadge from '../DemoDataBadge.jsx'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
+import { varietyColor, varietyLabel } from './varieties.js'
 
 const STATUS_LABEL = {
   MOCK: 'Demonstration (mock)',
@@ -22,7 +23,7 @@ function Row({ label, children, mono = false }) {
 
 /**
  * Details for the selected plantation or barangay. Side panel on desktop, bottom sheet on phones.
- * @param {{ selection: null | { type: 'plantation', feature: object } | { type: 'barangay', feature: object, plantationCount: number }, onClose: () => void }} props
+ * @param {{ selection: null | { type: 'plantation', feature: object } | { type: 'barangay', feature: object, plantationCount: number, areas?: Array<{ id: string, plantation_code: string, variety?: string, area_ha: number }> }, onClose: () => void }} props
  */
 export default function InfoPanel({ selection, onClose }) {
   const isPhone = useMediaQuery('(max-width: 767px)')
@@ -50,6 +51,7 @@ export default function InfoPanel({ selection, onClose }) {
           {p.is_demo && <DemoDataBadge />}
           <dl className="info-panel__list">
             <Row label="Barangay">{p.barangay}</Row>
+            <Row label="Variety">{varietyLabel(p.variety)}</Row>
             <Row label="Area">{`${Number(p.area_ha).toFixed(2)} ha`}</Row>
             <Row label="Date collected">{p.date_collected}</Row>
             <Row label="Status">{STATUS_LABEL[p.status] ?? p.status}</Row>
@@ -68,8 +70,18 @@ export default function InfoPanel({ selection, onClose }) {
             <Row label="PSGC code" mono>
               {p.psgc_code}
             </Row>
-            <Row label="Sample plantation areas">{String(selection.plantationCount ?? 0)}</Row>
+            <Row label="Plantation areas">{String(selection.plantationCount ?? 0)}</Row>
           </dl>
+          {selection.areas?.length > 0 && (
+            <ul className="info-panel__areas">
+              {selection.areas.map((a) => (
+                <li key={a.id}>
+                  <span className="info-panel__dot" style={{ '--swatch': varietyColor(a.variety) }} aria-hidden="true" />
+                  {`${a.plantation_code} · ${varietyLabel(a.variety)} · ${Number(a.area_ha).toFixed(2)} ha`}
+                </li>
+              ))}
+            </ul>
+          )}
           {selection.countIsDemo && <DemoDataBadge className="info-panel__badge" />}
           <p className="info-panel__note">Boundary: NAMRIA / PSA via OCHA HDX (CC BY-IGO).</p>
         </>

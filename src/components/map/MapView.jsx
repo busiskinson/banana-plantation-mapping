@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import maplibregl from './maplibre.js'
 import { bbox } from '@turf/turf'
+import { createBarangayLabel } from './barangayLabel.js'
+import { countByBarangay } from './varieties.js'
 import { addDataLayers, BOHOL_BOUNDS, buildMapStyle, COLORS, labelPoint, LAYER_IDS } from './mapStyle.js'
 import { resolveClick } from './mapInteractions.js'
 import useBasemapFallback from './useBasemapFallback.js'
@@ -105,10 +107,9 @@ export default function MapView({
   useEffect(() => {
     if (!map || !styleLoaded || !data || layersReady) return
     addDataLayers(map, data)
+    const counts = countByBarangay(data.plantations.features)
     markersRef.current = data.barangays.features.map((f) => {
-      const el = document.createElement('div')
-      el.className = 'barangay-label'
-      el.textContent = f.properties.name
+      const el = createBarangayLabel(f.properties.name, counts[f.properties.psgc_code])
       return new maplibregl.Marker({ element: el }).setLngLat(labelPoint(f)).addTo(map)
     })
 

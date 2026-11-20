@@ -68,3 +68,33 @@ test('renders nothing without a selection', () => {
   const { container } = render(<InfoPanel selection={null} onClose={() => {}} />)
   expect(container).toBeEmptyDOMElement()
 })
+
+test('plantation details show the banana variety, or "Not recorded" when missing', () => {
+  setWidth(false)
+  const withVariety = { ...plantation, feature: { properties: { ...plantation.feature.properties, variety: 'Lakatan' } } }
+  const { unmount } = render(<InfoPanel selection={withVariety} onClose={() => {}} />)
+  expect(screen.getByText('Variety')).toBeInTheDocument()
+  expect(screen.getByText('Lakatan')).toBeInTheDocument()
+  unmount()
+  render(<InfoPanel selection={plantation} onClose={() => {}} />)
+  expect(screen.getByText('Not recorded')).toBeInTheDocument()
+})
+
+test('barangay details list each plantation area with code, variety and hectares', () => {
+  setWidth(false)
+  const areas = [
+    { id: 'a', plantation_code: 'DEMO-001', variety: 'Lakatan', area_ha: 1.2 },
+    { id: 'b', plantation_code: 'DEMO-002', variety: 'Saba (Cardaba)', area_ha: 0.456 },
+  ]
+  render(<InfoPanel selection={{ ...barangay, areas }} onClose={() => {}} />)
+  expect(screen.getByText('Plantation areas')).toBeInTheDocument()
+  const items = screen.getAllByRole('listitem').map((li) => li.textContent)
+  expect(items).toEqual(['DEMO-001 · Lakatan · 1.20 ha', 'DEMO-002 · Saba (Cardaba) · 0.46 ha'])
+})
+
+test('a barangay with no plantation areas shows 0 and no list', () => {
+  setWidth(false)
+  render(<InfoPanel selection={{ ...barangay, plantationCount: 0, areas: [] }} onClose={() => {}} />)
+  expect(screen.getByText('0')).toBeInTheDocument()
+  expect(screen.queryByRole('list')).toBeNull()
+})

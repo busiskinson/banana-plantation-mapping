@@ -47,6 +47,9 @@ export default function MapPage() {
       type: 'barangay',
       feature,
       plantationCount: inBarangay.length,
+      areas: inBarangay
+        .map((f) => f.properties)
+        .sort((a, b) => a.plantation_code.localeCompare(b.plantation_code)),
       // The whole sample layer is demo data, so a count of it is demo-derived even when zero.
       countIsDemo: data.plantations.features.some((f) => f.properties.is_demo),
     }
