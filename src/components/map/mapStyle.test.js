@@ -22,3 +22,16 @@ test('fallback style has no satellite source and a dark background layer', () =>
   const bg = style.layers.find((l) => l.type === 'background')
   expect(bg.paint['background-color']).toBe('#0E1311')
 })
+
+test('plantation fill, outline and dots are all coloured by variety', async () => {
+  const { addDataLayers } = await import('./mapStyle.js')
+  const { varietyColorExpression } = await import('./varieties.js')
+  const layers = []
+  const map = { hasImage: () => false, addImage() {}, addSource() {}, addLayer: (l) => layers.push(l) }
+  const empty = { type: 'FeatureCollection', features: [] }
+  addDataLayers(map, { municipality: empty, barangays: empty, plantations: empty })
+  const byId = Object.fromEntries(layers.map((l) => [l.id, l]))
+  expect(byId['plantation-fill'].paint['fill-color']).toEqual(varietyColorExpression())
+  expect(byId['plantation-outline'].paint['line-color']).toEqual(varietyColorExpression())
+  expect(byId['plantation-points'].paint['circle-color']).toEqual(varietyColorExpression())
+})

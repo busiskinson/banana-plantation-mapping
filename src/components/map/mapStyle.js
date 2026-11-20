@@ -1,5 +1,6 @@
 // MapLibre style + data layers for the Guindulman map viewer (spec §5.3, §7).
 import { pointOnFeature } from '@turf/turf'
+import { varietyColorExpression } from './varieties.js'
 
 export const SATELLITE_TILES =
   'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg'
@@ -58,31 +59,12 @@ export function buildMapStyle({ satellite }) {
   return style
 }
 
-/** 8×8 diagonal hatch, built from raw pixels so it needs no canvas. Marks plantations as illustrative. */
-function hatchImage() {
-  const size = 8
-  const data = new Uint8Array(size * size * 4)
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const on = (x + y) % size < 2
-      const i = (y * size + x) * 4
-      // light green stripes over a mid green base
-      data[i] = on ? 200 : 127
-      data[i + 1] = on ? 230 : 166
-      data[i + 2] = on ? 150 : 80
-      data[i + 3] = on ? 230 : 150
-    }
-  }
-  return { width: size, height: size, data }
-}
-
 /**
  * Adds boundary + plantation sources/layers to a loaded map.
  * @param {import('maplibre-gl').Map} map
  * @param {{ municipality: object, barangays: object, plantations: object }} data
  */
 export function addDataLayers(map, { municipality, barangays, plantations }) {
-  if (!map.hasImage('hatch')) map.addImage('hatch', hatchImage())
   map.addSource('municipality', { type: 'geojson', data: municipality })
   map.addSource('barangays', { type: 'geojson', data: barangays, promoteId: 'psgc_code' })
   map.addSource('plantations', { type: 'geojson', data: plantations, promoteId: 'id' })
@@ -112,13 +94,13 @@ export function addDataLayers(map, { municipality, barangays, plantations }) {
     id: LAYER_IDS.plantationFill,
     type: 'fill',
     source: 'plantations',
-    paint: { 'fill-pattern': 'hatch', 'fill-opacity': 0.85 },
+    paint: { 'fill-color': varietyColorExpression(), 'fill-opacity': 0.45 },
   })
   map.addLayer({
     id: LAYER_IDS.plantationOutline,
     type: 'line',
     source: 'plantations',
-    paint: { 'line-color': COLORS.plantation, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.8, 16, 2] },
+    paint: { 'line-color': varietyColorExpression(), 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.8, 16, 2] },
   })
   map.addSource('plantation-points', {
     type: 'geojson',
@@ -138,7 +120,7 @@ export function addDataLayers(map, { municipality, barangays, plantations }) {
     maxzoom: POINT_MAX_ZOOM,
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 4, 13.5, 7],
-      'circle-color': COLORS.plantation,
+      'circle-color': varietyColorExpression(),
       'circle-stroke-color': '#F2F1EC',
       'circle-stroke-width': 1.5,
       'circle-opacity': 0.95,
