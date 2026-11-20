@@ -217,3 +217,8 @@ export async function getReportData({ includeDemo = false } = {}, client = getSu
     hasDemo: kept.some((d) => d.is_demo),
   }
 }
+
+// ── Activity ──
+export function getActivity({ limit = 50, offset = 0, action = null } = {}, client = getSupabase()) {
+  return run(need(client).rpc('get_activity', { p_limit: limit, p_offset: offset, p_action: action }))
+}
