@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Menu, X, MapPinned } from 'lucide-react'
+import useAuth from '../../auth/useAuth.js'
 import './SiteHeader.css'
 
 const LINKS = [
@@ -19,6 +20,7 @@ export default function SiteHeader({ overlay = false }) {
   const [scrolled, setScrolled] = useState(false)
   const { pathname } = useLocation()
   const open = openPath === pathname
+  const { status } = useAuth()
 
   useEffect(() => {
     if (!overlay) return undefined
@@ -64,6 +66,11 @@ export default function SiteHeader({ overlay = false }) {
               ))}
             </ul>
           </nav>
+          {status === 'signedIn' && (
+            <Link to="/portal" className="site-header__link site-header__portal">
+              Portal
+            </Link>
+          )}
           <Link to="/map" className="btn btn-primary site-header__cta">
             <MapPinned size={16} aria-hidden="true" />
             Explore the Map

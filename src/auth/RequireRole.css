@@ -1,0 +1,21 @@
+.guard-screen {
+  min-height: 70vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.guard-screen h1 {
+  font-family: var(--font-display);
+  color: var(--text);
+  font-size: var(--fs-2xl);
+  margin: 0;
+}
+
+.guard-screen svg {
+  color: var(--gold);
+}

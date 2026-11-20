@@ -1,0 +1,72 @@
+import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { LockKeyhole } from 'lucide-react'
+import useAuth from '../auth/useAuth.js'
+import { getSupabase } from '../lib/supabase.js'
+import './LoginPage.css'
+
+export default function LoginPage() {
+  const { signIn } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const configured = !!getSupabase()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+
+  const onSubmit = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    setError(null)
+    const result = await signIn(email.trim(), password)
+    setBusy(false)
+    if (result.error) {
+      setError(result.error)
+      return
+    }
+    navigate(location.state?.from?.pathname ?? '/portal', { replace: true })
+  }
+
+  return (
+    <div className="container login">
+      <form className="login__card" onSubmit={onSubmit} noValidate={false}>
+        <LockKeyhole size={24} aria-hidden="true" className="login__icon" />
+        <h1>Portal sign in</h1>
+        <p className="login__lead">For the Municipal Agriculturist and system administrators.</p>
+
+        {!configured ? (
+          <p className="login__notice" role="note">
+            The portal needs Supabase settings. See README › Supabase setup.
+          </p>
+        ) : (
+          <>
+            <label className="field">
+              <span>Email</span>
+              <input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            </label>
+            <label className="field">
+              <span>Password</span>
+              <input
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </label>
+            {error && (
+              <p className="field-error" role="alert">
+                {error}
+              </p>
+            )}
+            <button type="submit" className="btn btn-primary login__submit" disabled={busy}>
+              {busy ? 'Signing in…' : 'Sign in'}
+            </button>
+            <p className="login__hint">Accounts are created by the system administrator. There is no public sign-up.</p>
+          </>
+        )}
+      </form>
+    </div>
+  )
+}

@@ -5,6 +5,10 @@ import ResearchPage from './pages/ResearchPage.jsx'
 import MapPage from './pages/MapPage.jsx'
 import AboutPage from './pages/AboutPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import RequireRole from './auth/RequireRole.jsx'
+import PortalLayout from './portal/PortalLayout.jsx'
+import OverviewPage from './portal/pages/OverviewPage.jsx'
 
 export default function App() {
   return (
@@ -13,10 +17,22 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="research" element={<ResearchPage />} />
         <Route path="about" element={<AboutPage />} />
+        <Route path="login" element={<LoginPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       {/* The map is full-bleed with its own slim header (no footer). */}
       <Route path="map" element={<MapPage />} />
+      {/* Portal: UI guard here; the database enforces the same rules with RLS. */}
+      <Route
+        path="portal"
+        element={
+          <RequireRole roles={['agriculturist', 'admin']}>
+            <PortalLayout />
+          </RequireRole>
+        }
+      >
+        <Route index element={<OverviewPage />} />
+      </Route>
     </Routes>
   )
 }
