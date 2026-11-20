@@ -1,7 +1,110 @@
+import { useEffect, useMemo, useState } from 'react'
+import { WifiOff } from 'lucide-react'
+import SiteHeader from '../components/layout/SiteHeader.jsx'
+import DemoDataBadge from '../components/DemoDataBadge.jsx'
+import MapView from '../components/map/MapView.jsx'
+import MapSearch from '../components/map/MapSearch.jsx'
+import LayerPanel from '../components/map/LayerPanel.jsx'
+import MapLegend from '../components/map/MapLegend.jsx'
+import InfoPanel from '../components/map/InfoPanel.jsx'
+import MapLoading from '../components/map/MapLoading.jsx'
+import { BOUNDARY_ATTRIBUTION, SATELLITE_ATTRIBUTION } from '../components/map/mapStyle.js'
+import { getBoundaries } from '../services/map-service.js'
+import { getPublicPlantations } from '../services/plantation-service.js'
+import './MapPage.css'
+
+const DEFAULT_VISIBILITY = { plantations: true, municipality: true, barangays: true, labels: true, satellite: true }
+
 export default function MapPage() {
+  const [data, setData] = useState(null)
+  const [error, setError] = useState(null)
+  const [ready, setReady] = useState(false)
+  const [visibility, setVisibility] = useState(DEFAULT_VISIBILITY)
+  const [selection, setSelection] = useState(null)
+  const [flyTarget, setFlyTarget] = useState(null)
+  const [satelliteAvailable, setSatelliteAvailable] = useState(true)
+
+  useEffect(() => {
+    let alive = true
+    Promise.all([getBoundaries(), getPublicPlantations()])
+      .then(([b, plantations]) => alive && setData({ ...b, plantations }))
+      .catch((e) => alive && setError(e.message))
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const selected = useMemo(() => {
+    if (!selection || !data) return null
+    if (selection.type === 'plantation') {
+      const feature = data.plantations.features.find((f) => f.properties.id === selection.id)
+      return feature ? { type: 'plantation', feature } : null
+    }
+    const feature = data.barangays.features.find((f) => f.properties.psgc_code === selection.id)
+    if (!feature) return null
+    const plantationCount = data.plantations.features.filter((f) => f.properties.barangay_psgc === selection.id).length
+    return { type: 'barangay', feature, plantationCount }
+  }, [selection, data])
+
+  const hasDemo = data?.plantations.features.some((f) => f.properties.is_demo) ?? true
+
   return (
-    <div className="container">
-      <h1>Map</h1>
+    <div className="map-page">
+      <SiteHeader />
+      <main className="map-page__main" id="main">
+        <h1 className="visually-hidden">Guindulman GIS Map Viewer</h1>
+        <MapView
+          data={data}
+          visibility={visibility}
+          selection={selection}
+          onSelect={setSelection}
+          flyTarget={flyTarget}
+          onReady={() => setReady(true)}
+          onSatelliteStatus={setSatelliteAvailable}
+        />
+
+        {hasDemo && (
+          <div className="map-page__banner">
+            <DemoDataBadge variant="banner" />
+          </div>
+        )}
+
+        <div className="map-page__tools">
+          {data && (
+            <MapSearch
+              data={data}
+              onSelect={(r) => {
+                setSelection({ type: r.type, id: r.id })
+                setFlyTarget({ bbox: r.bbox, key: Date.now() })
+              }}
+            />
+          )}
+          <LayerPanel
+            visibility={visibility}
+            onToggle={(k) => setVisibility((v) => ({ ...v, [k]: !v[k] }))}
+            satelliteAvailable={satelliteAvailable}
+          />
+        </div>
+
+        {!satelliteAvailable && visibility.satellite && (
+          <p className="map-card map-page__offline" role="status">
+            <WifiOff size={14} aria-hidden="true" /> Satellite imagery unavailable offline
+          </p>
+        )}
+
+        <div className="map-page__legend">
+          <MapLegend visibility={visibility} />
+        </div>
+
+        <InfoPanel selection={selected} onClose={() => setSelection(null)} />
+
+        <div className="map-page__credits">
+          <span>{BOUNDARY_ATTRIBUTION}</span>
+          {visibility.satellite && <span>Imagery: {SATELLITE_ATTRIBUTION}</span>}
+        </div>
+
+        {(!ready || error) && <MapLoading error={error} />}
+      </main>
     </div>
   )
 }
