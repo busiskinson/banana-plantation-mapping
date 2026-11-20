@@ -1,0 +1,1145 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "8d305f9a-3f18-44b1-98d0-7b6b0764b1bd",
+    "plantation_code": "DEMO-001",
+    "barangay": "Basdio",
+    "barangay_psgc": "PH0701223001",
+    "area_ha": 3.17,
+    "date_collected": "2026-02-20",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.512548,
+       9.737617
+      ],
+      [
+       124.512615,
+       9.736586
+      ],
+      [
+       124.512237,
+       9.736035
+      ],
+      [
+       124.51124,
+       9.736122
+      ],
+      [
+       124.5105,
+       9.73665
+      ],
+      [
+       124.511137,
+       9.737542
+      ],
+      [
+       124.511751,
+       9.737693
+      ],
+      [
+       124.512548,
+       9.737617
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "986b20ab-f283-45a6-8055-024e6f1c3211",
+    "plantation_code": "DEMO-002",
+    "barangay": "Bato",
+    "barangay_psgc": "PH0701223002",
+    "area_ha": 0.42,
+    "date_collected": "2026-01-14",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.479046,
+       9.769243
+      ],
+      [
+       124.478746,
+       9.769273
+      ],
+      [
+       124.478488,
+       9.769286
+      ],
+      [
+       124.478502,
+       9.769544
+      ],
+      [
+       124.478467,
+       9.769688
+      ],
+      [
+       124.478704,
+       9.769836
+      ],
+      [
+       124.478973,
+       9.769943
+      ],
+      [
+       124.479132,
+       9.769684
+      ],
+      [
+       124.479109,
+       9.769561
+      ],
+      [
+       124.479046,
+       9.769243
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "4a04765e-e62d-4ff9-8da6-833773eabf8a",
+    "plantation_code": "DEMO-003",
+    "barangay": "Bayong",
+    "barangay_psgc": "PH0701223003",
+    "area_ha": 2.53,
+    "date_collected": "2026-05-07",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.428405,
+       9.806432
+      ],
+      [
+       124.427942,
+       9.807174
+      ],
+      [
+       124.428528,
+       9.807847
+      ],
+      [
+       124.429287,
+       9.807711
+      ],
+      [
+       124.429926,
+       9.806614
+      ],
+      [
+       124.429289,
+       9.806187
+      ],
+      [
+       124.428405,
+       9.806432
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "f31d72b3-ad84-4f52-bb75-1e322f03cb07",
+    "plantation_code": "DEMO-004",
+    "barangay": "Biabas",
+    "barangay_psgc": "PH0701223004",
+    "area_ha": 1.68,
+    "date_collected": "2026-04-17",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.409691,
+       9.810641
+      ],
+      [
+       124.409491,
+       9.810393
+      ],
+      [
+       124.409039,
+       9.809987
+      ],
+      [
+       124.408702,
+       9.810137
+      ],
+      [
+       124.408294,
+       9.810355
+      ],
+      [
+       124.408267,
+       9.810818
+      ],
+      [
+       124.408231,
+       9.811263
+      ],
+      [
+       124.408761,
+       9.81141
+      ],
+      [
+       124.4093,
+       9.81113
+      ],
+      [
+       124.409691,
+       9.810641
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "38f74dce-64d7-45ab-a050-af7b9346d536",
+    "plantation_code": "DEMO-005",
+    "barangay": "Bulawan",
+    "barangay_psgc": "PH0701223005",
+    "area_ha": 3.29,
+    "date_collected": "2026-04-12",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.479945,
+       9.765603
+      ],
+      [
+       124.480466,
+       9.766384
+      ],
+      [
+       124.481454,
+       9.766069
+      ],
+      [
+       124.481996,
+       9.765388
+      ],
+      [
+       124.481458,
+       9.764467
+      ],
+      [
+       124.480354,
+       9.764517
+      ],
+      [
+       124.479945,
+       9.765603
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "aa0afdd9-b047-4c01-825d-0536f35c6ff0",
+    "plantation_code": "DEMO-006",
+    "barangay": "Cabantian",
+    "barangay_psgc": "PH0701223006",
+    "area_ha": 3.01,
+    "date_collected": "2026-04-23",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.451754,
+       9.731825
+      ],
+      [
+       124.452124,
+       9.731093
+      ],
+      [
+       124.451769,
+       9.730393
+      ],
+      [
+       124.451188,
+       9.73003
+      ],
+      [
+       124.450628,
+       9.7306
+      ],
+      [
+       124.450454,
+       9.731028
+      ],
+      [
+       124.450316,
+       9.73193
+      ],
+      [
+       124.45097,
+       9.732072
+      ],
+      [
+       124.451754,
+       9.731825
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "7f6b53a6-ade4-45c1-ac10-e5a94b135ecf",
+    "plantation_code": "DEMO-007",
+    "barangay": "Canhaway",
+    "barangay_psgc": "PH0701223007",
+    "area_ha": 1.83,
+    "date_collected": "2026-07-22",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.466441,
+       9.754225
+      ],
+      [
+       124.465858,
+       9.753901
+      ],
+      [
+       124.465256,
+       9.754595
+      ],
+      [
+       124.465649,
+       9.755063
+      ],
+      [
+       124.465928,
+       9.755585
+      ],
+      [
+       124.46657,
+       9.75527
+      ],
+      [
+       124.466831,
+       9.754711
+      ],
+      [
+       124.466441,
+       9.754225
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "e2d92876-8e04-499f-86b2-99c8bbcadcb2",
+    "plantation_code": "DEMO-008",
+    "barangay": "Cansiwang",
+    "barangay_psgc": "PH0701223008",
+    "area_ha": 1.29,
+    "date_collected": "2026-01-21",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.437341,
+       9.75611
+      ],
+      [
+       124.436951,
+       9.755648
+      ],
+      [
+       124.436721,
+       9.755462
+      ],
+      [
+       124.436382,
+       9.755773
+      ],
+      [
+       124.435965,
+       9.755941
+      ],
+      [
+       124.436238,
+       9.756491
+      ],
+      [
+       124.43643,
+       9.756589
+      ],
+      [
+       124.436878,
+       9.756708
+      ],
+      [
+       124.437269,
+       9.756529
+      ],
+      [
+       124.437341,
+       9.75611
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "f09d95b7-f4af-439e-bb65-47b5f7f09de3",
+    "plantation_code": "DEMO-009",
+    "barangay": "Casbu",
+    "barangay_psgc": "PH0701223009",
+    "area_ha": 1.3,
+    "date_collected": "2026-08-18",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.493136,
+       9.778934
+      ],
+      [
+       124.492752,
+       9.778676
+      ],
+      [
+       124.492454,
+       9.779007
+      ],
+      [
+       124.492189,
+       9.779219
+      ],
+      [
+       124.492352,
+       9.779713
+      ],
+      [
+       124.492814,
+       9.779956
+      ],
+      [
+       124.493211,
+       9.779812
+      ],
+      [
+       124.493398,
+       9.779618
+      ],
+      [
+       124.493445,
+       9.778987
+      ],
+      [
+       124.493136,
+       9.778934
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "1bf25933-8dde-4527-af80-4d5fff327fa5",
+    "plantation_code": "DEMO-010",
+    "barangay": "Catungawan Norte",
+    "barangay_psgc": "PH0701223011",
+    "area_ha": 2.13,
+    "date_collected": "2026-02-19",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.446468,
+       9.802521
+      ],
+      [
+       124.446947,
+       9.802545
+      ],
+      [
+       124.447349,
+       9.802374
+      ],
+      [
+       124.447718,
+       9.801976
+      ],
+      [
+       124.447479,
+       9.801261
+      ],
+      [
+       124.446718,
+       9.801055
+      ],
+      [
+       124.446445,
+       9.801243
+      ],
+      [
+       124.446235,
+       9.80169
+      ],
+      [
+       124.446017,
+       9.802167
+      ],
+      [
+       124.446468,
+       9.802521
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "074566eb-3089-45e3-b1e4-7793a8b816c8",
+    "plantation_code": "DEMO-011",
+    "barangay": "Catungawan Sur",
+    "barangay_psgc": "PH0701223010",
+    "area_ha": 1.83,
+    "date_collected": "2026-02-11",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.464752,
+       9.779171
+      ],
+      [
+       124.465235,
+       9.7798
+      ],
+      [
+       124.466008,
+       9.779412
+      ],
+      [
+       124.466173,
+       9.778598
+      ],
+      [
+       124.465596,
+       9.778253
+      ],
+      [
+       124.46493,
+       9.778454
+      ],
+      [
+       124.464752,
+       9.779171
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "e0a19e64-35d6-4214-838d-e2690d17cb47",
+    "plantation_code": "DEMO-012",
+    "barangay": "Guinacot",
+    "barangay_psgc": "PH0701223013",
+    "area_ha": 1.62,
+    "date_collected": "2026-02-17",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.463771,
+       9.745865
+      ],
+      [
+       124.464165,
+       9.74652
+      ],
+      [
+       124.464917,
+       9.746533
+      ],
+      [
+       124.465116,
+       9.745873
+      ],
+      [
+       124.464914,
+       9.745234
+      ],
+      [
+       124.464044,
+       9.745342
+      ],
+      [
+       124.463771,
+       9.745865
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "b1ecd968-a3b0-4b0e-a2e2-e1f567bc530e",
+    "plantation_code": "DEMO-013",
+    "barangay": "Guio-ang",
+    "barangay_psgc": "PH0701223014",
+    "area_ha": 0.8,
+    "date_collected": "2026-07-09",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.510867,
+       9.778161
+      ],
+      [
+       124.51099,
+       9.777706
+      ],
+      [
+       124.510984,
+       9.777481
+      ],
+      [
+       124.510498,
+       9.777376
+      ],
+      [
+       124.51023,
+       9.777466
+      ],
+      [
+       124.50993,
+       9.777625
+      ],
+      [
+       124.510194,
+       9.7781
+      ],
+      [
+       124.510527,
+       9.778253
+      ],
+      [
+       124.510867,
+       9.778161
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "24f2cc4e-b85f-4132-be4a-f1bfe496f29f",
+    "plantation_code": "DEMO-014",
+    "barangay": "Lombog",
+    "barangay_psgc": "PH0701223016",
+    "area_ha": 1.08,
+    "date_collected": "2026-08-26",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.389778,
+       9.769876
+      ],
+      [
+       124.389403,
+       9.769614
+      ],
+      [
+       124.388983,
+       9.769818
+      ],
+      [
+       124.388625,
+       9.770031
+      ],
+      [
+       124.388651,
+       9.770389
+      ],
+      [
+       124.389033,
+       9.77076
+      ],
+      [
+       124.389391,
+       9.77055
+      ],
+      [
+       124.38964,
+       9.770426
+      ],
+      [
+       124.389856,
+       9.770131
+      ],
+      [
+       124.389778,
+       9.769876
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "d67b9f1f-84e3-44ea-a25d-6de895898e56",
+    "plantation_code": "DEMO-015",
+    "barangay": "Mayuga",
+    "barangay_psgc": "PH0701223017",
+    "area_ha": 3.32,
+    "date_collected": "2026-03-26",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.413346,
+       9.781194
+      ],
+      [
+       124.412502,
+       9.780763
+      ],
+      [
+       124.411789,
+       9.78139
+      ],
+      [
+       124.411678,
+       9.782391
+      ],
+      [
+       124.412731,
+       9.78283
+      ],
+      [
+       124.41355,
+       9.782401
+      ],
+      [
+       124.413346,
+       9.781194
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "076e4235-2ca2-4f37-95b8-f4f81a35446b",
+    "plantation_code": "DEMO-016",
+    "barangay": "Sawang (Pob.)",
+    "barangay_psgc": "PH0701223018",
+    "area_ha": 2,
+    "date_collected": "2026-04-08",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.484565,
+       9.762977
+      ],
+      [
+       124.484823,
+       9.762227
+      ],
+      [
+       124.484293,
+       9.761705
+      ],
+      [
+       124.483804,
+       9.761515
+      ],
+      [
+       124.483234,
+       9.762095
+      ],
+      [
+       124.483389,
+       9.762837
+      ],
+      [
+       124.483832,
+       9.762931
+      ],
+      [
+       124.484565,
+       9.762977
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "37be25a2-c7eb-43af-b91a-1240ac082952",
+    "plantation_code": "DEMO-017",
+    "barangay": "Tabajan (Pob.)",
+    "barangay_psgc": "PH0701223019",
+    "area_ha": 2.42,
+    "date_collected": "2026-03-25",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.487622,
+       9.76364
+      ],
+      [
+       124.488232,
+       9.764088
+      ],
+      [
+       124.488778,
+       9.764136
+      ],
+      [
+       124.489169,
+       9.76409
+      ],
+      [
+       124.489495,
+       9.763286
+      ],
+      [
+       124.489069,
+       9.762927
+      ],
+      [
+       124.488671,
+       9.762496
+      ],
+      [
+       124.488153,
+       9.762684
+      ],
+      [
+       124.487896,
+       9.763156
+      ],
+      [
+       124.487622,
+       9.76364
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "c68bca40-3c6c-463d-bced-e32bd8d2005b",
+    "plantation_code": "DEMO-018",
+    "barangay": "Tabunok",
+    "barangay_psgc": "PH0701223021",
+    "area_ha": 3.7,
+    "date_collected": "2026-07-25",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.440281,
+       9.764517
+      ],
+      [
+       124.439333,
+       9.763919
+      ],
+      [
+       124.438539,
+       9.76474
+      ],
+      [
+       124.438347,
+       9.765271
+      ],
+      [
+       124.43917,
+       9.766192
+      ],
+      [
+       124.44003,
+       9.765984
+      ],
+      [
+       124.4404,
+       9.765103
+      ],
+      [
+       124.440281,
+       9.764517
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "5b8cd7c2-a940-4484-a613-2b60f236283e",
+    "plantation_code": "DEMO-019",
+    "barangay": "Trinidad",
+    "barangay_psgc": "PH0701223022",
+    "area_ha": 3.64,
+    "date_collected": "2026-01-08",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.500074,
+       9.766352
+      ],
+      [
+       124.500704,
+       9.765856
+      ],
+      [
+       124.501015,
+       9.765183
+      ],
+      [
+       124.501024,
+       9.764715
+      ],
+      [
+       124.500213,
+       9.764394
+      ],
+      [
+       124.499425,
+       9.764381
+      ],
+      [
+       124.499002,
+       9.765014
+      ],
+      [
+       124.499163,
+       9.765468
+      ],
+      [
+       124.499268,
+       9.766214
+      ],
+      [
+       124.500074,
+       9.766352
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "f17d3d15-dc12-4f14-8f77-120532cf92cc",
+    "plantation_code": "DEMO-020",
+    "barangay": "Basdio",
+    "barangay_psgc": "PH0701223001",
+    "area_ha": 3.15,
+    "date_collected": "2026-03-23",
+    "status": "MOCK",
+    "is_demo": true,
+    "source": "Demonstration data – not an actual plantation",
+    "remarks": "Illustrative polygon generated for system demonstration."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.513539,
+       9.733155
+      ],
+      [
+       124.513137,
+       9.732504
+      ],
+      [
+       124.512601,
+       9.732631
+      ],
+      [
+       124.511824,
+       9.732937
+      ],
+      [
+       124.511825,
+       9.733462
+      ],
+      [
+       124.512098,
+       9.734033
+      ],
+      [
+       124.51254,
+       9.73467
+      ],
+      [
+       124.513221,
+       9.734081
+      ],
+      [
+       124.513752,
+       9.733684
+      ],
+      [
+       124.513539,
+       9.733155
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}
