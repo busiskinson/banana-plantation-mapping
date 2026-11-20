@@ -123,6 +123,23 @@ const invalid = {
 }
 writeFileSync(resolve(outDir, 'demo-invalid.geojson'), JSON.stringify(invalid, null, 1))
 
+// Second batch (different barangays and codes), generated after the files above so they stay unchanged.
+const PICK2 = ['Basdio', 'Bulawan', 'Trinidad', 'Canhaway']
+const batch2 = {
+  type: 'FeatureCollection',
+  features: PICK2.map((name, i) => ({
+    type: 'Feature',
+    properties: {
+      plantation_code: `DEMO-B0${i + 1}`,
+      barangay: name,
+      date_collected: `2026-0${i + 6}-2${i}`,
+      remarks: REMARKS,
+    },
+    geometry: blobIn(barangays.find((b) => b.properties.name === name)),
+  })),
+}
+writeFileSync(resolve(outDir, 'demo-plantations-batch2.geojson'), JSON.stringify(batch2, null, 1))
+
 writeFileSync(
   resolve(outDir, 'README.txt'),
   `DEMO upload files — NOT actual plantation data.
@@ -131,8 +148,9 @@ source when uploading so they stay flagged as demo data.
 
 demo-plantations.geojson / .csv / .kml / .kmz / -shp.zip  — 3 valid sample polygons, same content
 demo-invalid.geojson — 1 valid, 1 outside Guindulman, 1 missing date (shows error messages)
+demo-plantations-batch2.geojson — 4 more valid sample polygons (Basdio, Bulawan, Trinidad, Canhaway)
 
 Regenerate: node scripts/generate-demo-uploads.mjs
 `,
 )
-console.log(`Wrote 6 demo upload files to ${outDir}`)
+console.log(`Wrote 7 demo upload files to ${outDir}`)

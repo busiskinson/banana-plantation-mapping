@@ -1,0 +1,197 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "plantation_code": "DEMO-B01",
+    "barangay": "Basdio",
+    "date_collected": "2026-06-20",
+    "remarks": "DEMO upload file – not actual data"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.512949,
+       9.741655
+      ],
+      [
+       124.51331,
+       9.741511
+      ],
+      [
+       124.513413,
+       9.741123
+      ],
+      [
+       124.513127,
+       9.740862
+      ],
+      [
+       124.512723,
+       9.740765
+      ],
+      [
+       124.512461,
+       9.741118
+      ],
+      [
+       124.512573,
+       9.741522
+      ],
+      [
+       124.512949,
+       9.741655
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plantation_code": "DEMO-B02",
+    "barangay": "Bulawan",
+    "date_collected": "2026-07-21",
+    "remarks": "DEMO upload file – not actual data"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.474287,
+       9.769481
+      ],
+      [
+       124.474836,
+       9.769197
+      ],
+      [
+       124.474985,
+       9.768609
+      ],
+      [
+       124.474594,
+       9.768139
+      ],
+      [
+       124.47396,
+       9.768095
+      ],
+      [
+       124.473699,
+       9.768633
+      ],
+      [
+       124.473803,
+       9.769146
+      ],
+      [
+       124.474287,
+       9.769481
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plantation_code": "DEMO-B03",
+    "barangay": "Trinidad",
+    "date_collected": "2026-08-22",
+    "remarks": "DEMO upload file – not actual data"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.503431,
+       9.763305
+      ],
+      [
+       124.504023,
+       9.763047
+      ],
+      [
+       124.504083,
+       9.762435
+      ],
+      [
+       124.503718,
+       9.761994
+      ],
+      [
+       124.503135,
+       9.761976
+      ],
+      [
+       124.502716,
+       9.762421
+      ],
+      [
+       124.502837,
+       9.763048
+      ],
+      [
+       124.503431,
+       9.763305
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plantation_code": "DEMO-B04",
+    "barangay": "Canhaway",
+    "date_collected": "2026-09-23",
+    "remarks": "DEMO upload file – not actual data"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       124.462726,
+       9.758183
+      ],
+      [
+       124.463254,
+       9.757976
+      ],
+      [
+       124.463212,
+       9.757452
+      ],
+      [
+       124.463014,
+       9.756971
+      ],
+      [
+       124.462459,
+       9.757015
+      ],
+      [
+       124.462105,
+       9.757421
+      ],
+      [
+       124.462244,
+       9.75794
+      ],
+      [
+       124.462726,
+       9.758183
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

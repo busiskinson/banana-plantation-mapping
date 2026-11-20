@@ -31,3 +31,11 @@ test('demo-invalid.geojson shows error handling: 2 bad rows of 3', async () => {
     expect.arrayContaining(['Polygon is outside the Guindulman boundary.', 'Missing or invalid "date_collected" (use YYYY-MM-DD).']),
   )
 })
+
+test('demo-plantations-batch2.geojson: 4 more valid DEMO polygons with their own codes', async () => {
+  const out = await parseUpload(load('demo-plantations-batch2.geojson'))
+  const result = validateFeatures(out.features, boundaries)
+  expect(result.rows.flatMap((r) => r.errors)).toEqual([])
+  expect(out.features.map((f) => f.properties.plantation_code)).toEqual(['DEMO-B01', 'DEMO-B02', 'DEMO-B03', 'DEMO-B04'])
+  expect(out.features.every((f) => /DEMO/.test(f.properties.remarks))).toBe(true)
+})

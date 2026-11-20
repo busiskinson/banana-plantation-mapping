@@ -239,6 +239,8 @@ only on Supabase's servers and is never in this project or the browser.
 **Sample files** for demonstrating uploads are in `public/demo-uploads/`. Each one is clearly
 marked DEMO:
 - the same 3 polygons as GeoJSON, CSV, KML, KMZ and zipped Shapefile;
+- `demo-plantations-batch2.geojson`, 4 more polygons with their own codes (DEMO-B01 to B04) in
+  Basdio, Bulawan, Trinidad and Canhaway, so a second upload doesn't repeat the first;
 - `demo-invalid.geojson`, which shows the error messages.
 
 When you upload one, the data source switches to *Demonstration data* automatically, so it stays
