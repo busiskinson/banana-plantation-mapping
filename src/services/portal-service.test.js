@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import {
+  createAndSubmitDataset,
   createDataset,
   getDatasetFeatures,
   getPortalStats,
@@ -102,4 +103,13 @@ test('portal stats count datasets by status and summarise approved plantations',
     barangaysRepresented: 2,
     hasDemo: true,
   })
+})
+
+test('createAndSubmitDataset uploads and submits in one RPC (one transaction)', async () => {
+  const client = fakeSupabase({ rpc: { create_and_submit_dataset: { data: 'ds-2' } } })
+  const id = await createAndSubmitDataset({ name: 'Survey', dataSourceId: 'src-1', fileFormat: 'kml', originalFilePath: 'p', features: fc }, client)
+  expect(id).toBe('ds-2')
+  expect(client.calls.rpc).toEqual([
+    ['create_and_submit_dataset', { p_name: 'Survey', p_data_source_id: 'src-1', p_file_format: 'kml', p_original_file_path: 'p', p_features: fc, p_revision_of: null }],
+  ])
 })

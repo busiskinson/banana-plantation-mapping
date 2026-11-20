@@ -46,6 +46,20 @@ export function createDataset({ name, dataSourceId = null, fileFormat = null, or
   )
 }
 
+/** Creates and submits in ONE database transaction: no orphaned drafts, no duplicates on retry. */
+export function createAndSubmitDataset({ name, dataSourceId = null, fileFormat = null, originalFilePath = null, features, revisionOf = null }, client = getSupabase()) {
+  return run(
+    need(client).rpc('create_and_submit_dataset', {
+      p_name: name,
+      p_data_source_id: dataSourceId,
+      p_file_format: fileFormat,
+      p_original_file_path: originalFilePath,
+      p_features: features,
+      p_revision_of: revisionOf,
+    }),
+  )
+}
+
 export function submitDataset(id, client = getSupabase()) {
   return run(need(client).rpc('submit_dataset', { p_id: id }))
 }

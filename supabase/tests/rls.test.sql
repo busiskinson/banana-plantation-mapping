@@ -135,14 +135,17 @@ end $$;
 
 -- 13: approved rows are read-only.
 do $$
-declare n int;
+declare n int := 0; denied boolean := false;
 begin
   perform set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
   execute 'set local role authenticated';
-  update public.plantation_areas set remarks = 'edited' where dataset_id = (select val from ids where k = 'draft');
-  get diagnostics n = row_count;
+  begin
+    update public.plantation_areas set remarks = 'edited' where dataset_id = (select val from ids where k = 'draft');
+    get diagnostics n = row_count;
+  exception when insufficient_privilege then denied := true;
+  end;
   execute 'reset role';
-  insert into tap (line) values (ok(n = 0, 'approved plantation rows cannot be edited'));
+  insert into tap (line) values (ok(denied or n = 0, 'approved plantation rows cannot be edited'));
 end $$;
 
 -- 14: approving a revision archives and unpublishes the original.

@@ -4,7 +4,7 @@ import { CheckCircle2, FileUp } from 'lucide-react'
 import { parseUpload } from '../../lib/upload/parse.js'
 import { toRpcFeatures, validateFeatures } from '../../lib/upload/validate.js'
 import { getBoundaries } from '../../services/map-service.js'
-import { createDataset, listDataSources, submitDataset, uploadOriginalFile } from '../../services/portal-service.js'
+import { createAndSubmitDataset, listDataSources, uploadOriginalFile } from '../../services/portal-service.js'
 import DemoDataBadge from '../../components/DemoDataBadge.jsx'
 import PreviewMap from '../components/PreviewMap.jsx'
 import ValidationTable from '../components/ValidationTable.jsx'
@@ -42,6 +42,7 @@ export default function UploadPage() {
 
   const onFile = async (e) => {
     const f = e.target.files?.[0]
+    e.target.value = '' // lets the same (corrected) file be chosen again
     setError(null)
     setDone(null)
     setParsed(null)
@@ -59,7 +60,10 @@ export default function UploadPage() {
     }
   }
 
-  const canSubmit = !!result && result.errorCount === 0 && name.trim() !== '' && !busy
+  const selectedSource = sources.find((s) => s.id === sourceId)
+  const demoMismatch = demo && selectedSource?.type !== 'demo'
+  const canSubmit = !!result && result.errorCount === 0 && name.trim() !== '' && !demoMismatch && !busy
+  const ready = !!boundaries && sources.length > 0
 
   const onSubmit = async (e) => {
     e.preventDefault()
@@ -68,14 +72,13 @@ export default function UploadPage() {
     setError(null)
     try {
       const path = await uploadOriginalFile(file, newTempId())
-      const id = await createDataset({
+      await createAndSubmitDataset({
         name: name.trim(),
         dataSourceId: sourceId || null,
         fileFormat: parsed.format,
         originalFilePath: path,
         features: toRpcFeatures(result.rows, boundaries.barangays),
       })
-      await submitDataset(id)
       setDone({ name: name.trim(), count: result.rows.length })
       setParsed(null)
       setFile(null)
@@ -120,6 +123,7 @@ export default function UploadPage() {
             className="visually-hidden"
             aria-label="Choose a plantation file"
             aria-describedby="upload-formats"
+            disabled={!ready}
             onChange={onFile}
           />
         </label>
@@ -161,6 +165,11 @@ export default function UploadPage() {
               </label>
             </div>
 
+            {demoMismatch && (
+              <p className="upload__blocked">
+                This is a DEMO file. Choose the "Demonstration data" source so it stays labelled as demonstration data.
+              </p>
+            )}
             {result.errorCount > 0 && (
               <p className="upload__blocked">Fix the rows marked in red (in QGIS or the source file) and choose the file again.</p>
             )}

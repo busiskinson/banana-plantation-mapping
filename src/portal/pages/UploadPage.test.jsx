@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, test, vi } from 'vitest'
@@ -20,12 +20,9 @@ vi.mock('../../services/portal-service.js', () => ({
     svc.calls.push('upload')
     return `u/tmp/${file.name}`
   },
-  createDataset: async (args) => {
-    svc.calls.push('create')
+  createAndSubmitDataset: async (args) => {
+    svc.calls.push('createAndSubmit')
     return svc.createDataset(args)
-  },
-  submitDataset: async () => {
-    svc.calls.push('submit')
   },
 }))
 
@@ -56,7 +53,9 @@ function renderPage() {
 }
 
 async function choose(file) {
-  await userEvent.upload(await screen.findByLabelText('Choose a plantation file'), file)
+  const input = await screen.findByLabelText('Choose a plantation file')
+  await waitFor(() => expect(input).toBeEnabled()) // enabled once boundaries + sources load
+  await userEvent.upload(input, file)
 }
 
 beforeEach(() => {
@@ -72,7 +71,7 @@ test('an invalid file lists every error and cannot be submitted', async () => {
   expect(screen.getByRole('button', { name: 'Submit for review' })).toBeDisabled()
 })
 
-test('a valid file uploads the original, creates the dataset, then submits it', async () => {
+test('a valid file uploads the original, then creates and submits it in one call', async () => {
   renderPage()
   await choose(VALID)
   expect(await screen.findByTestId('preview-map')).toBeInTheDocument()
@@ -80,7 +79,7 @@ test('a valid file uploads the original, creates the dataset, then submits it', 
   expect(name).toHaveValue('gps-survey')
   await userEvent.click(screen.getByRole('button', { name: 'Submit for review' }))
   expect(await screen.findByText('Submitted for review')).toBeInTheDocument()
-  expect(svc.calls).toEqual(['upload', 'create', 'submit'])
+  expect(svc.calls).toEqual(['upload', 'createAndSubmit'])
   expect(screen.getByRole('link', { name: /verification/i })).toHaveAttribute('href', '/portal/verification')
 })
 
@@ -113,4 +112,25 @@ test('an unreadable file shows the reader message', async () => {
   renderPage()
   await choose(new File(['hello'], 'notes.txt', { type: 'text/plain' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('Unsupported file type ".txt"')
+})
+
+test('the file picker is cleared so the same (fixed) file can be chosen again', async () => {
+  renderPage()
+  await choose(VALID)
+  await screen.findByTestId('preview-map')
+  expect(screen.getByLabelText('Choose a plantation file')).toHaveValue('')
+})
+
+test('a DEMO file cannot be submitted under a non-demo data source', async () => {
+  renderPage()
+  await choose(
+    geojsonFile(
+      [{ type: 'Feature', properties: { barangay: 'Bato', date_collected: '2026-03-01', remarks: 'DEMO upload file – not actual data' }, geometry: square(124.48, 9.772) }],
+      'demo-plantations.geojson',
+    ),
+  )
+  await screen.findByTestId('preview-map')
+  await userEvent.selectOptions(screen.getByLabelText('Data source'), 'src-gps')
+  expect(screen.getByText('This is a DEMO file. Choose the "Demonstration data" source so it stays labelled as demonstration data.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Submit for review' })).toBeDisabled()
 })
