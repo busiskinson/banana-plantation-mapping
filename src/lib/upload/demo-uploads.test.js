@@ -1,0 +1,33 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { expect, test } from 'vitest'
+import { parseUpload } from './parse.js'
+import { validateFeatures } from './validate.js'
+import { loadBoundaries } from '../../test/fixtures.js'
+
+const dir = resolve(__dirname, '../../../public/demo-uploads')
+const boundaries = loadBoundaries()
+const load = (name) => new File([readFileSync(resolve(dir, name))], name)
+
+test.each([
+  ['demo-plantations.geojson', 'geojson'],
+  ['demo-plantations.csv', 'csv'],
+  ['demo-plantations.kml', 'kml'],
+  ['demo-plantations.kmz', 'kmz'],
+  ['demo-plantations-shp.zip', 'shp_zip'],
+])('%s reads as %s and passes validation, clearly marked DEMO', async (name, format) => {
+  const out = await parseUpload(load(name))
+  expect(out.format).toBe(format)
+  const result = validateFeatures(out.features, boundaries)
+  expect(result.rows.flatMap((r) => r.errors)).toEqual([])
+  expect(result.rows).toHaveLength(3)
+  expect(out.features.every((f) => /DEMO/.test(f.properties.remarks))).toBe(true)
+})
+
+test('demo-invalid.geojson shows error handling: 2 bad rows of 3', async () => {
+  const result = validateFeatures((await parseUpload(load('demo-invalid.geojson'))).features, boundaries)
+  expect(result.errorCount).toBe(2)
+  expect(result.rows.flatMap((r) => r.errors)).toEqual(
+    expect.arrayContaining(['Polygon is outside the Guindulman boundary.', 'Missing or invalid "date_collected" (use YYYY-MM-DD).']),
+  )
+})

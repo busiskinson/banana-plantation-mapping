@@ -9,6 +9,7 @@ import LoginPage from './pages/LoginPage.jsx'
 import RequireRole from './auth/RequireRole.jsx'
 import PortalLayout from './portal/PortalLayout.jsx'
 import OverviewPage from './portal/pages/OverviewPage.jsx'
+import UploadPage from './portal/pages/UploadPage.jsx'
 
 export default function App() {
   return (
@@ -32,6 +33,7 @@ export default function App() {
         }
       >
         <Route index element={<OverviewPage />} />
+        <Route path="upload" element={<UploadPage />} />
       </Route>
     </Routes>
   )

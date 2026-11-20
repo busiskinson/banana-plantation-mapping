@@ -2,8 +2,10 @@
 import { area, bbox, booleanIntersects, booleanValid, booleanWithin, kinks } from '@turf/turf'
 
 const BARANGAY_KEYS = ['barangay', 'brgy', 'brgy_name', 'adm4_en']
-const DATE_KEYS = ['date_collected', 'date', 'survey_date']
-const KNOWN_KEYS = new Set(['plantation_code', 'area_ha', 'remarks', ...BARANGAY_KEYS, ...DATE_KEYS])
+// Shapefile (DBF) column names are cut to 10 characters, e.g. date_collected → date_colle.
+const DATE_KEYS = ['date_collected', 'date_colle', 'date', 'survey_date']
+const CODE_KEYS = ['plantation_code', 'plantation', 'plant_code', 'code']
+const KNOWN_KEYS = new Set(['area_ha', 'remarks', ...CODE_KEYS, ...BARANGAY_KEYS, ...DATE_KEYS])
 const PH_BOX = { minX: 116, maxX: 127, minY: 4, maxY: 21 }
 const PROJECTED_MSG = "Coordinates don't look like longitude/latitude (EPSG:4326). Re-export from QGIS as EPSG:4326."
 
@@ -100,7 +102,8 @@ export function validateFeatures(features, { barangays, municipality }) {
     }
 
     // Plantation code
-    let code = props.plantation_code !== undefined ? String(props.plantation_code).trim() : ''
+    const rawCode = pick(props, CODE_KEYS)
+    let code = rawCode !== undefined && rawCode !== null ? String(rawCode).trim() : ''
     if (!code) {
       code = `P-${String(index + 1).padStart(3, '0')}`
       warnings.push(`Plantation code generated: ${code}`)

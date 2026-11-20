@@ -1,16 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import * as maplibregl from 'maplibre-gl'
-// MapLibre derives its worker URL at runtime, which Vite cannot see. Let Vite bundle the worker
-// explicitly (dev + production) and hand MapLibre the URL. Without it GeoJSON layers never render.
-import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import 'maplibre-gl/dist/maplibre-gl.css'
+import maplibregl from './maplibre.js'
 import { bbox } from '@turf/turf'
 import { addDataLayers, BOHOL_BOUNDS, buildMapStyle, COLORS, labelPoint, LAYER_IDS } from './mapStyle.js'
 import { resolveClick } from './mapInteractions.js'
 import useBasemapFallback from './useBasemapFallback.js'
 import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion.js'
 
-maplibregl.setWorkerUrl(maplibreWorkerUrl)
 
 const LABEL_MIN_ZOOM = 12
 

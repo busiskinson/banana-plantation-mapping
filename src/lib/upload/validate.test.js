@@ -59,6 +59,14 @@ test('date_collected must be YYYY-MM-DD', () => {
   expect(run([feat({ barangay: 'Bato', date_collected: '03/01/2026' })]).rows[0].errors).toContain(msg)
 })
 
+test('Shapefile-truncated column names (10-character limit) are understood', () => {
+  const r = run([feat({ barangay: 'Bato', date_colle: '2026-03-01', plantation: 'S-9' })])
+  expect(r.rows[0].errors).toEqual([])
+  expect(r.rows[0].code).toBe('S-9')
+  const fc = toRpcFeatures(r.rows, boundaries.barangays)
+  expect(fc.features[0].properties).toEqual({ plantation_code: 'S-9', barangay_psgc: 'PH0701223002', date_collected: '2026-03-01' })
+})
+
 test('a stated area far from the mapped area is a warning, not an error', () => {
   const r = run([feat({ ...ok, area_ha: 50 })])
   expect(r.rows[0].errors).toEqual([])

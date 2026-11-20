@@ -1,0 +1,13 @@
+.preview-map {
+  height: 320px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+@media (min-width: 1024px) {
+  .preview-map {
+    height: 380px;
+  }
+}
