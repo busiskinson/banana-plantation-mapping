@@ -1,0 +1,129 @@
+// Authenticated portal operations. The database enforces every permission (RLS + role-checked RPCs);
+// these functions only shape requests and surface Supabase's error messages unchanged.
+import { getSupabase } from '../lib/supabase.js'
+import { NOT_CONFIGURED } from './adapters/supabase-adapter.js'
+
+const STATUSES = ['DRAFT', 'PENDING', 'APPROVED', 'REJECTED', 'ARCHIVED']
+const round2 = (n) => Math.round(n * 100) / 100
+
+function need(client) {
+  if (!client) throw new Error(NOT_CONFIGURED)
+  return client
+}
+
+async function run(promise) {
+  const { data, error } = await promise
+  if (error) throw new Error(error.message)
+  return data
+}
+
+/** @returns {Promise<Array<{ id: string, name: string, type: string }>>} */
+export function listDataSources(client = getSupabase()) {
+  return run(need(client).from('data_sources').select('id, name, type').order('name'))
+}
+
+/** Uploads the original file to the private bucket: <user_id>/<tempId>/<safe filename>. */
+export async function uploadOriginalFile(file, tempId, client = getSupabase()) {
+  const c = need(client)
+  const { data: auth } = await c.auth.getUser()
+  const safe = file.name.replace(/[^\w.-]+/g, '_')
+  const path = `${auth.user.id}/${tempId}/${safe}`
+  await run(c.storage.from('uploads').upload(path, file, { upsert: false }))
+  return path
+}
+
+/** @returns {Promise<string>} new dataset id (status DRAFT) */
+export function createDataset({ name, dataSourceId = null, fileFormat = null, originalFilePath = null, features, revisionOf = null }, client = getSupabase()) {
+  return run(
+    need(client).rpc('create_dataset', {
+      p_name: name,
+      p_data_source_id: dataSourceId,
+      p_file_format: fileFormat,
+      p_original_file_path: originalFilePath,
+      p_features: features,
+      p_revision_of: revisionOf,
+    }),
+  )
+}
+
+export function submitDataset(id, client = getSupabase()) {
+  return run(need(client).rpc('submit_dataset', { p_id: id }))
+}
+
+/** Either role may decide; a rejection needs a reason (checked here and in the database). */
+export async function reviewDataset(id, decision, reason, client = getSupabase()) {
+  const trimmed = (reason ?? '').trim()
+  if (decision === 'REJECTED' && !trimmed) throw new Error('Rejection needs a reason.')
+  return run(need(client).rpc('review_dataset', { p_id: id, p_decision: decision, p_reason: trimmed || null }))
+}
+
+/**
+ * @param {{ status?: string }} [filter]
+ * @returns {Promise<Array<object>>}
+ */
+export async function listDatasets({ status } = {}, client = getSupabase()) {
+  let q = need(client)
+    .from('datasets')
+    .select(
+      'id, name, status, submitted_at, reviewed_at, review_reason, is_published, is_demo, uploaded_by, revision_of, created_at,' +
+        ' uploader:profiles!datasets_uploaded_by_fkey(full_name), data_source:data_sources(name),' +
+        ' plantation_areas(area_ha), approval_history(self_review, decided_at, decision)',
+    )
+    .order('created_at', { ascending: false })
+  if (status) q = q.eq('status', status)
+  const rows = (await run(q)) ?? []
+  return rows.map(({ uploader, data_source, plantation_areas, approval_history, ...d }) => ({
+    ...d,
+    uploaded_by_name: uploader?.full_name ?? null,
+    data_source_name: data_source?.name ?? null,
+    feature_count: plantation_areas?.length ?? 0,
+    total_area_ha: round2((plantation_areas ?? []).reduce((s, p) => s + Number(p.area_ha), 0)),
+    self_review: approval_history?.length ? approval_history[approval_history.length - 1].self_review : null,
+  }))
+}
+
+/** @returns {Promise<GeoJSON.FeatureCollection>} */
+export async function getDatasetFeatures(id, client = getSupabase()) {
+  const rows = (await run(need(client).rpc('get_dataset_features', { p_id: id }))) ?? []
+  return {
+    type: 'FeatureCollection',
+    features: rows.map(({ geojson, ...props }) => ({ type: 'Feature', properties: props, geometry: geojson })),
+  }
+}
+
+export async function listPlantationRecords({ status } = {}, client = getSupabase()) {
+  let q = need(client)
+    .from('plantation_areas')
+    .select('id, plantation_code, area_ha, date_collected, status, is_demo, barangay:barangays(name), dataset:datasets(name, data_source:data_sources(name))')
+    .order('plantation_code')
+  if (status) q = q.eq('status', status)
+  const rows = (await run(q)) ?? []
+  return rows.map(({ barangay, dataset, ...r }) => ({
+    ...r,
+    area_ha: Number(r.area_ha),
+    barangay: barangay?.name ?? '',
+    dataset_name: dataset?.name ?? '',
+    source: dataset?.data_source?.name ?? '',
+  }))
+}
+
+export async function getPortalStats(client = getSupabase()) {
+  const rows = (await run(need(client).from('datasets').select('status, is_demo, plantation_areas(area_ha, barangay_id)'))) ?? []
+  const byStatus = Object.fromEntries(STATUSES.map((s) => [s, 0]))
+  const approvedPlantations = []
+  let hasDemo = false
+  for (const d of rows) {
+    if (d.status in byStatus) byStatus[d.status] += 1
+    if (d.status === 'APPROVED') {
+      approvedPlantations.push(...(d.plantation_areas ?? []))
+      hasDemo ||= !!d.is_demo
+    }
+  }
+  return {
+    byStatus,
+    approvedAreaHa: round2(approvedPlantations.reduce((s, p) => s + Number(p.area_ha), 0)),
+    approvedRecords: approvedPlantations.length,
+    barangaysRepresented: new Set(approvedPlantations.map((p) => p.barangay_id)).size,
+    hasDemo,
+  }
+}

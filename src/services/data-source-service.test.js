@@ -14,7 +14,9 @@ test('rejects an unknown data mode', () => {
   expect(() => getDataMode()).toThrow('VITE_DATA_MODE must be "mock" or "supabase"')
 })
 
-test('supabase adapter is not set up yet', async () => {
+test('supabase mode returns an adapter with the same interface as mock mode', () => {
   const adapter = getAdapter('supabase')
-  await expect(adapter.getPublicPlantations()).rejects.toThrow('Supabase mode is not set up yet (Plan 2).')
+  for (const fn of ['getBoundaries', 'getPublicPlantations', 'getSummaryStats']) {
+    expect(typeof adapter[fn]).toBe('function')
+  }
 })
