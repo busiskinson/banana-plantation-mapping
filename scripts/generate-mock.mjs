@@ -7,8 +7,12 @@ import { fileURLToPath } from 'node:url'
 import { area, bbox, booleanPointInPolygon, booleanValid, booleanWithin, buffer, destination, point, polygon } from '@turf/turf'
 
 const SEED = 20261119
-const COUNT = 20
-const MAX_PER_BARANGAY = 2
+const COUNT = 32
+const MAX_PER_BARANGAY = 4
+// Lombog always gets at least 2 areas (used in the demo); the rest are picked at random.
+const FIRST = ['Lombog', 'Lombog']
+// Banana varieties assigned at random to the sample polygons. Says nothing about where varieties grow.
+const VARIETIES = ['Lakatan', 'Saba (Cardaba)', 'Latundan', 'Cavendish']
 const SOURCE = 'Demonstration data – not an actual plantation'
 const REMARKS = 'Illustrative polygon generated for system demonstration.'
 
@@ -66,11 +70,15 @@ const roundCoords = (geom) => ({
 const order = [...barangays].sort((a, b) => a.properties.name.localeCompare(b.properties.name))
 const used = {}
 const features = []
-let cursor = 0
 let guard = 0
+const nextBarangay = () => {
+  if (!FIRST.length) return order[Math.floor(rand() * order.length)]
+  const name = FIRST.shift()
+  return order.find((b) => b.properties.name === name)
+}
 
 while (features.length < COUNT && guard++ < COUNT * 20) {
-  const b = order[cursor++ % order.length]
+  const b = nextBarangay()
   const name = b.properties.name
   if ((used[name] ?? 0) >= MAX_PER_BARANGAY) continue
   const inner = buffer(b, -0.15, { units: 'kilometers' })
@@ -94,6 +102,7 @@ while (features.length < COUNT && guard++ < COUNT * 20) {
     barangay: name,
     barangay_psgc: b.properties.psgc_code,
     area_ha: round(area(made) / 10000, 2),
+    variety: VARIETIES[Math.floor(rand() * VARIETIES.length)],
     date_collected: `2026-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
     status: 'MOCK',
     is_demo: true,

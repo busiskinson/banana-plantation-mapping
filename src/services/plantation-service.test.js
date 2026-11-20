@@ -8,9 +8,9 @@ const barangays = JSON.parse(
   readFileSync(resolve(__dirname, '../../public/data/boundaries/guindulman_barangays.geojson'), 'utf8'),
 )
 
-test('mock mode returns 20 demonstration plantations', async () => {
+test('mock mode returns 32 demonstration plantations', async () => {
   const fc = await getPublicPlantations()
-  expect(fc.features).toHaveLength(20)
+  expect(fc.features).toHaveLength(32)
   expect(fc.features.every((f) => f.properties.is_demo)).toBe(true)
 })
 
