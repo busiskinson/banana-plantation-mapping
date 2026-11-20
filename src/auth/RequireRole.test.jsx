@@ -98,3 +98,10 @@ test('admin-only pages explain themselves to other roles', () => {
   renderAt({ status: 'signedIn', user: { id: 'u1' }, profile: { id: 'u1', role: 'agriculturist' } }, '/portal/admin/users', ['admin'])
   expect(screen.getByText('This page is for administrators.')).toBeInTheDocument()
 })
+
+test('a deactivated account gets a clear screen instead of a broken portal', () => {
+  renderAt({ status: 'signedIn', user: { id: 'u1' }, profile: { id: 'u1', role: 'admin', active: false } }, '/portal')
+  expect(screen.getByText('Your account has been deactivated. Contact an administrator if you need access again.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
+  expect(screen.queryByText('portal content')).toBeNull()
+})

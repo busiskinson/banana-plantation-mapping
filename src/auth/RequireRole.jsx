@@ -41,6 +41,18 @@ export default function RequireRole({ roles, children }) {
       </div>
     )
   }
+  if (profile?.active === false) {
+    return (
+      <div className="guard-screen">
+        <ShieldAlert size={28} aria-hidden="true" />
+        <h1>Access turned off</h1>
+        <p>Your account has been deactivated. Contact an administrator if you need access again.</p>
+        <button type="button" className="btn btn-ghost" onClick={signOut}>
+          Sign out
+        </button>
+      </div>
+    )
+  }
   if (!profile?.role) {
     return (
       <div className="guard-screen">
