@@ -169,3 +169,51 @@ export async function setShowDemoData(show, client = getSupabase()) {
   const rows = await run(need(client).from('app_settings').update({ value: show }).eq('key', 'show_demo_data').select('key'))
   if (!rows?.length) throw new Error('Only an administrator can change this setting.')
 }
+
+// ── Reports ──
+/**
+ * Report figures. Only APPROVED plantations count toward the area-by-barangay totals.
+ * Demonstration datasets are left out unless includeDemo is true.
+ */
+export async function getReportData({ includeDemo = false } = {}, client = getSupabase()) {
+  const rows =
+    (await run(
+      need(client)
+        .from('datasets')
+        .select(
+          'id, name, status, is_demo, submitted_at, reviewed_at, data_source:data_sources(name),' +
+            ' plantation_areas(area_ha, barangay:barangays(name))',
+        )
+        .order('created_at', { ascending: false }),
+    )) ?? []
+  const kept = includeDemo ? rows : rows.filter((d) => !d.is_demo)
+  const byStatus = Object.fromEntries(STATUSES.map((s) => [s, 0]))
+  const byBarangay = {}
+  for (const d of kept) {
+    if (d.status in byStatus) byStatus[d.status] += 1
+    if (d.status !== 'APPROVED') continue
+    for (const p of d.plantation_areas ?? []) {
+      const name = p.barangay?.name ?? 'Unknown'
+      byBarangay[name] ??= { barangay: name, area_ha: 0, records: 0 }
+      byBarangay[name].area_ha += Number(p.area_ha)
+      byBarangay[name].records += 1
+    }
+  }
+  return {
+    byBarangay: Object.values(byBarangay)
+      .map((b) => ({ ...b, area_ha: round2(b.area_ha) }))
+      .sort((a, b) => b.area_ha - a.area_ha),
+    byStatus,
+    datasets: kept.map((d) => ({
+      name: d.name,
+      status: d.status,
+      source: d.data_source?.name ?? '',
+      features: d.plantation_areas?.length ?? 0,
+      area_ha: round2((d.plantation_areas ?? []).reduce((s, p) => s + Number(p.area_ha), 0)),
+      submitted_at: d.submitted_at,
+      reviewed_at: d.reviewed_at,
+      is_demo: d.is_demo,
+    })),
+    hasDemo: kept.some((d) => d.is_demo),
+  }
+}

@@ -13,6 +13,7 @@ import UploadPage from './portal/pages/UploadPage.jsx'
 import VerificationPage from './portal/pages/VerificationPage.jsx'
 import RecordsPage from './portal/pages/RecordsPage.jsx'
 import AccountPage from './portal/pages/AccountPage.jsx'
+import ReportsPage from './portal/pages/ReportsPage.jsx'
 import UsersPage from './portal/pages/admin/UsersPage.jsx'
 import SettingsPage from './portal/pages/admin/SettingsPage.jsx'
 
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="verification" element={<VerificationPage />} />
         <Route path="records" element={<RecordsPage />} />
         <Route path="account" element={<AccountPage />} />
+        <Route path="reports" element={<ReportsPage />} />
         <Route
           path="admin/users"
           element={
