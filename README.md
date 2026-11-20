@@ -6,12 +6,14 @@ Guindulman, Bohol, Philippines. It's a thesis prototype.
 > **Demonstration data:** the plantation polygons in this version are generated samples.
 > They are **not** actual plantation locations, and the app labels them everywhere they appear.
 
-**Built so far (Plan 1):**
-- the cinematic home page;
-- the Research and About pages;
-- the interactive GIS map viewer, using demonstration data.
+**Built so far:**
+- **Plan 1:** the cinematic home page, the Research and About pages, and the interactive GIS map
+  viewer (works offline with demonstration data).
+- **Plan 2a:** Supabase login, upload with validation and preview, approve/reject, and a portal with
+  Overview, Upload, Verification and Plantation Records. See [Supabase setup](#supabase-setup)
+  and [Using the portal](#using-the-portal).
 
-**Next (Plan 2):** Supabase login, upload, approval workflow, and the Agriculturist/Admin portal.
+**Next (Plan 2b):** Reports, Activity History, admin user and layer management, account settings.
 
 ---
 
@@ -92,7 +94,7 @@ picks a source from one setting:
 | `VITE_DATA_MODE` | What loads |
 |---|---|
 | `mock` (default) | Demonstration data from `src/data/mock/`. It works offline, apart from the satellite tiles. |
-| `supabase` | Records from the Supabase database. Comes in Plan 2. Until then it shows a clear "not set up yet" error. |
+| `supabase` | Approved records from the Supabase database. Needs internet. See [Supabase setup](#supabase-setup). |
 
 To change it:
 1. Copy `.env.example` to a new file named `.env.local`.
@@ -102,14 +104,120 @@ To change it:
 `.env.local` is ignored by git. **Never** put the Supabase *service-role* key in any `VITE_`
 variable: anything starting with `VITE_` is visible in the browser.
 
-When verified MAO data is ready (Plan 2), it will be uploaded through the Agriculturist portal and
-approved there. Only approved data appears on the public map, and the mock files stay separate.
+When verified MAO data is ready, upload it through the portal and approve it there. Only approved
+data appears on the public map, and the mock files stay separate.
 
 To regenerate the sample polygons (same result every time, fixed seed):
 
 ```powershell
 node scripts/generate-mock.mjs
 ```
+
+---
+
+## Supabase setup
+
+The database already exists: the free project **banana-plantation-mapping** (region Singapore) in
+your Supabase organization. All of its tables, security rules and functions are saved as SQL files
+in `supabase/migrations/`, so it can be rebuilt.
+
+### 1. Connection settings (`.env.local`)
+
+`.env.local` already holds the project URL and the **publishable** key. If you ever need to
+recreate it, get the values from the Supabase dashboard: **Project Settings → API Keys** (the
+`sb_publishable_…` key) and **Project Settings → Data API** (the URL).
+
+```
+VITE_DATA_MODE=mock
+VITE_SUPABASE_URL=https://fvxrteowgausifbideif.supabase.co
+VITE_SUPABASE_ANON_KEY=sb_publishable_…
+```
+
+**Never** use the `service_role` / secret key in this app. It bypasses all security rules.
+
+### 2. Create your account and make it Admin
+
+There is no public sign-up. Accounts are created in the dashboard.
+
+1. Open the Supabase dashboard, go to **Authentication → Users**, and click **Add user → Create
+   new user**. Enter your email and a password, and tick **Auto Confirm User**.
+2. Open the **SQL Editor**, paste this line (with your email), and click **Run**:
+
+   ```sql
+   update public.profiles set role = 'admin'
+   where id = (select id from auth.users where email = 'YOUR-EMAIL');
+   ```
+
+3. Start the app (`npm run dev`), open **http://localhost:5173/login** and sign in.
+
+A new account with no role sees *"Your account is waiting for an administrator to assign a
+role."* That's expected.
+
+### 3. Add the Municipal Agriculturist
+
+1. Create their user the same way (step 2.1).
+2. Copy their **User UID** from the Users list.
+3. While signed in to the dashboard, run this in the SQL Editor:
+
+   ```sql
+   update public.profiles set role = 'agriculturist' where id = 'THEIR-USER-UID';
+   ```
+
+   (A role-management screen comes in Plan 2b.)
+
+### 4. Show approved data on the public map
+
+Set `VITE_DATA_MODE=supabase` in `.env.local` and restart `npm run dev`. The public map now
+shows **approved and published** records only.
+
+Demo uploads (data source *Demonstration data*) are hidden from the public by default. To show
+them, still labelled as demonstration data, run:
+
+```sql
+update public.app_settings set value = 'true'::jsonb where key = 'show_demo_data';
+```
+
+Use `'false'::jsonb` to hide them again.
+
+### 5. Free-tier pause
+
+Free Supabase projects **pause after about a week without use**. If login suddenly fails, open
+the dashboard and click **Restore project**. It takes a minute or two.
+
+### Database tests
+
+`supabase/tests/*.sql` are pgTAP tests that check every permission rule (19 checks in
+`rls.test.sql`). Paste a file into the SQL Editor and click **Run**. Each line should start with
+`ok`. They roll back and leave no data behind.
+
+---
+
+## Using the portal
+
+| Page | What it does |
+|---|---|
+| **Overview** | Totals for approved data, plus pending and rejected counts. Demo data is labelled. |
+| **Upload Data** | Choose a GeoJSON, CSV (with a `wkt` polygon column), zipped Shapefile, KML or KMZ file. Every feature is checked: polygon, inside Guindulman, a real barangay that contains it, and a `date_collected` in YYYY-MM-DD. Problems are listed per row and marked red on the map. *Submit for review* only works when there are no errors. |
+| **Verification** | Pending datasets with a map and table. **Approve** publishes the dataset. **Reject** needs a reason. Approving your own upload is allowed and recorded as *self-approved*. |
+| **Plantation Records** | Every plantation area, filterable by status. |
+
+**Sample files** for demonstrating uploads are in `public/demo-uploads/`. Each one is clearly
+marked DEMO:
+- the same 3 polygons as GeoJSON, CSV, KML, KMZ and zipped Shapefile;
+- `demo-invalid.geojson`, which shows the error messages.
+
+When you upload one, the data source switches to *Demonstration data* automatically, so it stays
+flagged as demo data.
+
+Regenerate the sample files:
+
+```powershell
+node scripts/generate-demo-uploads.mjs
+```
+
+**From QGIS:** export as GeoJSON, or as a Shapefile zipped together with its `.prj`, in
+**EPSG:4326** (longitude/latitude). Shapefile column names are shortened to 10 characters, and
+the portal understands the shortened names (`date_colle`, `plantation`).
 
 ---
 
@@ -130,6 +238,9 @@ node scripts/generate-mock.mjs
 ## Demo-day checklist
 
 1. Charge the laptop and bring the charger.
+1. **Supabase:** the day before, open the Supabase dashboard. If the project is paused, click
+   **Restore**. Then sign in to the portal once to check it works. The portal needs internet; the
+   public site and map (mock mode) do not.
 2. The day before, run `npm run build` and `npm run preview` once. Then open **/map** while you're
    online and zoom around Guindulman, so the browser caches the satellite tiles.
 3. On the day, start `npm run preview` **before** the meeting and open the home page. The video
@@ -141,9 +252,13 @@ node scripts/generate-mock.mjs
    - Fonts, the video, the boundaries and the mock data are all stored inside the project.
 5. Point out the **Demonstration data** banner: the polygons are samples, not findings.
 
-## Known limitations (Plan 1)
+## Known limitations
 
-- No login, upload or approval yet. That's Plan 2 (Supabase).
+- **Plan 2b, not built yet:**
+  - Reports and Activity History pages;
+  - user and role management screens (roles are set with one SQL line for now);
+  - editing records.
+- The portal and `supabase` mode need internet.
 - The hero video plays normally rather than scrubbing with scroll. Smooth scrubbing would need
   the video re-encoded.
 - Satellite imagery needs internet the first time it's viewed.
