@@ -1,0 +1,34 @@
+# Boundary data source
+
+- Dataset: Philippines – Subnational Administrative Boundaries (COD-AB)
+- URL: https://data.humdata.org/dataset/cod-ab-phl
+- Producers: National Mapping and Resource Information Authority (NAMRIA); Philippine Statistics Authority (PSA)
+- Distributor: OCHA Humanitarian Data Exchange (HDX)
+- License: Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)
+- Dataset last modified on HDX: 2026-05-28
+- Boundary date field (valid_on): 2025-02-13
+- Downloaded and extracted: 2026-11-20
+- Layers used: phl_admin3 (municipality), phl_admin4 (barangays)
+- Filter: ADM2 = Bohol, ADM3 = Guindulman
+- Processing: geometry simplified with turf.simplify (tolerance 0.00005°, high quality)
+- Barangays extracted: 19
+
+- Basdio (PH0701223001)
+- Bato (PH0701223002)
+- Bayong (PH0701223003)
+- Biabas (PH0701223004)
+- Bulawan (PH0701223005)
+- Cabantian (PH0701223006)
+- Canhaway (PH0701223007)
+- Cansiwang (PH0701223008)
+- Casbu (PH0701223009)
+- Catungawan Norte (PH0701223011)
+- Catungawan Sur (PH0701223010)
+- Guinacot (PH0701223013)
+- Guio-ang (PH0701223014)
+- Lombog (PH0701223016)
+- Mayuga (PH0701223017)
+- Sawang (Pob.) (PH0701223018)
+- Tabajan (Pob.) (PH0701223019)
+- Tabunok (PH0701223021)
+- Trinidad (PH0701223022)
