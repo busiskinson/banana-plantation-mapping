@@ -81,6 +81,8 @@
   max-height: calc(100% - var(--space-3) - 44px);
   overflow-y: auto;
   scrollbar-width: thin;
+  /* Dark thumb on a transparent track, to match the dark cards (default is a bright white bar). */
+  scrollbar-color: rgb(242 241 236 / 0.28) transparent;
 }
 
 .map-search {
