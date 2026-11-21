@@ -8,8 +8,12 @@ const pad = (n) => String(n).padStart(2, '0')
 /** Today's LOCAL date as YYYY-MM-DD (toISOString would use UTC and can be a day off in PH time). */
 export const todayISO = (now = new Date()) => `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 
+/** A polygon with a real outer ring (≥ 3 corners + closing point). Editing can empty a ring. */
+const isUsable = (geometry) => (geometry?.coordinates?.[0]?.length ?? 0) >= 4
+
 /** Name of the barangay containing the drawn shape (tested on a point inside it), or null. */
 export function suggestBarangay(geometry, barangays) {
+  if (!isUsable(geometry)) return null
   const inside = pointOnFeature({ type: 'Feature', properties: {}, geometry }).geometry.coordinates
   return barangayAt(inside, barangays)?.properties.name ?? null
 }
@@ -40,6 +44,8 @@ export function draftReducer(state, action) {
         ],
       }
     case 'reshape':
+      // An emptied shape (e.g. a corner removed below 3) is ignored: keep the last good one.
+      if (!isUsable(action.geometry)) return state
       // Keep suggesting the barangay until the user has chosen one themselves.
       return map((f) => ({
         ...f,

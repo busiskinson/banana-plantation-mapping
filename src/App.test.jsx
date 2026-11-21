@@ -24,3 +24,12 @@ test('the removed Research page address shows the not-found page', () => {
   renderAt('/research')
   expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
 })
+
+test('the drawing store sits above the routes, so leaving the portal (e.g. to the public map) keeps it', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { resolve } = await import('node:path')
+  const app = readFileSync(resolve(__dirname, 'App.jsx'), 'utf8')
+  const layout = readFileSync(resolve(__dirname, 'portal/PortalLayout.jsx'), 'utf8')
+  expect(app).toMatch(/<DrawDraftProvider>\s*<Routes>/)
+  expect(layout).not.toMatch(/DrawDraftProvider/)
+})

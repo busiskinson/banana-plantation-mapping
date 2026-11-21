@@ -30,6 +30,7 @@ vi.mock('./DrawMap.jsx', () => ({
     <div data-testid="draw-map" data-drawing={String(p.drawing)} data-fields={p.fields.map((f) => `${f.id}:${f.hasError}`).join(',')}>
       <button type="button" onClick={() => p.onCreate(LOMBOG)}>mock draw Lombog</button>
       <button type="button" onClick={() => p.onCreate(AT_SEA)}>mock draw at sea</button>
+      <button type="button" onClick={() => p.onDrawEnd?.()}>mock draw ended</button>
     </div>
   ),
 }))
@@ -115,4 +116,19 @@ test('DEMO in remarks forces the demonstration source rule', async () => {
   await user.selectOptions(screen.getByLabelText('Data source'), 'src-gps')
   expect(screen.getByText(/This is DEMO data\. Choose the "Demonstration data" source/)).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Submit for review' })).toBeDisabled()
+})
+
+test('if the map ends drawing on its own, the buttons leave drawing mode too', async () => {
+  const user = userEvent.setup()
+  render(<Harness />)
+  await user.click(screen.getByRole('button', { name: 'Draw field' }))
+  expect(screen.getByRole('button', { name: 'Cancel drawing' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'mock draw ended' }))
+  expect(screen.getByRole('button', { name: 'Draw field' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Undo point' })).toBeDisabled()
+})
+
+test('a loading error is explained on the Draw tab too', () => {
+  render(<DrawPanel boundaries={null} sources={SOURCES} draft={{ fields: [] }} dispatch={() => {}} meta={{ name: null, sourceId: null }} setMeta={() => {}} onSubmitted={() => {}} loadError="Could not load the barangay boundaries." />)
+  expect(screen.getByRole('alert')).toHaveTextContent('Could not load the barangay boundaries.')
 })

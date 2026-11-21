@@ -23,9 +23,10 @@ const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()
  *   meta: { name: string | null, sourceId: string | null },  // null = not changed by the user yet
  *   setMeta: (m: object) => void,
  *   onSubmitted: (r: { name: string, count: number }) => void,
+ *   loadError?: string | null, // boundaries / data sources could not be loaded
  * }} props
  */
-export default function DrawPanel({ boundaries, sources, draft, dispatch, meta, setMeta, onSubmitted }) {
+export default function DrawPanel({ boundaries, sources, draft, dispatch, meta, setMeta, onSubmitted, loadError = null }) {
   const [drawing, setDrawing] = useState(false)
   const [undoSignal, setUndoSignal] = useState(0)
   const [finishSignal, setFinishSignal] = useState(0)
@@ -94,6 +95,11 @@ export default function DrawPanel({ boundaries, sources, draft, dispatch, meta, 
 
   return (
     <form className="draw" onSubmit={onSubmit}>
+      {loadError && (
+        <p className="notice notice--error" role="alert">
+          {loadError}
+        </p>
+      )}
       <div className="draw__toolbar" role="toolbar" aria-label="Drawing tools">
         {drawing ? (
           <button type="button" className="btn btn-ghost" onClick={() => setDrawing(false)}>
@@ -133,6 +139,7 @@ export default function DrawPanel({ boundaries, sources, draft, dispatch, meta, 
           onEdit={(id, geometry) => dispatch({ type: 'reshape', id, geometry, barangays: boundaries.barangays })}
           onSelect={setSelectedId}
           onDraftArea={setDraftAreaHa}
+          onDrawEnd={() => setDrawing(false)}
         />
 
         <div className="draw__list">

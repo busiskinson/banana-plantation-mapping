@@ -135,6 +135,7 @@ export default function UploadPage() {
             meta={drawDraft.meta}
             setMeta={drawDraft.setMeta}
             onSubmitted={setDone}
+            loadError={!boundaries || sources.length === 0 ? error : null}
           />
         </div>
       )}

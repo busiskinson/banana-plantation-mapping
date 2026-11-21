@@ -17,9 +17,12 @@ import ActivityPage from './portal/pages/ActivityPage.jsx'
 import SubmissionsPage from './portal/pages/SubmissionsPage.jsx'
 import UsersPage from './portal/pages/admin/UsersPage.jsx'
 import SettingsPage from './portal/pages/admin/SettingsPage.jsx'
+import DrawDraftProvider from './portal/DrawDraftProvider.jsx'
 
 export default function App() {
   return (
+    // The drawing store sits above the routes so leaving the portal (e.g. to the public map) keeps it.
+    <DrawDraftProvider>
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<HomePage />} />
@@ -64,5 +67,6 @@ export default function App() {
         />
       </Route>
     </Routes>
+    </DrawDraftProvider>
   )
 }

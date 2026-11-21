@@ -88,3 +88,15 @@ describe('file helpers', () => {
     expect(parsed.features.map((f) => f.properties.barangay)).toEqual(['Lombog', 'Mayuga'])
   })
 })
+
+describe('degenerate shapes (a field emptied while editing)', () => {
+  const empty = { type: 'Polygon', coordinates: [[]] }
+  test('suggestBarangay returns null instead of throwing', () => {
+    expect(suggestBarangay(empty, barangays)).toBeNull()
+  })
+  test('reshaping a field to an empty polygon is ignored, keeping its last good shape', () => {
+    let s = draftReducer({ fields: [] }, { type: 'add', id: 'f1', geometry: inLombog, barangays, today: '2026-11-21' })
+    s = draftReducer(s, { type: 'reshape', id: 'f1', geometry: empty, barangays })
+    expect(s.fields[0]).toMatchObject({ geometry: inLombog, barangay: 'Lombog' })
+  })
+})

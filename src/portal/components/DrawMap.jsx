@@ -43,16 +43,17 @@ const toLatLngs = (geometry) => L.GeoJSON.coordsToLatLngs(geometry.coordinates, 
  *   onEdit: (id: string, geometry: object) => void,
  *   onSelect: (id: string | null) => void,
  *   onDraftArea: (ha: number | null) => void,
+ *   onDrawEnd?: () => void, // drawing stopped (finished, cancelled, or Geoman ended it — e.g. Undo past the first corner)
  * }} props
  */
-export default function DrawMap({ boundaries, fields, selectedId, drawing, undoSignal, finishSignal, onCreate, onEdit, onSelect, onDraftArea }) {
+export default function DrawMap({ boundaries, fields, selectedId, drawing, undoSignal, finishSignal, onCreate, onEdit, onSelect, onDraftArea, onDrawEnd }) {
   const ref = useRef(null)
   const [map, setMap] = useState(null)
   const layersRef = useRef(new Map()) // field id → Leaflet polygon
   const workingRef = useRef(null)
-  const cb = useRef({ onCreate, onEdit, onSelect, onDraftArea })
+  const cb = useRef({ onCreate, onEdit, onSelect, onDraftArea, onDrawEnd })
   useEffect(() => {
-    cb.current = { onCreate, onEdit, onSelect, onDraftArea }
+    cb.current = { onCreate, onEdit, onSelect, onDraftArea, onDrawEnd }
   })
 
   // Map, satellite, boundaries + names, and Geoman events.
@@ -87,6 +88,7 @@ export default function DrawMap({ boundaries, fields, selectedId, drawing, undoS
     m.on('pm:drawend', () => {
       workingRef.current = null
       cb.current.onDraftArea(null)
+      cb.current.onDrawEnd?.()
     })
     m.on('pm:create', (e) => {
       // Fields are drawn from props, so hand the shape up and drop Geoman's own copy.
@@ -147,6 +149,7 @@ export default function DrawMap({ boundaries, fields, selectedId, drawing, undoS
         })
         layer.on('pm:edit', () => {
           const geometry = layer.toGeoJSON().geometry
+          if ((geometry.coordinates?.[0]?.length ?? 0) < 4) return // never report an emptied shape
           layer._fieldGeometry = geometry
           cb.current.onEdit(f.id, geometry)
         })
@@ -164,7 +167,8 @@ export default function DrawMap({ boundaries, fields, selectedId, drawing, undoS
     if (!map) return
     for (const [id, layer] of layersRef.current) {
       if (id === selectedId && !drawing) {
-        if (!layer.pm.enabled()) layer.pm.enable({ allowSelfIntersection: true })
+        // Keep at least 3 corners: Geoman would otherwise empty and remove the field on right-click.
+        if (!layer.pm.enabled()) layer.pm.enable({ allowSelfIntersection: true, removeLayerBelowMinVertexCount: false })
       } else if (layer.pm.enabled()) layer.pm.disable()
     }
   }, [map, fields, selectedId, drawing])

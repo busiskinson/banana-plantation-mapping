@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import DrawDraftProvider from './DrawDraftProvider.jsx'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import {
   Activity,
@@ -98,9 +97,7 @@ export default function PortalLayout() {
       </aside>
 
       <main className="portal__main" id="main">
-        <DrawDraftProvider>
-          <Outlet />
-        </DrawDraftProvider>
+        <Outlet />
       </main>
     </div>
   )

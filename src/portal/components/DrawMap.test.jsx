@@ -76,3 +76,29 @@ test('Undo point removes the last corner while drawing', () => {
   act(() => rerender(<DrawMap {...props} undoSignal={1} finishSignal={1} />))
   expect(onCreate.mock.calls[0][0].coordinates[0]).toHaveLength(4)
 })
+
+test('right-clicking a corner of a 3-corner field does not empty or remove the field', () => {
+  const onEdit = vi.fn()
+  const ring = a.geometry.coordinates[0]
+  const triangle = { type: 'Polygon', coordinates: [[ring[0], ring[2], ring[4], ring[0]]] }
+  const tri = [{ id: 't1', geometry: triangle, hasError: false }]
+  const { container } = render(<DrawMap {...base} fields={tri} selectedId="t1" onEdit={onEdit} />)
+  const corner = container.querySelector('.marker-icon:not(.marker-icon-middle)')
+  expect(corner).not.toBeNull()
+  act(() => {
+    fireEvent.contextMenu(corner, { bubbles: true })
+  })
+  const emptied = onEdit.mock.calls.some(([, g]) => !g.coordinates?.[0]?.length)
+  expect(emptied).toBe(false)
+  expect(container.querySelectorAll('path.drawn-field')).toHaveLength(1)
+})
+
+test('when Geoman ends drawing by itself (Undo past the first corner) the parent is told', () => {
+  const onDrawEnd = vi.fn()
+  const props = { ...base, drawing: true, onDrawEnd }
+  const { container, rerender } = render(<DrawMap {...props} />)
+  act(() => clickAt(container.querySelector('.leaflet-container'), 100, 100))
+  act(() => rerender(<DrawMap {...props} undoSignal={1} />))
+  act(() => rerender(<DrawMap {...props} undoSignal={2} />))
+  expect(onDrawEnd).toHaveBeenCalled()
+})
