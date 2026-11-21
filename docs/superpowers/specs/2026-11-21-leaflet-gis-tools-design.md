@@ -27,13 +27,26 @@ statistics"*):
 1. **Barangay measurements** (info panel): area in km² and ha, perimeter in km, and the list of
    neighbouring barangays.
 2. **Plantation measurements** (info panel): the calculated area in ha (next to the stored area),
-   the perimeter in m, and the share inside its barangay (%).
+   the perimeter in m, and the **share inside its barangay**. That share is the area of (plantation ∩
+   its assigned barangay, matched by `barangay_psgc`) ÷ the plantation's area, as %. It's a
+   boundary-fit check, normally 100%. Below 99.5%, the panel adds *"Partly outside its barangay"*.
+   *(My call after the builder check.)*
 3. **Municipality summary:** total area and perimeter of Guindulman, plus the number of barangays.
-4. **Coordinates:** live lat/lng of the cursor on desktop. Clicking also reports the clicked point's
-   lat/lng and the barangay it falls in (point-in-polygon), or *"Outside Guindulman"*.
-5. **Measure distance tool:** a toggle. Click point A then point B, a dashed line is drawn, and the
-   result shows in m (under 1 km) or km with 2 decimals. A third click starts over. Esc or the toggle
-   exits.
+4. **Coordinates:**
+   - **Cursor:** live lat/lng of the cursor in the GIS tools card, on desktop only (phones have no
+     cursor).
+   - **Clicks:** every normal click adds the clicked point's lat/lng, and the barangay it falls in
+     (point-in-polygon) or *"Outside Guindulman"*, to the **existing click popup** on every screen
+     size. Phones see it without opening a sheet. *(My call after the builder check.)*
+5. **Measure distance tool:**
+   - **Turning it on:** the tool is a toggle. Turning it on closes the popup and clears the current
+     selection. While it's on, clicks only measure; nothing gets selected.
+   - **Measuring:** click point A, then point B. A dashed line is drawn and the result shows in a small
+     **on-map readout chip** in m (under 1 km) or km with 2 decimals. The chip shows on every screen
+     size and has an "Exit" button. A third click starts a new measurement.
+   - **Leaving:** Esc, the chip's Exit button or the toggle turns it off and removes the line.
+
+   *(My call after the builder check.)*
 
 ## Non-goals
 - Region, province or other-municipality layers. Only Guindulman's municipality and 19 barangays exist
@@ -57,8 +70,8 @@ statistics"*):
 - **Boundary files:** used as-is. Property names, inspected: `name`, `psgc_code`, `municipality`,
   `source`. The municipality file has `name` and `psgc_code`.
 - Works offline in mock mode except for imagery. No new remote fonts or glyphs.
-- Leaflet's own "Leaflet" attribution prefix is not required, but kept credit-friendly. Our credits
-  bar remains the visible attribution.
+- Leaflet's attribution control is off, as MapLibre's is today. The existing credits bar stays the
+  visible attribution and gains a short *"Map: Leaflet"* credit. *(My call after the builder check.)*
 
 ## Approaches (picked: A)
 - **A — plain Leaflet driven from the existing React components** (picked): one small dependency,
@@ -98,6 +111,11 @@ statistics"*):
 - **State ownership:** MapView reports clicks (`onMapClick({lat,lng})`) and measure results upward;
   MapPage owns `measureMode` and the last measure result; the popup content is built in MapView from
   the clicked point + `barangayAt()`.
+
+- **State ownership:**
+  - MapView reports clicks (`onMapClick({ lat, lng })`) and measure results up to MapPage.
+  - MapPage owns `measureMode` and the latest measure result.
+  - MapView builds the popup content from the clicked point and `barangayAt()`.
 
 ## Left to the builder
 Exact pane z-index numbers, CSS for Leaflet controls matching the current look, the measure-line
