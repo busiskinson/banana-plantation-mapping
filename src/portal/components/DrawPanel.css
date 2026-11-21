@@ -1,0 +1,96 @@
+.draw {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.draw__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.draw__toolbar .btn {
+  gap: var(--space-2);
+}
+
+.draw__hint {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.draw__layout {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 1024px) {
+  .draw__layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+
+  .draw__list {
+    max-height: 540px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(242 241 236 / 0.28) transparent;
+  }
+}
+
+.draw__list {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.draw__empty {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.draw-field {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.draw-field--selected {
+  border-color: var(--gold);
+}
+
+.draw-field--error {
+  border-color: var(--danger);
+}
+
+.draw-field legend {
+  padding: 0 var(--space-1);
+  font-weight: 600;
+}
+
+.draw-field__area {
+  margin-left: var(--space-2);
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.draw-field__errors {
+  margin: 0;
+  padding-left: var(--space-4);
+  color: var(--danger);
+  font-size: var(--fs-sm);
+}
+
+.draw-field__delete {
+  justify-self: start;
+  gap: var(--space-2);
+}

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { CheckCircle2, FileUp } from 'lucide-react'
 import { parseUpload } from '../../lib/upload/parse.js'
 import { toRpcFeatures, validateFeatures } from '../../lib/upload/validate.js'
+import { isDemoFile } from '../../lib/upload/demo.js'
 import { getBoundaries } from '../../services/map-service.js'
 import { createAndSubmitDataset, listDataSources, uploadOriginalFile } from '../../services/portal-service.js'
 import DemoDataBadge from '../../components/DemoDataBadge.jsx'
@@ -10,7 +11,6 @@ import PreviewMap from '../components/PreviewMap.jsx'
 import ValidationTable from '../components/ValidationTable.jsx'
 import './UploadPage.css'
 
-const isDemoFile = (features) => features.some((f) => /\bDEMO\b/.test(String(f.properties?.remarks ?? '')))
 const newTempId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()))
 
 export default function UploadPage() {
