@@ -114,8 +114,9 @@ data appears on the public map, and the mock files stay separate.
 areas"*. Each area is coloured by its **banana variety** (Lakatan, Saba (Cardaba), Latundan or
 Cavendish), as explained in the legend. Varieties are assigned at random to the samples, so
 they say nothing about where varieties actually grow. Click a barangay to list its areas; click
-an area to see its variety. Records from the database don't carry a variety yet, so they show
-grey as *Not recorded*.
+an area to see its variety. In `supabase` mode, approved records from the database are coloured by
+the variety chosen when they were drawn or uploaded. A record with no variety shows grey as
+*Not recorded*.
 
 ## The map and its GIS tools
 
@@ -321,8 +322,8 @@ it's fixed. If a field's remarks contain the word **DEMO**, the dataset must use
 browser asks before you reload or close the page with unsubmitted fields. Signing out discards
 them.
 
-**Variety:** it's saved with each record, but the public map shows varieties only for the
-demonstration data for now.
+**Variety:** it's saved with each record and shown on the public map (in `supabase` mode) once
+the dataset is approved.
 
 ### Drawing plantations in geojson.io
 
