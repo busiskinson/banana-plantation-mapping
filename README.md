@@ -258,7 +258,7 @@ only on Supabase's servers and is never in this project or the browser.
 | Page | What it does |
 |---|---|
 | **Overview** | Totals for approved data, plus pending and rejected counts. Demo data is labelled. |
-| **Upload Data** | Choose a GeoJSON, CSV (with a `wkt` polygon column), zipped Shapefile, KML or KMZ file. Every feature is checked: polygon, inside Guindulman, a real barangay that contains it, and a `date_collected` in YYYY-MM-DD. Problems are listed per row and marked red on the map. *Submit for review* only works when there are no errors. |
+| **Upload Data** | Choose a GeoJSON, CSV (with a `wkt` polygon column), zipped Shapefile, KML or KMZ file. Every feature is checked: polygon, inside Guindulman, a real barangay that contains it, and a `date_collected` in YYYY-MM-DD. Problems are listed per row and marked red on the map. *Submit for review* only works when there are no errors. The **Draw on map** tab lets you trace fields on the satellite map instead (see [Drawing fields in the portal](#drawing-fields-in-the-portal)). |
 | **Verification** | Pending datasets with a map and table. **Approve** publishes the dataset. **Reject** needs a reason. Approving your own upload is allowed and recorded as *self-approved*. |
 | **My submissions** | Your rejected (or unsubmitted) datasets with the reviewer's reason. Edit a record's code, date or remarks and click **Resubmit**. To change a polygon or its barangay, fix the file in QGIS and upload it again. |
 | **Plantation Records** | Every plantation area, filterable by status. |
@@ -289,13 +289,48 @@ node scripts/generate-demo-uploads.mjs
 **EPSG:4326** (longitude/latitude). Shapefile column names are shortened to 10 characters, and
 the portal understands the shortened names (`date_colle`, `plantation`).
 
+### Drawing fields in the portal
+
+The easiest way to map a plantation is to draw it right in the portal. You don't need any other
+software.
+
+1. Open **Portal → Upload Data** and choose the **Draw on map** tab.
+2. Find the plantation on the satellite map (zoom with the mouse wheel or the + and − buttons).
+3. Click **Draw field**, then click each corner of the field. The area so far is shown in hectares.
+   - **Undo point** removes the last corner.
+   - Click the first corner, or press **Finish**, to close the shape.
+   - **Cancel drawing** stops without keeping it.
+4. The field appears in the list on the right as **Field 1**:
+   - **Barangay** is filled in automatically from where you drew it. You can change it.
+   - **Date collected** is today's date. Change it if the field was surveyed earlier.
+   - **Plantation code**, **Variety** and **Remarks** are optional. A blank code is numbered
+     automatically (P-001, P-002…).
+5. To adjust a shape, click it on the map (or click its form). Then drag its corners. Drag the
+   small point in the middle of an edge to add a corner.
+6. Draw more fields if needed (for example, a farmer's two plots). **Delete field** removes one.
+7. Check the dataset name and data source, then click **Submit for review**. The fields go to
+   **Verification** like an uploaded file, and the drawing is saved as the original file
+   (`drawn-fields-YYYY-MM-DD.geojson`).
+
+**The same checks as uploads:** a field outside Guindulman, a shape that crosses itself, a field
+in the wrong barangay, or a duplicate code is marked red, and **Submit for review** stays off until
+it's fixed. If a field's remarks contain the word **DEMO**, the dataset must use the
+*Demonstration data* source.
+
+**Your drawing is kept** if you switch tabs or go to another portal page and come back. The
+browser asks before you reload or close the page with unsubmitted fields. Signing out discards
+them.
+
+**Variety:** it's saved with each record, but the public map shows varieties only for the
+demonstration data for now.
+
 ### Drawing plantations in geojson.io
 
 [geojson.io](https://geojson.io) is a free website for drawing shapes on a map and saving them as
 GeoJSON. It's an easy alternative to QGIS.
 
 1. Open **geojson.io**. Drag `public/demo-uploads/geojson-io-template.geojson` onto the map (or use
-   **Open → File**). One example shape appears in Lombog.
+   **Import**). One example shape appears in Lombog.
 2. Zoom to the plantation you want to map. Choose the **polygon tool**, click each corner of the
    field, and click the first point again to close it.
 3. Click the new shape to open its **properties table**, and add these rows (copy the names exactly):
@@ -310,7 +345,7 @@ GeoJSON. It's an easy alternative to QGIS.
 
 4. Delete the example shape (select it, then click the trash icon), or edit its details. If its
    remarks still contain the word **DEMO**, the portal treats the whole file as demonstration data.
-5. Choose **Save → GeoJSON**. A `.geojson` file is downloaded.
+5. Choose **Export → GeoJSON**. A `.geojson` file is downloaded.
 6. In the portal, open **Upload Data** and choose that file. Each shape is checked, and any problem
    is shown in red. Then click **Submit for review**.
 
@@ -320,7 +355,7 @@ GeoJSON. It's an easy alternative to QGIS.
 - **Imagery terms:** geojson.io's satellite background comes from a third-party map provider.
   Check its terms before tracing official data from it. Never trace from Google Maps. QGIS with
   the EOxCloudless imagery is the safer choice.
-- **Privacy:** don't use **Save → Gist** (GitHub gists can be public). Keep real farm data on the
+- **Privacy:** don't use **Share** or save to a GitHub Gist (gists can be public). Keep real farm data on the
   laptop.
 - **Coordinates:** geojson.io saves longitude/latitude (EPSG:4326), which the portal expects, so no
   conversion is needed.
