@@ -48,12 +48,12 @@ test('when autoplay is blocked, a Play button and the title are shown', async ()
   expect(hero()).toHaveAttribute('data-revealed', 'true')
 })
 
-test('when the video ends, both calls to action appear', async () => {
+test('when the video ends, the Explore the Map call to action appears', async () => {
   const { container } = renderHero()
   expect(screen.queryByRole('link', { name: 'Explore the Map' })).toBeNull()
   await act(async () => fireEvent(container.querySelector('video'), new Event('ended')))
   expect(screen.getByRole('link', { name: 'Explore the Map' })).toHaveAttribute('href', '/map')
-  expect(screen.getByRole('link', { name: 'Read the Research' })).toHaveAttribute('href', '/research')
+  expect(screen.queryByRole('link', { name: 'Read the Research' })).toBeNull()
 })
 
 test('a video load error falls back to the poster with the title shown', async () => {

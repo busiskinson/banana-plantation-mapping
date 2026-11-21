@@ -14,7 +14,6 @@ export default function SiteFooter() {
         </div>
         <nav aria-label="Footer">
           <ul>
-            <li><Link to="/research">Research</Link></li>
             <li><Link to="/map">Map Viewer</Link></li>
             <li><Link to="/about">About the System</Link></li>
             <li><Link to="/login">Staff sign-in</Link></li>

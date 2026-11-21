@@ -6,7 +6,6 @@ import './SiteHeader.css'
 
 const LINKS = [
   { to: '/', label: 'Home', end: true },
-  { to: '/research', label: 'Research' },
   { to: '/map', label: 'Map' },
   { to: '/about', label: 'About' },
 ]

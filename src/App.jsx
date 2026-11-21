@@ -1,7 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import PublicLayout from './components/layout/PublicLayout.jsx'
 import HomePage from './pages/HomePage.jsx'
-import ResearchPage from './pages/ResearchPage.jsx'
 import MapPage from './pages/MapPage.jsx'
 import AboutPage from './pages/AboutPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
@@ -24,7 +23,6 @@ export default function App() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<HomePage />} />
-        <Route path="research" element={<ResearchPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="*" element={<NotFoundPage />} />

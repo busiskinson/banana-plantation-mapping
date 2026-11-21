@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { gsap } from 'gsap'
-import { BookOpen, MapPinned, Pause, Play } from 'lucide-react'
+import { MapPinned, Pause, Play } from 'lucide-react'
 import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion.js'
 import './VideoHero.css'
 
@@ -109,10 +109,6 @@ export default function VideoHero({ src, poster, finalFrame, onEnded }) {
               <Link to="/map" className="btn btn-primary">
                 <MapPinned size={16} aria-hidden="true" />
                 Explore the Map
-              </Link>
-              <Link to="/research" className="btn btn-ghost">
-                <BookOpen size={16} aria-hidden="true" />
-                Read the Research
               </Link>
             </div>
           )}

@@ -9,7 +9,7 @@ export const about = {
     'The system focuses on mapping and visualization. It does not predict disease, yield or harvest.',
   ],
   audiences: [
-    { title: 'Public visitors', text: 'Explore the map and read about the research.' },
+    { title: 'Public visitors', text: 'Explore the map and learn about the system.' },
     {
       title: 'Municipal Agriculturist',
       text: 'Upload plantation data, review submissions, approve or reject them, and view reports. (Planned portal.)',

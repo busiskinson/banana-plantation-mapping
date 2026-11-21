@@ -19,3 +19,8 @@ test('unknown routes show a not-found page', () => {
   renderAt('/nowhere')
   expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
 })
+
+test('the removed Research page address shows the not-found page', () => {
+  renderAt('/research')
+  expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
+})
