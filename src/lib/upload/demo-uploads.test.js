@@ -39,3 +39,16 @@ test('demo-plantations-batch2.geojson: 4 more valid DEMO polygons with their own
   expect(out.features.map((f) => f.properties.plantation_code)).toEqual(['DEMO-B01', 'DEMO-B02', 'DEMO-B03', 'DEMO-B04'])
   expect(out.features.every((f) => /DEMO/.test(f.properties.remarks))).toBe(true)
 })
+
+test('geojson-io-template.geojson: one valid example shape with every property the portal reads, flagged DEMO until edited', async () => {
+  const out = await parseUpload(load('geojson-io-template.geojson'))
+  expect(out.format).toBe('geojson')
+  const result = validateFeatures(out.features, boundaries)
+  expect(result.rows.flatMap((r) => r.errors)).toEqual([])
+  expect(out.features).toHaveLength(1)
+  const p = out.features[0].properties
+  expect(Object.keys(p)).toEqual(['plantation_code', 'barangay', 'date_collected', 'variety', 'remarks'])
+  expect(p.barangay).toBe('Lombog')
+  expect(p.date_collected).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  expect(p.remarks).toMatch(/\bDEMO\b/)
+})

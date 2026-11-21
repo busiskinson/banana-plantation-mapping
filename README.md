@@ -273,7 +273,8 @@ marked DEMO:
 - the same 3 polygons as GeoJSON, CSV, KML, KMZ and zipped Shapefile;
 - `demo-plantations-batch2.geojson`, 4 more polygons with their own codes (DEMO-B01 to B04) in
   Basdio, Bulawan, Trinidad and Canhaway, so a second upload doesn't repeat the first;
-- `demo-invalid.geojson`, which shows the error messages.
+- `demo-invalid.geojson`, which shows the error messages;
+- `geojson-io-template.geojson`, a starting file for [drawing plantations in geojson.io](#drawing-plantations-in-geojsonio).
 
 When you upload one, the data source switches to *Demonstration data* automatically, so it stays
 flagged as demo data.
@@ -287,6 +288,42 @@ node scripts/generate-demo-uploads.mjs
 **From QGIS:** export as GeoJSON, or as a Shapefile zipped together with its `.prj`, in
 **EPSG:4326** (longitude/latitude). Shapefile column names are shortened to 10 characters, and
 the portal understands the shortened names (`date_colle`, `plantation`).
+
+### Drawing plantations in geojson.io
+
+[geojson.io](https://geojson.io) is a free website for drawing shapes on a map and saving them as
+GeoJSON. It's an easy alternative to QGIS.
+
+1. Open **geojson.io**. Drag `public/demo-uploads/geojson-io-template.geojson` onto the map (or use
+   **Open → File**). One example shape appears in Lombog.
+2. Zoom to the plantation you want to map. Choose the **polygon tool**, click each corner of the
+   field, and click the first point again to close it.
+3. Click the new shape to open its **properties table**, and add these rows (copy the names exactly):
+
+   | Property | Example | Notes |
+   |---|---|---|
+   | `plantation_code` | `GDM-001` | Your own ID for the area. |
+   | `barangay` | `Lombog` | Required. One of the 19 barangay names. |
+   | `date_collected` | `2026-11-21` | Required. Written as YYYY-MM-DD. |
+   | `variety` | `Lakatan` | Saved with the record. The map shows varieties only for demo data for now. |
+   | `remarks` | `Field-verified with the owner` | Optional notes. |
+
+4. Delete the example shape (select it, then click the trash icon), or edit its details. If its
+   remarks still contain the word **DEMO**, the portal treats the whole file as demonstration data.
+5. Choose **Save → GeoJSON**. A `.geojson` file is downloaded.
+6. In the portal, open **Upload Data** and choose that file. Each shape is checked, and any problem
+   is shown in red. Then click **Submit for review**.
+
+**Keep in mind:**
+- **Accuracy:** shapes traced from satellite imagery are approximate. GPS points collected in the
+  field are more accurate. Say which method you used in the thesis.
+- **Imagery terms:** geojson.io's satellite background comes from a third-party map provider.
+  Check its terms before tracing official data from it. Never trace from Google Maps. QGIS with
+  the EOxCloudless imagery is the safer choice.
+- **Privacy:** don't use **Save → Gist** (GitHub gists can be public). Keep real farm data on the
+  laptop.
+- **Coordinates:** geojson.io saves longitude/latitude (EPSG:4326), which the portal expects, so no
+  conversion is needed.
 
 ---
 

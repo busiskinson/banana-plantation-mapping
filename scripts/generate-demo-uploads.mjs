@@ -1,13 +1,21 @@
 // Writes sample upload files to public/demo-uploads/ for demonstrating the upload workflow.
 // Every feature is marked "DEMO upload file – not actual data". Output is reproducible (fixed seed).
 // Usage: node scripts/generate-demo-uploads.mjs
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync as fsWriteFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { bbox, booleanPointInPolygon, booleanWithin, buffer, destination, point, polygon } from '@turf/turf'
 import wellknown from 'wellknown'
 import JSZip from 'jszip'
 import shpwrite from '@mapbox/shp-write'
+
+// Only rewrite a file when its content changed: keeps git clean and works while a file is open
+// elsewhere (e.g. the CSV in Excel locks it on Windows).
+function writeFileSync(path, data) {
+  const next = Buffer.isBuffer(data) ? data : Buffer.from(data)
+  if (existsSync(path) && readFileSync(path).equals(next)) return
+  fsWriteFileSync(path, next)
+}
 
 const SEED = 20261120
 const REMARKS = 'DEMO upload file – not actual data'
@@ -140,6 +148,26 @@ const batch2 = {
 }
 writeFileSync(resolve(outDir, 'demo-plantations-batch2.geojson'), JSON.stringify(batch2, null, 1))
 
+// Template for drawing real plantations in geojson.io: one example shape with every property the
+// portal reads. Its remarks say DEMO, so uploading it unedited keeps it labelled as demo data.
+const template = {
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      properties: {
+        plantation_code: 'EXAMPLE-001',
+        barangay: 'Lombog',
+        date_collected: '2026-11-21',
+        variety: 'Lakatan',
+        remarks: 'DEMO example – replace this shape and these details with your own',
+      },
+      geometry: blobIn(barangays.find((b) => b.properties.name === 'Lombog')),
+    },
+  ],
+}
+writeFileSync(resolve(outDir, 'geojson-io-template.geojson'), JSON.stringify(template, null, 2))
+
 writeFileSync(
   resolve(outDir, 'README.txt'),
   `DEMO upload files — NOT actual plantation data.
@@ -149,8 +177,9 @@ source when uploading so they stay flagged as demo data.
 demo-plantations.geojson / .csv / .kml / .kmz / -shp.zip  — 3 valid sample polygons, same content
 demo-invalid.geojson — 1 valid, 1 outside Guindulman, 1 missing date (shows error messages)
 demo-plantations-batch2.geojson — 4 more valid sample polygons (Basdio, Bulawan, Trinidad, Canhaway)
+geojson-io-template.geojson — starting file for drawing plantations in geojson.io (see README)
 
 Regenerate: node scripts/generate-demo-uploads.mjs
 `,
 )
-console.log(`Wrote 7 demo upload files to ${outDir}`)
+console.log(`Wrote 8 demo upload files to ${outDir}`)

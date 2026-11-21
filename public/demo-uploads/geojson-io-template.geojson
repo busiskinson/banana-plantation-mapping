@@ -1,0 +1,54 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "plantation_code": "EXAMPLE-001",
+        "barangay": "Lombog",
+        "date_collected": "2026-11-21",
+        "variety": "Lakatan",
+        "remarks": "DEMO example – replace this shape and these details with your own"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              124.394946,
+              9.770985
+            ],
+            [
+              124.395426,
+              9.770852
+            ],
+            [
+              124.395433,
+              9.770365
+            ],
+            [
+              124.395176,
+              9.770003
+            ],
+            [
+              124.39473,
+              9.770033
+            ],
+            [
+              124.394416,
+              9.770355
+            ],
+            [
+              124.394467,
+              9.770851
+            ],
+            [
+              124.394946,
+              9.770985
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
