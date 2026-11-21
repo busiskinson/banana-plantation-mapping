@@ -11,3 +11,20 @@
     height: 380px;
   }
 }
+
+/* Leaflet inside the preview: dark base when tiles are missing; panes stay inside the box */
+.preview-map.leaflet-container {
+  background: #0e1311;
+  isolation: isolate;
+}
+
+.preview-map .leaflet-bar {
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.preview-map .leaflet-bar a {
+  background: var(--surface);
+  color: var(--text);
+  border-bottom-color: var(--border);
+}

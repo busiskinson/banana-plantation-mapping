@@ -14,14 +14,6 @@ const find = (name) => VARIETIES.find((v) => v.name === name)
 export const varietyColor = (name) => (find(name) ?? NOT_RECORDED).color
 export const varietyLabel = (name) => (find(name) ?? NOT_RECORDED).name
 
-/** MapLibre expression: colour a plantation feature by its `variety` property. */
-export const varietyColorExpression = () => [
-  'match',
-  ['coalesce', ['get', 'variety'], ''],
-  ...VARIETIES.flatMap((v) => [v.name, v.color]),
-  NOT_RECORDED.color,
-]
-
 /** "1 plantation area" / "3 plantation areas"; empty for none. */
 export function areaCountText(n) {
   if (!n) return ''

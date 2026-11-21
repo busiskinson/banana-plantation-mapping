@@ -1,8 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { bbox } from '@turf/turf'
-import maplibregl from '../../components/map/maplibre.js'
-import { buildMapStyle, COLORS } from '../../components/map/mapStyle.js'
+import L from '../../components/map/leaflet.js'
+import { COLORS, SATELLITE_TILES, satelliteLayerOptions, toLatLngBounds } from '../../components/map/mapStyle.js'
 import './PreviewMap.css'
+
+const ERROR_COLOR = '#e5654f'
+const GUINDULMAN_BOUNDS = [124.38, 9.71, 124.54, 9.83]
 
 /**
  * Small map that shows uploaded polygons over the official boundaries.
@@ -12,43 +15,32 @@ import './PreviewMap.css'
  */
 export default function PreviewMap({ boundaries, features, errorIndexes = [], label = 'Preview of uploaded polygons' }) {
   const ref = useRef(null)
-  const mapRef = useRef(null)
-  const pending = useRef(null) // latest data to draw, applied once the style has loaded
+  const [map, setMap] = useState(null)
 
+  // Map + satellite + official boundaries.
   useEffect(() => {
-    let map
+    let m
     try {
-      map = new maplibregl.Map({
-        container: ref.current,
-        style: buildMapStyle({ satellite: true }),
-        attributionControl: false,
-        dragRotate: false,
-        bounds: [124.38, 9.71, 124.54, 9.83],
-      })
+      m = L.map(ref.current, { attributionControl: false, zoomControl: false, zoomSnap: 0.25 })
+      m.fitBounds(toLatLngBounds(GUINDULMAN_BOUNDS))
     } catch {
-      return undefined // no WebGL: the table below still lists every row
+      return undefined // the table below still lists every row
     }
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
-    mapRef.current = map
-    map.on('style.load', () => {
-      if (boundaries) {
-        map.addSource('municipality', { type: 'geojson', data: boundaries.municipality })
-        map.addSource('barangays', { type: 'geojson', data: boundaries.barangays })
-        map.addLayer({ id: 'barangay-lines', type: 'line', source: 'barangays', paint: { 'line-color': COLORS.line, 'line-opacity': 0.45, 'line-width': 1 } })
-        map.addLayer({ id: 'municipality-outline', type: 'line', source: 'municipality', paint: { 'line-color': COLORS.gold, 'line-width': 2 } })
-      }
-      map.addSource('upload', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
-      map.addLayer({ id: 'upload-fill', type: 'fill', source: 'upload', paint: { 'fill-color': ['case', ['get', '_error'], '#e5654f', COLORS.plantation], 'fill-opacity': 0.45 } })
-      map.addLayer({ id: 'upload-line', type: 'line', source: 'upload', paint: { 'line-color': ['case', ['get', '_error'], '#e5654f', '#f2f1ec'], 'line-width': 2 } })
-      pending.current?.()
-    })
-    return () => {
-      mapRef.current = null
-      map.remove()
+    L.control.zoom({ position: 'topright' }).addTo(m)
+    L.tileLayer(SATELLITE_TILES, satelliteLayerOptions()).addTo(m)
+    if (boundaries) {
+      L.geoJSON(boundaries.barangays, { interactive: false, style: { color: COLORS.line, opacity: 0.45, weight: 1, fill: false } }).addTo(m)
+      L.geoJSON(boundaries.municipality, { interactive: false, style: { color: COLORS.gold, weight: 2, fill: false } }).addTo(m)
     }
+    // Stores the external Leaflet instance created above (sync with an external system).
+    // oxlint-disable-next-line react/set-state-in-effect
+    setMap(m)
+    return () => m.remove()
   }, [boundaries])
 
+  // Uploaded polygons (redrawn when the file or its errors change).
   useEffect(() => {
+    if (!map) return undefined
     const errorSet = new Set(errorIndexes)
     const drawable = {
       type: 'FeatureCollection',
@@ -56,16 +48,19 @@ export default function PreviewMap({ boundaries, features, errorIndexes = [], la
         .map((f, i) => ({ ...f, properties: { _error: errorSet.has(i) } }))
         .filter((f) => f.geometry && /Polygon$/.test(f.geometry.type) && Math.abs(bbox(f)[0]) <= 180),
     }
-    const apply = () => {
-      const map = mapRef.current
-      if (!map?.getSource('upload')) return
-      map.getSource('upload').setData(drawable)
-      if (drawable.features.length) map.fitBounds(bbox(drawable), { padding: 40, maxZoom: 16, duration: 0 })
-    }
-    pending.current = apply
-    apply()
-    return undefined
-  }, [features, errorIndexes])
+    const layer = L.geoJSON(drawable, {
+      interactive: false,
+      className: 'upload-area',
+      style: (f) => ({
+        fillColor: f.properties._error ? ERROR_COLOR : COLORS.plantation,
+        fillOpacity: 0.45,
+        color: f.properties._error ? ERROR_COLOR : '#f2f1ec',
+        weight: 2,
+      }),
+    }).addTo(map)
+    if (drawable.features.length) map.fitBounds(toLatLngBounds(bbox(drawable)), { padding: [40, 40], maxZoom: 16, animate: false })
+    return () => layer.remove()
+  }, [map, features, errorIndexes])
 
   return <div ref={ref} className="preview-map" role="img" aria-label={label} />
 }
