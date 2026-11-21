@@ -48,8 +48,14 @@ Verification approval as uploaded files.
    → `uploadOriginalFile` (stored as the original file) → `createAndSubmitDataset` with
    `fileFormat: 'geojson'`. Success shows the same "Submitted for review" notice and clears the
    drawing.
-10. **No accidental loss:** fields stay in place when switching between the two tabs, and the browser
-    warns before leaving or reloading the page while unsubmitted fields exist.
+10. **No accidental loss:**
+    - **Inside the portal:** the drawing (fields and the draw tab's name and source) is kept in a
+      small context provided by the portal layout. Switching tabs, or going to another portal page
+      (e.g. Verification) and back, keeps the fields. No router change is needed.
+    - **Leaving the portal:** the browser warns before a reload, closing the tab or leaving the site
+      while unsubmitted fields exist. Signing out discards them.
+
+    *(My call after the builder check.)*
 
 ## Non-goals
 - Drawing at the farm with phone GPS ("walk the boundary"). The tool still works with taps on a
