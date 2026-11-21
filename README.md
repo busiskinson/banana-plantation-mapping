@@ -19,6 +19,9 @@ Guindulman, Bohol, Philippines. It's a thesis prototype.
   - Activity History;
   - **My submissions**, where rejected data can be fixed and resubmitted.
 
+- **Map upgrade:** the map now runs on **Leaflet**, with **GIS tools** built on Turf.js. See
+  [The map and its GIS tools](#the-map-and-its-gis-tools).
+
 See [Supabase setup](#supabase-setup), [Managing accounts](#managing-accounts) and
 [Using the portal](#using-the-portal).
 
@@ -121,6 +124,35 @@ Cavendish), as explained in the legend. Varieties are assigned at random to the 
 they say nothing about where varieties actually grow. Click a barangay to list its areas; click
 an area to see its variety. Records from the database don't carry a variety yet, so they show
 grey as *Not recorded*.
+
+## The map and its GIS tools
+
+The map uses **Leaflet** (an open-source map library) with:
+- **EOxCloudless** satellite imagery
+- the official **NAMRIA / PSA** boundaries
+- **Turf.js** for the calculations
+
+If the imagery can't load (for example, with no internet), the map switches to a dark background
+and shows *"Satellite imagery unavailable offline"*. It switches back as soon as tiles load.
+
+**GIS tools.** Every number below is calculated from the boundary data and labelled
+*"Calculated from boundary data — not official statistics"*.
+
+| Tool | How to use it |
+|---|---|
+| **Barangay measurements** | Click a barangay to see its area (km² and ha), its perimeter and its neighbouring barangays. |
+| **Plantation measurements** | Click a plantation to see its calculated area and perimeter, and how much of it lies inside its barangay. Below 99.5%, it says *"Partly outside its barangay"*. |
+| **Municipality summary** | The **GIS tools** card shows Guindulman's total area, perimeter and number of barangays. |
+| **Coordinates** | On a computer, the card shows the latitude and longitude under the pointer. Any click shows that point's coordinates and the barangay it falls in (or *"Outside Guindulman"*) in the popup. |
+| **Measure distance** | Click **Measure distance**, then click two points. The distance appears in metres or kilometres. A third click starts a new measurement. Press **Esc** or **Exit** to stop. |
+
+On phones, the GIS tools and the legend are inside the **Layers** button.
+
+**Missing datasets:** the project only has Guindulman's municipal boundary and its 19 barangays.
+Region, province and other municipality layers aren't included. If you need them, they come from
+the same source: OCHA HDX dataset `cod-ab-phl`, layers `admin1` (regions), `admin2` (provinces)
+and `admin3` (municipalities), license CC BY-IGO. They're large files, so add only the area you
+need.
 
 To regenerate the sample polygons (same result every time, fixed seed):
 
@@ -270,6 +302,7 @@ the portal understands the shortened names (`date_colle`, `plantation`).
 
 - **Boundaries:** NAMRIA / PSA via OCHA HDX, dataset `cod-ab-phl`, license **CC BY-IGO**.
   Extraction script: `scripts/extract-boundaries.mjs`.
+- **Map library:** Leaflet 1.9.4 (BSD-2-Clause), credited as *"Map: Leaflet"* on the map.
 - **Satellite imagery:** EOxCloudless by EOX IT Services GmbH (contains modified Copernicus
   Sentinel data 2024), license **CC BY-NC-SA 4.0**, **non-commercial use only**. That suits a
   thesis; commercial use would need a separate license from EOX.
