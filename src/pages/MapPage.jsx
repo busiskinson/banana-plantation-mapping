@@ -9,7 +9,7 @@ import MapLegend from '../components/map/MapLegend.jsx'
 import InfoPanel from '../components/map/InfoPanel.jsx'
 import GisToolsCard from '../components/map/GisToolsCard.jsx'
 import MeasureChip from '../components/map/MeasureChip.jsx'
-import { areaHa, areaKm2, neighbours, perimeterKm, shareInside } from '../lib/gis/analysis.js'
+import { barangayMeasurements, plantationMeasurements } from '../lib/gis/selectionMeasurements.js'
 import MapLoading from '../components/map/MapLoading.jsx'
 import { BOUNDARY_ATTRIBUTION, SATELLITE_ATTRIBUTION } from '../components/map/mapStyle.js'
 import { getBoundaries } from '../services/map-service.js'
@@ -69,11 +69,7 @@ export default function MapPage() {
       return {
         type: 'plantation',
         feature,
-        measurements: {
-          areaHa: areaHa(feature),
-          perimeterM: perimeterKm(feature) * 1000,
-          sharePct: home ? shareInside(feature, home) : 0,
-        },
+        measurements: plantationMeasurements(feature, home),
       }
     }
     const feature = data.barangays.features.find((f) => f.properties.psgc_code === selection.id)
@@ -88,11 +84,7 @@ export default function MapPage() {
         .sort((a, b) => a.plantation_code.localeCompare(b.plantation_code)),
       // The whole sample layer is demo data, so a count of it is demo-derived even when zero.
       countIsDemo: data.plantations.features.some((f) => f.properties.is_demo),
-      measurements: {
-        areaKm2: areaKm2(feature),
-        perimeterKm: perimeterKm(feature),
-        neighbours: neighbours(feature, data.barangays),
-      },
+      measurements: barangayMeasurements(feature, data.barangays),
     }
   }, [selection, data])
 

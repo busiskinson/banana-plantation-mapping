@@ -11,12 +11,12 @@ import {
   PANES,
   plantationDotStyle,
   plantationStyle,
-  POINT_MAX_ZOOM,
   SATELLITE_TILES,
   satelliteLayerOptions,
   toLatLngBounds,
 } from './mapStyle.js'
 import useBasemapFallback from './useBasemapFallback.js'
+import { isLiveMap, syncVisibility } from './syncVisibility.js'
 import { popupContent } from './popupContent.js'
 import { barangayAt } from '../../lib/gis/analysis.js'
 import { nextMeasure } from '../../lib/gis/measure.js'
@@ -166,7 +166,7 @@ export default function MapView({
 
   // Draw boundaries, plantations, dots and labels once the data is ready, then fly in.
   useEffect(() => {
-    if (!map || !data || layers?.map === map) return
+    if (!isLiveMap(map) || !data || layers?.map === map) return
     // In measure mode a click on a feature is just another measuring point.
     const measuring = (e) => {
       if (!measuringRef.current) return false
@@ -241,22 +241,17 @@ export default function MapView({
 
   // Layer visibility (+ dots only when zoomed out, so tiny plantations stay findable).
   useEffect(() => {
-    if (!map || !layers) return undefined
-    const show = (layer, on) => (on ? layer.addTo(map) : layer.remove())
-    const syncDots = () => show(layers.dots, visibility.plantations && map.getZoom() < POINT_MAX_ZOOM)
-    show(layers.barangays, visibility.barangays)
-    show(layers.municipality, visibility.municipality)
-    show(layers.plantations, visibility.plantations)
-    show(layers.labels, visibility.labels)
-    if (tiles) show(tiles, visibility.satellite)
-    syncDots()
-    map.on('zoomend', syncDots)
-    return () => map.off('zoomend', syncDots)
+    // A hot reload re-runs this after the old map was removed: skip until the new map exists.
+    if (!isLiveMap(map) || !layers) return undefined
+    const sync = () => syncVisibility(map, layers, tiles, visibility)
+    sync()
+    map.on('zoomend', sync)
+    return () => map.off('zoomend', sync)
   }, [map, layers, tiles, visibility])
 
   // Selection highlight.
   useEffect(() => {
-    if (!layers) return
+    if (!layers || !isLiveMap(layers.map)) return
     const plantId = selection?.type === 'plantation' ? selection.id : null
     const brgyId = selection?.type === 'barangay' ? selection.id : null
     layers.barangays.eachLayer((l) => l.setStyle(barangayStyle(l.feature.properties.psgc_code === brgyId)))
@@ -273,7 +268,7 @@ export default function MapView({
   // Measure mode on/off: entering closes popups; leaving removes the line and points.
   useEffect(() => {
     measuringRef.current = measureMode
-    if (!map) return
+    if (!isLiveMap(map)) return
     map.getContainer().classList.toggle('is-measuring', measureMode)
     popupRef.current?.close()
     measureRef.current.state = {}
@@ -282,7 +277,7 @@ export default function MapView({
 
   // Fly to a search result.
   useEffect(() => {
-    if (!map || !flyTarget) return
+    if (!isLiveMap(map) || !flyTarget) return
     map.flyToBounds(toLatLngBounds(flyTarget.bbox), { ...fitPadding(map, 80), maxZoom: 16, duration: 1.2, animate: !reduced })
   }, [map, flyTarget, reduced])
 

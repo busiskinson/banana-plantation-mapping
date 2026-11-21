@@ -49,7 +49,13 @@ export default function LayerPanel({ visibility, onToggle, satelliteAvailable, t
         {open ? <X size={18} aria-hidden="true" /> : <Layers size={18} aria-hidden="true" />}
       </button>
       {open && (
-        <div className="map-card layer-panel__sheet">
+        <div
+          className="map-card layer-panel__sheet"
+          // Tools that need the map itself (e.g. Measure distance) close the sheet so it doesn't cover the map.
+          onClickCapture={(e) => {
+            if (e.target.closest?.('[data-closes-sheet]')) setOpen(false)
+          }}
+        >
           {list}
           {tools}
           {/* The floating legend is hidden on phones, so the colour key lives here. */}

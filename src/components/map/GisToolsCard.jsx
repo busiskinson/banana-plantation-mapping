@@ -32,6 +32,7 @@ export default function GisToolsCard({ municipality, barangayCount, cursor = nul
         className={`btn ${measureMode ? 'btn-primary' : 'btn-ghost'} gis-tools__measure`}
         aria-pressed={measureMode}
         onClick={onToggleMeasure}
+        data-closes-sheet
       >
         <Ruler size={16} aria-hidden="true" />
         Measure distance
