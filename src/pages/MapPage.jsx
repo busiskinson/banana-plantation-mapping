@@ -8,6 +8,7 @@ import LayerPanel from '../components/map/LayerPanel.jsx'
 import MapLegend from '../components/map/MapLegend.jsx'
 import InfoPanel from '../components/map/InfoPanel.jsx'
 import GisToolsCard from '../components/map/GisToolsCard.jsx'
+import MeasureChip from '../components/map/MeasureChip.jsx'
 import { areaHa, areaKm2, neighbours, perimeterKm, shareInside } from '../lib/gis/analysis.js'
 import MapLoading from '../components/map/MapLoading.jsx'
 import { BOUNDARY_ATTRIBUTION, SATELLITE_ATTRIBUTION } from '../components/map/mapStyle.js'
@@ -25,6 +26,29 @@ export default function MapPage() {
   const [selection, setSelection] = useState(null)
   const [flyTarget, setFlyTarget] = useState(null)
   const [satelliteAvailable, setSatelliteAvailable] = useState(true)
+  const [measureMode, setMeasureMode] = useState(false)
+  const [measure, setMeasure] = useState({})
+  const [cursor, setCursor] = useState(null)
+
+  // Entering measure mode clears the selection; leaving clears the measurement.
+  const toggleMeasure = () => {
+    setSelection(null)
+    setMeasure({})
+    setMeasureMode((on) => !on)
+  }
+
+  // Esc leaves measure mode.
+  useEffect(() => {
+    if (!measureMode) return undefined
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setMeasureMode(false)
+        setMeasure({})
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [measureMode])
 
   useEffect(() => {
     let alive = true
@@ -88,7 +112,16 @@ export default function MapPage() {
           onReady={() => setReady(true)}
           onSatelliteStatus={setSatelliteAvailable}
           onMapError={setError}
+          measureMode={measureMode}
+          onMeasure={setMeasure}
+          onCursor={setCursor}
         />
+
+        {measureMode && (
+          <div className="map-page__measure">
+            <MeasureChip state={measure} onExit={toggleMeasure} />
+          </div>
+        )}
 
         {hasDemo && (
           <div className="map-page__banner">
@@ -110,10 +143,24 @@ export default function MapPage() {
             visibility={visibility}
             onToggle={(k) => setVisibility((v) => ({ ...v, [k]: !v[k] }))}
             satelliteAvailable={satelliteAvailable}
-            tools={<GisToolsCard municipality={data?.municipality} barangayCount={data?.barangays.features.length ?? 0} embedded />}
+            tools={
+              <GisToolsCard
+                municipality={data?.municipality}
+                barangayCount={data?.barangays.features.length ?? 0}
+                measureMode={measureMode}
+                onToggleMeasure={toggleMeasure}
+                embedded
+              />
+            }
           />
           <div className="map-page__gis-tools">
-            <GisToolsCard municipality={data?.municipality} barangayCount={data?.barangays.features.length ?? 0} />
+            <GisToolsCard
+              municipality={data?.municipality}
+              barangayCount={data?.barangays.features.length ?? 0}
+              cursor={cursor}
+              measureMode={measureMode}
+              onToggleMeasure={toggleMeasure}
+            />
           </div>
           {/* Same column as search + layers, so the legend can never slide underneath them. */}
           <div className="map-page__legend">

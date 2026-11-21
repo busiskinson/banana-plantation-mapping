@@ -76,3 +76,32 @@ test('turning labels off hides every barangay label', async () => {
   )
   expect(container.querySelectorAll('.barangay-label')).toHaveLength(0)
 })
+
+test('in measure mode clicks measure instead of selecting, and leaving removes the line', async () => {
+  const onMeasure = vi.fn()
+  const { container, onSelect, rerender } = renderMap({ measureMode: true, onMeasure })
+  await waitFor(() => expect(container.querySelector('path.plantation-area')).not.toBeNull())
+  act(() => {
+    fireEvent.click(container.querySelector('path.plantation-area'))
+  })
+  act(() => {
+    fireEvent.click(container.querySelector('.leaflet-container'))
+  })
+  expect(onSelect).not.toHaveBeenCalled()
+  expect(onMeasure).toHaveBeenCalledTimes(2)
+  expect(onMeasure.mock.calls[1][0]).toEqual({ a: expect.any(Array), b: expect.any(Array) })
+  expect(container.querySelector('path.measure-line')).not.toBeNull()
+  rerender(
+    <MapView data={data} visibility={allOn} selection={null} onSelect={onSelect} flyTarget={null} measureMode={false} onMeasure={onMeasure} />,
+  )
+  expect(container.querySelector('path.measure-line')).toBeNull()
+})
+
+test('a normal click on empty map opens a point popup with coordinates', async () => {
+  const { container } = renderMap()
+  await waitFor(() => expect(container.querySelector('.barangay-label')).not.toBeNull())
+  act(() => {
+    fireEvent.click(container.querySelector('.leaflet-container'))
+  })
+  expect(container.querySelector('.map-popup')?.textContent).toMatch(/° N, .*° E/)
+})

@@ -709,3 +709,67 @@
   color: var(--text-muted);
   margin: 0 0 var(--space-2);
 }
+
+.gis-tools__measure {
+  width: 100%;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.gis-tools__cursor {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+}
+
+.gis-tools__coord {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+}
+
+/* Popup lines added by the GIS tools */
+.map-popup__coord {
+  font-family: var(--font-mono);
+}
+
+.map-popup__where {
+  color: var(--text) !important;
+}
+
+/* Measuring */
+.is-measuring,
+.is-measuring .leaflet-interactive {
+  cursor: crosshair !important;
+}
+
+.map-page__measure {
+  position: absolute;
+  left: 50%;
+  bottom: 56px;
+  z-index: 5;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+}
+
+.measure-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.measure-chip__exit {
+  padding: var(--space-1) var(--space-3);
+}
+
+@media (max-width: 767px) {
+  .map-page__measure {
+    bottom: 132px;
+  }
+}

@@ -17,6 +17,9 @@ import {
   toLatLngBounds,
 } from './mapStyle.js'
 import useBasemapFallback from './useBasemapFallback.js'
+import { popupContent } from './popupContent.js'
+import { barangayAt } from '../../lib/gis/analysis.js'
+import { nextMeasure } from '../../lib/gis/measure.js'
 import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion.js'
 
 const LABEL_MIN_ZOOM = 12
@@ -27,18 +30,6 @@ const toLatLng = ([lng, lat]) => [lat, lng]
 function fitPadding(map, pad) {
   const desktop = map.getSize().x >= 768
   return { paddingTopLeft: [desktop ? 320 + 24 + pad : pad, pad], paddingBottomRight: [pad, pad] }
-}
-
-/** Small popup: a bold title and a muted line underneath. */
-function popupElement(title, subtitle) {
-  const el = document.createElement('div')
-  el.className = 'map-popup'
-  const strong = document.createElement('strong')
-  strong.textContent = title
-  const small = document.createElement('span')
-  small.textContent = subtitle
-  el.append(strong, small)
-  return el
 }
 
 /**
@@ -52,6 +43,9 @@ function popupElement(title, subtitle) {
  *   onReady?: () => void,
  *   onSatelliteStatus?: (available: boolean) => void,
  *   onMapError?: (message: string) => void,
+ *   measureMode?: boolean,
+ *   onMeasure?: (state: { a?: number[], b?: number[] }) => void,
+ *   onCursor?: (latlng: { lat: number, lng: number } | null) => void,
  * }} props
  */
 export default function MapView({
@@ -63,6 +57,9 @@ export default function MapView({
   onReady,
   onSatelliteStatus,
   onMapError,
+  measureMode = false,
+  onMeasure,
+  onCursor,
 }) {
   const containerRef = useRef(null)
   const [map, setMap] = useState(null)
@@ -70,13 +67,18 @@ export default function MapView({
   // Leaflet layer groups for the current map instance (null until the data is drawn).
   const [layers, setLayers] = useState(null)
   const popupRef = useRef(null)
+  // Measuring lives in refs so Leaflet's handlers (bound once) always see the current mode.
+  const measuringRef = useRef(false)
+  const measureRef = useRef({ state: {}, layer: null })
+  const dataRef = useRef(data)
+  dataRef.current = data
   const reduced = usePrefersReducedMotion()
   const { satelliteAvailable } = useBasemapFallback(tiles)
 
   // Latest callbacks without re-binding map listeners.
-  const cb = useRef({ onSelect, onReady, onSatelliteStatus, onMapError })
+  const cb = useRef({ onSelect, onReady, onSatelliteStatus, onMapError, onMeasure, onCursor })
   useEffect(() => {
-    cb.current = { onSelect, onReady, onSatelliteStatus, onMapError }
+    cb.current = { onSelect, onReady, onSatelliteStatus, onMapError, onMeasure, onCursor }
   })
 
   // Create the map once.
@@ -106,31 +108,76 @@ export default function MapView({
     const syncLabelZoom = () => m.getContainer().classList.toggle('labels-zoomed-out', m.getZoom() < LABEL_MIN_ZOOM)
     m.on('zoomend', syncLabelZoom)
     syncLabelZoom()
-    m.on('click', () => {
-      popupRef.current?.close()
+    // Distance measuring: dashed line + end points on their own pane.
+    const measureLayer = L.layerGroup().addTo(m)
+    measureRef.current = { state: {}, layer: measureLayer }
+    m.on('click', (e) => {
+      if (measuringRef.current) return measureClick(m, e.latlng)
+      // A click outside every plantation/barangay: show where it is, clear the selection.
+      openPopup(m, e.latlng, { title: 'Point', kind: 'point' })
       cb.current.onSelect(null)
+    })
+    // Pointer coordinates for the GIS tools card, at most once per frame.
+    let frame = 0
+    m.on('mousemove', (e) => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => cb.current.onCursor?.({ lat: e.latlng.lat, lng: e.latlng.lng }))
+    })
+    m.on('mouseout', () => {
+      cancelAnimationFrame(frame)
+      cb.current.onCursor?.(null)
     })
     // Stores the external Leaflet instances created above (sync with an external system).
     // oxlint-disable-next-line react/set-state-in-effect
     setMap(m)
     setTiles(t)
     return () => {
+      cancelAnimationFrame(frame)
       m.remove()
     }
+    // openPopup / measureClick only use refs, so binding them once is correct.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  /** Popup for a click: coordinates + which barangay the point falls in (point-in-polygon). */
+  function openPopup(m, latlng, { title, subtitle, kind }) {
+    const brgys = dataRef.current?.barangays
+    const inside = brgys ? barangayAt([latlng.lng, latlng.lat], brgys) : null
+    popupRef.current = L.popup({ closeButton: false, className: 'map-popup-wrap', offset: [0, -4], kind })
+      .setLatLng(latlng)
+      .setContent(popupContent({ title, subtitle, lat: latlng.lat, lng: latlng.lng, barangayName: inside?.properties.name ?? null }))
+      .openOn(m)
+  }
+
+  /** One measuring click: A, then B (dashed line), then a new A. */
+  function measureClick(m, latlng) {
+    const ref = measureRef.current
+    ref.state = nextMeasure(ref.state, [latlng.lng, latlng.lat])
+    ref.layer.clearLayers()
+    const pts = [ref.state.a, ref.state.b].filter(Boolean).map(toLatLng)
+    for (const p of pts) {
+      L.circleMarker(p, { pane: PANES.measure.name, radius: 5, color: '#f2f1ec', weight: 2, fillColor: '#C9A227', fillOpacity: 1, interactive: false }).addTo(ref.layer)
+    }
+    if (pts.length === 2) {
+      L.polyline(pts, { pane: PANES.measure.name, className: 'measure-line', color: '#f2f1ec', weight: 2.5, dashArray: '6 6', interactive: false }).addTo(ref.layer)
+    }
+    cb.current.onMeasure?.(ref.state)
+  }
 
   // Draw boundaries, plantations, dots and labels once the data is ready, then fly in.
   useEffect(() => {
     if (!map || !data || layers?.map === map) return
-    const openPopup = (latlng, title, subtitle) => {
-      popupRef.current = L.popup({ closeButton: false, className: 'map-popup-wrap', offset: [0, -4] })
-        .setLatLng(latlng)
-        .setContent(popupElement(title, subtitle))
-        .openOn(map)
+    // In measure mode a click on a feature is just another measuring point.
+    const measuring = (e) => {
+      if (!measuringRef.current) return false
+      L.DomEvent.stopPropagation(e)
+      measureClick(map, e.latlng)
+      return true
     }
     const selectPlantation = (e, p) => {
+      if (measuring(e)) return
       L.DomEvent.stopPropagation(e)
-      openPopup(e.latlng, p.plantation_code, `Demonstration data · ${p.barangay}`)
+      openPopup(map, e.latlng, { title: p.plantation_code, subtitle: `Demonstration data · ${p.barangay}`, kind: 'feature' })
       cb.current.onSelect({ type: 'plantation', id: p.id })
     }
 
@@ -140,8 +187,9 @@ export default function MapView({
       style: () => barangayStyle(false),
       onEachFeature: (f, layer) =>
         layer.on('click', (e) => {
+          if (measuring(e)) return
           L.DomEvent.stopPropagation(e)
-          openPopup(e.latlng, f.properties.name, 'Barangay')
+          openPopup(map, e.latlng, { title: f.properties.name, subtitle: 'Barangay', kind: 'feature' })
           cb.current.onSelect({ type: 'barangay', id: f.properties.psgc_code })
         }),
     })
@@ -218,8 +266,19 @@ export default function MapView({
       if (on && l._map) l.bringToFront()
     })
     layers.dots.eachLayer((d) => d.setStyle(plantationDotStyle(d.feature, d.feature.properties.id === plantId)))
-    if (!selection) popupRef.current?.close()
+    // Closing the details panel closes its feature popup (a plain point popup stays open).
+    if (!selection && popupRef.current?.options.kind === 'feature') popupRef.current.close()
   }, [layers, selection])
+
+  // Measure mode on/off: entering closes popups; leaving removes the line and points.
+  useEffect(() => {
+    measuringRef.current = measureMode
+    if (!map) return
+    map.getContainer().classList.toggle('is-measuring', measureMode)
+    popupRef.current?.close()
+    measureRef.current.state = {}
+    measureRef.current.layer?.clearLayers()
+  }, [map, measureMode])
 
   // Fly to a search result.
   useEffect(() => {
