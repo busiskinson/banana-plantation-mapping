@@ -8,6 +8,7 @@
       <Data name="plantation_code"><value>DEMO-U01</value></Data>
       <Data name="barangay"><value>Casbu</value></Data>
       <Data name="date_collected"><value>2026-04-10</value></Data>
+      <Data name="variety"><value>Lakatan</value></Data>
       <Data name="remarks"><value>DEMO upload file – not actual data</value></Data>
     </ExtendedData>
     <Polygon><outerBoundaryIs><LinearRing><coordinates>
@@ -20,6 +21,7 @@
       <Data name="plantation_code"><value>DEMO-U02</value></Data>
       <Data name="barangay"><value>Lombog</value></Data>
       <Data name="date_collected"><value>2026-05-11</value></Data>
+      <Data name="variety"><value>Saba (Cardaba)</value></Data>
       <Data name="remarks"><value>DEMO upload file – not actual data</value></Data>
     </ExtendedData>
     <Polygon><outerBoundaryIs><LinearRing><coordinates>
@@ -32,6 +34,7 @@
       <Data name="plantation_code"><value>DEMO-U03</value></Data>
       <Data name="barangay"><value>Guio-ang</value></Data>
       <Data name="date_collected"><value>2026-06-12</value></Data>
+      <Data name="variety"><value>Latundan</value></Data>
       <Data name="remarks"><value>DEMO upload file – not actual data</value></Data>
     </ExtendedData>
     <Polygon><outerBoundaryIs><LinearRing><coordinates>

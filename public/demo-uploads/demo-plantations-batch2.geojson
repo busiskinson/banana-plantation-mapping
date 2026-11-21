@@ -7,6 +7,7 @@
     "plantation_code": "DEMO-B01",
     "barangay": "Basdio",
     "date_collected": "2026-06-20",
+    "variety": "Cavendish",
     "remarks": "DEMO upload file – not actual data"
    },
    "geometry": {
@@ -55,6 +56,7 @@
     "plantation_code": "DEMO-B02",
     "barangay": "Bulawan",
     "date_collected": "2026-07-21",
+    "variety": "Lakatan",
     "remarks": "DEMO upload file – not actual data"
    },
    "geometry": {
@@ -103,6 +105,7 @@
     "plantation_code": "DEMO-B03",
     "barangay": "Trinidad",
     "date_collected": "2026-08-22",
+    "variety": "Saba (Cardaba)",
     "remarks": "DEMO upload file – not actual data"
    },
    "geometry": {
@@ -151,6 +154,7 @@
     "plantation_code": "DEMO-B04",
     "barangay": "Canhaway",
     "date_collected": "2026-09-23",
+    "variety": "Latundan",
     "remarks": "DEMO upload file – not actual data"
    },
    "geometry": {

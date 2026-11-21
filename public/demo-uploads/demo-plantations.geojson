@@ -7,6 +7,7 @@
     "plantation_code": "DEMO-U01",
     "barangay": "Casbu",
     "date_collected": "2026-04-10",
+    "variety": "Lakatan",
     "remarks": "DEMO upload file – not actual data"
    },
    "geometry": {
@@ -55,6 +56,7 @@
     "plantation_code": "DEMO-U02",
     "barangay": "Lombog",
     "date_collected": "2026-05-11",
+    "variety": "Saba (Cardaba)",
     "remarks": "DEMO upload file – not actual data"
    },
    "geometry": {
@@ -103,6 +105,7 @@
     "plantation_code": "DEMO-U03",
     "barangay": "Guio-ang",
     "date_collected": "2026-06-12",
+    "variety": "Latundan",
     "remarks": "DEMO upload file – not actual data"
    },
    "geometry": {

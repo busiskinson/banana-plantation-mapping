@@ -52,3 +52,23 @@ test('geojson-io-template.geojson: one valid example shape with every property t
   expect(p.date_collected).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   expect(p.remarks).toMatch(/\bDEMO\b/)
 })
+
+const DEMO_VARIETY = {
+  'DEMO-U01': 'Lakatan', 'DEMO-U02': 'Saba (Cardaba)', 'DEMO-U03': 'Latundan',
+  'DEMO-B01': 'Cavendish', 'DEMO-B02': 'Lakatan', 'DEMO-B03': 'Saba (Cardaba)', 'DEMO-B04': 'Latundan',
+}
+
+test.each([
+  'demo-plantations.geojson',
+  'demo-plantations.csv',
+  'demo-plantations.kml',
+  'demo-plantations.kmz',
+  'demo-plantations-shp.zip',
+  'demo-plantations-batch2.geojson',
+])('%s gives every feature its banana variety, so demo uploads are coloured on the map', async (name) => {
+  const out = await parseUpload(load(name))
+  for (const f of out.features) {
+    const code = f.properties.plantation_code ?? f.properties.plantation
+    expect(f.properties.variety, code).toBe(DEMO_VARIETY[code])
+  }
+})

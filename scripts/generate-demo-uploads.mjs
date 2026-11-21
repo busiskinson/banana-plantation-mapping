@@ -11,14 +11,26 @@ import shpwrite from '@mapbox/shp-write'
 
 // Only rewrite a file when its content changed: keeps git clean and works while a file is open
 // elsewhere (e.g. the CSV in Excel locks it on Windows).
+const skipped = []
 function writeFileSync(path, data) {
   const next = Buffer.isBuffer(data) ? data : Buffer.from(data)
   if (existsSync(path) && readFileSync(path).equals(next)) return
-  fsWriteFileSync(path, next)
+  try {
+    fsWriteFileSync(path, next)
+  } catch (err) {
+    // A file open in another program (e.g. Excel) is locked on Windows: skip it, keep going.
+    if (err.code !== 'EBUSY' && err.code !== 'EPERM') throw err
+    skipped.push(path)
+  }
 }
 
 const SEED = 20261120
 const REMARKS = 'DEMO upload file – not actual data'
+// Fixed banana variety per demo code, so demo uploads are coloured on the map (illustrative only).
+const DEMO_VARIETY = {
+  'DEMO-U01': 'Lakatan', 'DEMO-U02': 'Saba (Cardaba)', 'DEMO-U03': 'Latundan',
+  'DEMO-B01': 'Cavendish', 'DEMO-B02': 'Lakatan', 'DEMO-B03': 'Saba (Cardaba)', 'DEMO-B04': 'Latundan',
+}
 const PICK = ['Casbu', 'Lombog', 'Guio-ang']
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -66,6 +78,7 @@ const features = PICK.map((name, i) => {
       plantation_code: `DEMO-U0${i + 1}`,
       barangay: name,
       date_collected: `2026-0${i + 4}-1${i}`,
+      variety: DEMO_VARIETY[`DEMO-U0${i + 1}`],
       remarks: REMARKS,
     },
     geometry: blobIn(brgy),
@@ -80,10 +93,10 @@ writeFileSync(resolve(outDir, 'demo-plantations.geojson'), JSON.stringify(fc, nu
 
 // CSV with WKT polygons
 const csvRows = [
-  'plantation_code,barangay,date_collected,remarks,wkt',
+  'plantation_code,barangay,date_collected,variety,remarks,wkt',
   ...features.map((f) => {
     const p = f.properties
-    return [p.plantation_code, p.barangay, p.date_collected, `"${p.remarks}"`, `"${wellknown.stringify(f.geometry)}"`].join(',')
+    return [p.plantation_code, p.barangay, p.date_collected, `"${p.variety}"`, `"${p.remarks}"`, `"${wellknown.stringify(f.geometry)}"`].join(',')
   }),
 ]
 writeFileSync(resolve(outDir, 'demo-plantations.csv'), csvRows.join('\n') + '\n')
@@ -141,6 +154,7 @@ const batch2 = {
       plantation_code: `DEMO-B0${i + 1}`,
       barangay: name,
       date_collected: `2026-0${i + 6}-2${i}`,
+      variety: DEMO_VARIETY[`DEMO-B0${i + 1}`],
       remarks: REMARKS,
     },
     geometry: blobIn(barangays.find((b) => b.properties.name === name)),
@@ -183,3 +197,7 @@ Regenerate: node scripts/generate-demo-uploads.mjs
 `,
 )
 console.log(`Wrote 8 demo upload files to ${outDir}`)
+if (skipped.length) {
+  console.warn(`Skipped (open in another program — close it and run again): ${skipped.join(', ')}`)
+  process.exitCode = 1
+}
