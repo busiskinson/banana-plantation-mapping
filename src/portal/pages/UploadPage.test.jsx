@@ -10,6 +10,7 @@ const svc = vi.hoisted(() => ({
 }))
 
 vi.mock('../components/PreviewMap.jsx', () => ({ default: () => <div data-testid="preview-map" /> }))
+vi.mock('../components/DrawMap.jsx', () => ({ default: () => <div data-testid="draw-map" /> }))
 vi.mock('../../services/map-service.js', async (orig) => ({ ...(await orig()), getBoundaries: async () => loadBoundaries() }))
 vi.mock('../../services/portal-service.js', () => ({
   listDataSources: async () => [
@@ -27,6 +28,7 @@ vi.mock('../../services/portal-service.js', () => ({
 }))
 
 const { default: UploadPage } = await import('./UploadPage.jsx')
+const { default: DrawDraftProvider } = await import('../DrawDraftProvider.jsx')
 
 const square = (x, y) => ({ type: 'Polygon', coordinates: [[[x, y], [x + 0.001, y], [x + 0.001, y + 0.001], [x, y + 0.001], [x, y]]] })
 const geojsonFile = (features, name) =>
@@ -47,7 +49,9 @@ const INVALID = geojsonFile(
 function renderPage() {
   return render(
     <MemoryRouter>
-      <UploadPage />
+      <DrawDraftProvider>
+        <UploadPage />
+      </DrawDraftProvider>
     </MemoryRouter>,
   )
 }
@@ -133,4 +137,15 @@ test('a DEMO file cannot be submitted under a non-demo data source', async () =>
   await userEvent.selectOptions(screen.getByLabelText('Data source'), 'src-gps')
   expect(screen.getByText('This is a DEMO file. Choose the "Demonstration data" source so it stays labelled as demonstration data.')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Submit for review' })).toBeDisabled()
+})
+
+test('Upload Data has two tabs: Upload a file (default) and Draw on map', async () => {
+  const user = userEvent.setup()
+  renderPage()
+  const fileTab = await screen.findByRole('tab', { name: 'Upload a file' })
+  expect(fileTab).toHaveAttribute('aria-selected', 'true')
+  await user.click(screen.getByRole('tab', { name: 'Draw on map' }))
+  expect(screen.getByRole('tab', { name: 'Draw on map' })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.getByRole('button', { name: 'Draw field' })).toBeInTheDocument()
+  expect(screen.queryByLabelText('Choose a plantation file')).toBeNull()
 })
