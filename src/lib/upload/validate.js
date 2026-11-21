@@ -6,8 +6,28 @@ const BARANGAY_KEYS = ['barangay', 'brgy', 'brgy_name', 'adm4_en']
 const DATE_KEYS = ['date_collected', 'date_colle', 'date', 'survey_date']
 const CODE_KEYS = ['plantation_code', 'plantation', 'plant_code', 'code']
 const REMARK_KEYS = ['remarks', 'remark', 'notes']
+const VARIETY_KEYS = ['variety']
 // Fields the system fills in itself; a file column with the same name must not override them.
-const KNOWN_KEYS = new Set(['area_ha', 'barangay_psgc', ...REMARK_KEYS, ...CODE_KEYS, ...BARANGAY_KEYS, ...DATE_KEYS])
+const KNOWN_KEYS = new Set(['area_ha', 'barangay_psgc', ...REMARK_KEYS, ...CODE_KEYS, ...BARANGAY_KEYS, ...DATE_KEYS, ...VARIETY_KEYS])
+
+// Common spellings → the standard names the map colours (Lakatan, Saba (Cardaba), Latundan, Cavendish).
+const VARIETY_ALIASES = {
+  lakatan: 'Lakatan',
+  saba: 'Saba (Cardaba)',
+  cardaba: 'Saba (Cardaba)',
+  'saba (cardaba)': 'Saba (Cardaba)',
+  'saba cardaba': 'Saba (Cardaba)',
+  'saba/cardaba': 'Saba (Cardaba)',
+  latundan: 'Latundan',
+  cavendish: 'Cavendish',
+}
+
+/** Standard variety name; unknown values are kept as written; blank → null. */
+function standardVariety(value) {
+  const text = String(value ?? '').trim()
+  if (!text) return null
+  return VARIETY_ALIASES[text.toLowerCase().replace(/\s+/g, ' ')] ?? text
+}
 const PH_BOX = { minX: 116, maxX: 127, minY: 4, maxY: 21 }
 const PROJECTED_MSG = "Coordinates don't look like longitude/latitude (EPSG:4326). Re-export from QGIS as EPSG:4326."
 
@@ -137,6 +157,8 @@ export function toRpcFeatures(rows, _barangays) {
         Object.entries(r.feature.properties ?? {}).filter(([k]) => !KNOWN_KEYS.has(k.toLowerCase())),
       )
       const remarks = pick(r.feature.properties, REMARK_KEYS)
+      // Saved under one name ("variety"), whatever the file's column capitalisation or spelling.
+      const variety = standardVariety(pick(r.feature.properties, VARIETY_KEYS))
       return {
         type: 'Feature',
         geometry: r.feature.geometry,
@@ -147,6 +169,7 @@ export function toRpcFeatures(rows, _barangays) {
           barangay_psgc: r.barangay.properties.psgc_code,
           date_collected: r.date,
           ...(remarks ? { remarks: String(remarks) } : {}),
+          ...(variety ? { variety } : {}),
         },
       }
     }),

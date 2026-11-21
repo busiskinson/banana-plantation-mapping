@@ -108,3 +108,32 @@ test('a file column cannot override the resolved barangay code, and "Remarks" is
   expect(props.remarks).toBe('checked on site')
   expect(props).not.toHaveProperty('Remarks')
 })
+
+describe('banana variety from uploaded files', () => {
+  const rpcVariety = (props) => {
+    const r = run([feat({ ...ok, ...props })])
+    return toRpcFeatures(r.rows, boundaries.barangays).features[0].properties
+  }
+
+  test('any capitalisation of the column name is saved as "variety"', () => {
+    for (const key of ['Variety', 'VARIETY', 'variety']) {
+      const p = rpcVariety({ [key]: 'Lakatan' })
+      expect(p.variety, key).toBe('Lakatan')
+      expect(Object.keys(p).filter((k) => k.toLowerCase() === 'variety'), key).toEqual(['variety'])
+    }
+  })
+
+  test('common spellings are saved as the standard variety name', () => {
+    expect(rpcVariety({ variety: 'lakatan' }).variety).toBe('Lakatan')
+    expect(rpcVariety({ VARIETY: ' SABA ' }).variety).toBe('Saba (Cardaba)')
+    expect(rpcVariety({ variety: 'cardaba' }).variety).toBe('Saba (Cardaba)')
+    expect(rpcVariety({ variety: 'saba (cardaba)' }).variety).toBe('Saba (Cardaba)')
+    expect(rpcVariety({ variety: 'LATUNDAN' }).variety).toBe('Latundan')
+    expect(rpcVariety({ variety: 'cavendish' }).variety).toBe('Cavendish')
+  })
+
+  test('an unknown variety is kept as written (the map shows it as "Not recorded"); a blank one is dropped', () => {
+    expect(rpcVariety({ variety: 'Bungulan' }).variety).toBe('Bungulan')
+    expect(rpcVariety({ variety: '  ' })).not.toHaveProperty('variety')
+  })
+})
