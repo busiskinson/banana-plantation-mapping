@@ -1,37 +1,52 @@
-import { buildMapStyle, SATELLITE_ATTRIBUTION, SATELLITE_TILES } from './mapStyle.js'
+import { expect, test } from 'vitest'
+import {
+  barangayStyle,
+  COLORS,
+  municipalityStyle,
+  PANES,
+  plantationDotStyle,
+  plantationStyle,
+  SATELLITE_ATTRIBUTION,
+  SATELLITE_TILES,
+  satelliteLayerOptions,
+  toLatLngBounds,
+} from './mapStyle.js'
 
 const EXPECTED_URL = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg'
 const EXPECTED_ATTR =
   'EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)'
 
-test('satellite style uses the EOX Sentinel-2 cloudless tiles with exact attribution', () => {
-  const style = buildMapStyle({ satellite: true })
-  expect(style.version).toBe(8)
-  expect(style.sources.satellite.type).toBe('raster')
-  expect(style.sources.satellite.tiles).toEqual([EXPECTED_URL])
-  expect(style.sources.satellite.attribution).toBe(EXPECTED_ATTR)
-  expect(style.sources.satellite.tileSize).toBe(256)
-  expect(style.sources.satellite.maxzoom).toBe(17)
+test('satellite layer uses the EOX Sentinel-2 cloudless 2024 tiles with exact attribution', () => {
   expect(SATELLITE_TILES).toBe(EXPECTED_URL)
   expect(SATELLITE_ATTRIBUTION).toBe(EXPECTED_ATTR)
+  const opts = satelliteLayerOptions()
+  expect(opts.maxNativeZoom).toBe(17)
+  expect(opts.attribution).toBe(EXPECTED_ATTR)
+  expect(opts.opacity).toBe(0.92)
 })
 
-test('fallback style has no satellite source and a dark background layer', () => {
-  const style = buildMapStyle({ satellite: false })
-  expect(style.sources.satellite).toBeUndefined()
-  const bg = style.layers.find((l) => l.type === 'background')
-  expect(bg.paint['background-color']).toBe('#0E1311')
+test('municipality outline is gold and barangays are clickable but nearly invisible until selected', () => {
+  expect(municipalityStyle().color).toBe('#C9A227')
+  expect(barangayStyle(true).fillOpacity).toBe(0.16)
+  expect(barangayStyle(false).fillOpacity).toBeLessThanOrEqual(0.01)
+  expect(barangayStyle(false).fillOpacity).toBeGreaterThan(0)
 })
 
-test('plantation fill, outline and dots are all coloured by variety', async () => {
-  const { addDataLayers } = await import('./mapStyle.js')
-  const { varietyColorExpression } = await import('./varieties.js')
-  const layers = []
-  const map = { hasImage: () => false, addImage() {}, addSource() {}, addLayer: (l) => layers.push(l) }
-  const empty = { type: 'FeatureCollection', features: [] }
-  addDataLayers(map, { municipality: empty, barangays: empty, plantations: empty })
-  const byId = Object.fromEntries(layers.map((l) => [l.id, l]))
-  expect(byId['plantation-fill'].paint['fill-color']).toEqual(varietyColorExpression())
-  expect(byId['plantation-outline'].paint['line-color']).toEqual(varietyColorExpression())
-  expect(byId['plantation-points'].paint['circle-color']).toEqual(varietyColorExpression())
+test('plantations are coloured by variety, gold when selected, grey without a variety', () => {
+  const latundan = { properties: { variety: 'Latundan' } }
+  expect(plantationStyle(latundan, false)).toMatchObject({ fillColor: '#E86FA8', color: '#E86FA8', fillOpacity: 0.45 })
+  expect(plantationStyle(latundan, true)).toMatchObject({ color: COLORS.gold, weight: 3 })
+  expect(plantationStyle({ properties: {} }, false).fillColor).toBe('#9AA0A6')
+  expect(plantationDotStyle(latundan, false).fillColor).toBe('#E86FA8')
+  expect(plantationDotStyle(latundan, true).color).toBe(COLORS.gold)
+})
+
+test('panes stack boundaries below plantations, labels and the measure line on top', () => {
+  const order = ['barangays', 'municipality', 'plantations', 'dots', 'labels', 'measure'].map((k) => PANES[k].zIndex)
+  expect(order).toEqual([...order].sort((a, b) => a - b))
+  expect(new Set(order).size).toBe(order.length)
+})
+
+test('bbox [minLng, minLat, maxLng, maxLat] becomes Leaflet [[lat, lng], [lat, lng]]', () => {
+  expect(toLatLngBounds([1, 2, 3, 4])).toEqual([[2, 1], [4, 3]])
 })

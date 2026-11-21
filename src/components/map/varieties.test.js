@@ -5,7 +5,6 @@ import {
   NOT_RECORDED,
   VARIETIES,
   varietyColor,
-  varietyColorExpression,
   varietyLabel,
 } from './varieties.js'
 
@@ -26,18 +25,6 @@ test('a missing or unknown variety is grey and reads "Not recorded"', () => {
   expect(varietyLabel('Saba (Cardaba)')).toBe('Saba (Cardaba)')
   expect(varietyLabel(null)).toBe('Not recorded')
   expect(varietyLabel('Bungulan')).toBe('Not recorded')
-})
-
-test('map colour expression matches each variety and falls back to grey', () => {
-  expect(varietyColorExpression()).toEqual([
-    'match',
-    ['coalesce', ['get', 'variety'], ''],
-    'Lakatan', '#7FA650',
-    'Saba (Cardaba)', '#F08A4B',
-    'Latundan', '#E86FA8',
-    'Cavendish', '#5DADE2',
-    '#9AA0A6',
-  ])
 })
 
 test('count text: none for 0, singular for 1, plural otherwise', () => {
