@@ -7,6 +7,8 @@ import MapSearch from '../components/map/MapSearch.jsx'
 import LayerPanel from '../components/map/LayerPanel.jsx'
 import MapLegend from '../components/map/MapLegend.jsx'
 import InfoPanel from '../components/map/InfoPanel.jsx'
+import GisToolsCard from '../components/map/GisToolsCard.jsx'
+import { areaHa, areaKm2, neighbours, perimeterKm, shareInside } from '../lib/gis/analysis.js'
 import MapLoading from '../components/map/MapLoading.jsx'
 import { BOUNDARY_ATTRIBUTION, SATELLITE_ATTRIBUTION } from '../components/map/mapStyle.js'
 import { getBoundaries } from '../services/map-service.js'
@@ -38,7 +40,17 @@ export default function MapPage() {
     if (!selection || !data) return null
     if (selection.type === 'plantation') {
       const feature = data.plantations.features.find((f) => f.properties.id === selection.id)
-      return feature ? { type: 'plantation', feature } : null
+      if (!feature) return null
+      const home = data.barangays.features.find((b) => b.properties.psgc_code === feature.properties.barangay_psgc)
+      return {
+        type: 'plantation',
+        feature,
+        measurements: {
+          areaHa: areaHa(feature),
+          perimeterM: perimeterKm(feature) * 1000,
+          sharePct: home ? shareInside(feature, home) : 0,
+        },
+      }
     }
     const feature = data.barangays.features.find((f) => f.properties.psgc_code === selection.id)
     if (!feature) return null
@@ -52,6 +64,11 @@ export default function MapPage() {
         .sort((a, b) => a.plantation_code.localeCompare(b.plantation_code)),
       // The whole sample layer is demo data, so a count of it is demo-derived even when zero.
       countIsDemo: data.plantations.features.some((f) => f.properties.is_demo),
+      measurements: {
+        areaKm2: areaKm2(feature),
+        perimeterKm: perimeterKm(feature),
+        neighbours: neighbours(feature, data.barangays),
+      },
     }
   }, [selection, data])
 
@@ -93,7 +110,11 @@ export default function MapPage() {
             visibility={visibility}
             onToggle={(k) => setVisibility((v) => ({ ...v, [k]: !v[k] }))}
             satelliteAvailable={satelliteAvailable}
+            tools={<GisToolsCard municipality={data?.municipality} barangayCount={data?.barangays.features.length ?? 0} embedded />}
           />
+          <div className="map-page__gis-tools">
+            <GisToolsCard municipality={data?.municipality} barangayCount={data?.barangays.features.length ?? 0} />
+          </div>
           {/* Same column as search + layers, so the legend can never slide underneath them. */}
           <div className="map-page__legend">
             <MapLegend visibility={visibility} />

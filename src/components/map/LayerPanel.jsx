@@ -12,9 +12,10 @@ const LAYER_OPTIONS = [
 ]
 
 /**
- * @param {{ visibility: Record<string, boolean>, onToggle: (key: string) => void, satelliteAvailable: boolean }} props
+ * @param {{ visibility: Record<string, boolean>, onToggle: (key: string) => void, satelliteAvailable: boolean, tools?: React.ReactNode }} props
+ *   `tools` is shown inside the phone sheet (the desktop page shows it in the left column).
  */
-export default function LayerPanel({ visibility, onToggle, satelliteAvailable }) {
+export default function LayerPanel({ visibility, onToggle, satelliteAvailable, tools = null }) {
   const isPhone = useMediaQuery('(max-width: 767px)')
   const [open, setOpen] = useState(false)
 
@@ -50,6 +51,7 @@ export default function LayerPanel({ visibility, onToggle, satelliteAvailable })
       {open && (
         <div className="map-card layer-panel__sheet">
           {list}
+          {tools}
           {/* The floating legend is hidden on phones, so the colour key lives here. */}
           <MapLegend visibility={visibility} embedded />
         </div>

@@ -98,3 +98,35 @@ test('a barangay with no plantation areas shows 0 and no list', () => {
   expect(screen.getByText('0')).toBeInTheDocument()
   expect(screen.queryByRole('list')).toBeNull()
 })
+
+const NOTE = 'Calculated from boundary data — not official statistics'
+
+test('barangay panel shows calculated area, perimeter and neighbouring barangays', () => {
+  setWidth(false)
+  const measurements = { areaKm2: 12.3456, perimeterKm: 18.2, neighbours: ['Biabas', 'Mayuga'] }
+  render(<InfoPanel selection={{ ...barangay, measurements }} onClose={() => {}} />)
+  expect(screen.getByText('12.35 km² · 1,234.56 ha')).toBeInTheDocument()
+  expect(screen.getByText('18.20 km')).toBeInTheDocument()
+  expect(screen.getByText('Biabas, Mayuga')).toBeInTheDocument()
+  expect(screen.getByText(NOTE)).toBeInTheDocument()
+})
+
+test('plantation panel shows calculated area, perimeter and the share inside its barangay', () => {
+  setWidth(false)
+  const measurements = { areaHa: 3.1749, perimeterM: 712.4, sharePct: 99.97 }
+  render(<InfoPanel selection={{ ...plantation, measurements }} onClose={() => {}} />)
+  expect(screen.getByText('Calculated area')).toBeInTheDocument()
+  expect(screen.getByText('3.17 ha', { selector: '.info-panel__calc dd' })).toBeInTheDocument()
+  expect(screen.getByText('712 m')).toBeInTheDocument()
+  expect(screen.getByText('100%')).toBeInTheDocument()
+  expect(screen.queryByText('Partly outside its barangay')).toBeNull()
+  expect(screen.getByText(NOTE)).toBeInTheDocument()
+})
+
+test('a plantation partly outside its barangay is flagged', () => {
+  setWidth(false)
+  const measurements = { areaHa: 1, perimeterM: 400, sharePct: 80 }
+  render(<InfoPanel selection={{ ...plantation, measurements }} onClose={() => {}} />)
+  expect(screen.getByText('80%')).toBeInTheDocument()
+  expect(screen.getByText('Partly outside its barangay')).toBeInTheDocument()
+})

@@ -2,6 +2,28 @@ import { X } from 'lucide-react'
 import DemoDataBadge from '../DemoDataBadge.jsx'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
 import { varietyColor, varietyLabel } from './varieties.js'
+import { formatArea, formatDistance, formatHa } from '../../lib/gis/analysis.js'
+import { CALC_NOTE } from './GisToolsCard.jsx'
+
+const PARTLY_OUTSIDE_BELOW = 99.5
+
+/** Calculated (Turf) measurements, clearly separated from the stored record. */
+function Calculated({ rows, warning }) {
+  return (
+    <section className="info-panel__calc" aria-label="Calculated measurements">
+      <h3 className="info-panel__calc-title">Calculated measurements</h3>
+      <dl className="info-panel__list">
+        {rows.map(([label, value]) => (
+          <Row key={label} label={label}>
+            {value}
+          </Row>
+        ))}
+      </dl>
+      {warning && <p className="info-panel__warning">{warning}</p>}
+      <p className="info-panel__note">{CALC_NOTE}</p>
+    </section>
+  )
+}
 
 const STATUS_LABEL = {
   MOCK: 'Demonstration (mock)',
@@ -62,6 +84,16 @@ export default function InfoPanel({ selection, onClose }) {
               This polygon is illustrative and does not represent an actual banana plantation.
             </p>
           )}
+          {selection.measurements && (
+            <Calculated
+              rows={[
+                ['Calculated area', formatHa(selection.measurements.areaHa)],
+                ['Perimeter', formatDistance(selection.measurements.perimeterM)],
+                ['Inside its barangay', `${Math.round(selection.measurements.sharePct)}%`],
+              ]}
+              warning={selection.measurements.sharePct < PARTLY_OUTSIDE_BELOW ? 'Partly outside its barangay' : null}
+            />
+          )}
         </>
       ) : (
         <>
@@ -83,6 +115,15 @@ export default function InfoPanel({ selection, onClose }) {
             </ul>
           )}
           {selection.countIsDemo && <DemoDataBadge className="info-panel__badge" />}
+          {selection.measurements && (
+            <Calculated
+              rows={[
+                ['Area', formatArea(selection.measurements.areaKm2)],
+                ['Perimeter', `${selection.measurements.perimeterKm.toFixed(2)} km`],
+                ['Neighbouring barangays', selection.measurements.neighbours.join(', ') || 'None found'],
+              ]}
+            />
+          )}
           <p className="info-panel__note">Boundary: NAMRIA / PSA via OCHA HDX (CC BY-IGO).</p>
         </>
       )}
