@@ -111,6 +111,7 @@ export default function MapPage() {
         <div className="map-page__credits">
           <span>{BOUNDARY_ATTRIBUTION}</span>
           {visibility.satellite && <span>Imagery: {SATELLITE_ATTRIBUTION}</span>}
+          <span>Map: Leaflet</span>
         </div>
 
         {(!ready || error) && <MapLoading error={error} />}

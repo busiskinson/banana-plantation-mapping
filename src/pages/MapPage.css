@@ -16,6 +16,8 @@
   position: absolute;
   inset: 0;
   background: var(--bg);
+  /* Leaflet panes use z-index 200–700; keep them inside the map so the floating cards stay on top. */
+  isolation: isolate;
 }
 
 /* Shared floating card */
@@ -425,16 +427,22 @@
 }
 
 /* Popup */
-.map-popup-wrap .maplibregl-popup-content {
+.map-popup-wrap .leaflet-popup-content-wrapper {
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: var(--space-2) var(--space-3);
+  padding: 0;
   box-shadow: var(--shadow);
 }
 
-.map-popup-wrap .maplibregl-popup-tip {
+.map-popup-wrap .leaflet-popup-content {
+  margin: var(--space-2) var(--space-3);
+  font: inherit;
+  line-height: 1.4;
+}
+
+.map-popup-wrap .leaflet-popup-tip-container {
   display: none;
 }
 
@@ -481,43 +489,65 @@
   }
 }
 
-/* MapLibre controls in theme */
-.map-page .maplibregl-ctrl-group {
-  background: var(--surface);
-  border: 1px solid var(--border);
+/* Leaflet in theme: dark base shows through when satellite tiles are unavailable */
+.map-page .leaflet-container {
+  background: #0e1311;
+  font: inherit;
 }
 
-.map-page .maplibregl-ctrl-group button {
+.map-page .leaflet-bar {
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.map-page .leaflet-bar a {
   width: 36px;
   height: 36px;
+  line-height: 36px;
+  background: var(--surface);
+  color: var(--text);
+  border-bottom-color: var(--border);
 }
 
-.map-page .maplibregl-ctrl-group button + button {
-  border-top-color: var(--border);
+.map-page .leaflet-bar a:hover {
+  background: var(--surface-2, #1f2824);
 }
 
-.map-page .maplibregl-ctrl-icon {
-  filter: invert(0.92);
-}
-
-.map-page .maplibregl-ctrl-bottom-right {
+.map-page .leaflet-bottom.leaflet-right {
   bottom: 24px;
 }
 
-.map-page .maplibregl-ctrl-bottom-left {
+.map-page .leaflet-bottom.leaflet-left {
   bottom: 24px;
   left: auto;
   right: 60px;
 }
 
-.map-page .maplibregl-ctrl-scale {
+.map-page .leaflet-control-scale-line {
   background: rgb(14 19 17 / 0.7);
   color: var(--text);
   border-color: var(--text-muted);
 }
 
+/* Barangay labels are Leaflet divIcons: no default white box, centred on their point */
+.barangay-label-icon {
+  background: none;
+  border: none;
+}
+
+.barangay-label-icon .barangay-label {
+  width: max-content;
+  transform: translate(-50%, -50%);
+}
+
 /* Tablet / small laptop: keep the banner clear of the search + layer column */
 @media (min-width: 768px) and (max-width: 1279px) {
+  /* The credits wrap to two lines at these widths: lift the zoom buttons and scale above them. */
+  .map-page .leaflet-bottom.leaflet-right,
+  .map-page .leaflet-bottom.leaflet-left {
+    bottom: 44px;
+  }
+
   .map-page__banner {
     left: calc(320px + var(--space-3) * 2);
     right: var(--space-3);
@@ -561,11 +591,11 @@
     top: 64px;
   }
 
-  .map-page .maplibregl-ctrl-bottom-left {
+  .map-page .leaflet-bottom.leaflet-left {
     display: none;
   }
 
-  .map-page .maplibregl-ctrl-bottom-right {
+  .map-page .leaflet-bottom.leaflet-right {
     bottom: 60px;
   }
 

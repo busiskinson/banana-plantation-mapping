@@ -1,38 +1,57 @@
 import { useEffect, useRef, useState } from 'react'
-import maplibregl from './maplibre.js'
-import { bbox } from '@turf/turf'
+import { bbox, pointOnFeature } from '@turf/turf'
+import L from './leaflet.js'
 import { createBarangayLabel } from './barangayLabel.js'
 import { countByBarangay } from './varieties.js'
-import { addDataLayers, BOHOL_BOUNDS, buildMapStyle, COLORS, labelPoint, LAYER_IDS } from './mapStyle.js'
-import { resolveClick } from './mapInteractions.js'
+import {
+  BOHOL_BOUNDS,
+  barangayStyle,
+  labelPoint,
+  municipalityStyle,
+  PANES,
+  plantationDotStyle,
+  plantationStyle,
+  POINT_MAX_ZOOM,
+  SATELLITE_TILES,
+  satelliteLayerOptions,
+  toLatLngBounds,
+} from './mapStyle.js'
 import useBasemapFallback from './useBasemapFallback.js'
 import usePrefersReducedMotion from '../../hooks/usePrefersReducedMotion.js'
 
-
 const LABEL_MIN_ZOOM = 12
+const MAP_ERROR = 'The interactive map could not be started.'
+const toLatLng = ([lng, lat]) => [lat, lng]
 
-const VIS_LAYERS = {
-  municipality: [LAYER_IDS.municipalityOutline],
-  barangays: [LAYER_IDS.barangayLines, LAYER_IDS.barangayFill],
-  plantations: [
-    LAYER_IDS.plantationFill,
-    LAYER_IDS.plantationOutline,
-    LAYER_IDS.plantationSelected,
-    LAYER_IDS.plantationPoints,
-  ],
+/** Keep fitted areas clear of the floating search/layers/legend column on desktop (it is 320 px wide). */
+function fitPadding(map, pad) {
+  const desktop = map.getSize().x >= 768
+  return { paddingTopLeft: [desktop ? 320 + 24 + pad : pad, pad], paddingBottomRight: [pad, pad] }
+}
+
+/** Small popup: a bold title and a muted line underneath. */
+function popupElement(title, subtitle) {
+  const el = document.createElement('div')
+  el.className = 'map-popup'
+  const strong = document.createElement('strong')
+  strong.textContent = title
+  const small = document.createElement('span')
+  small.textContent = subtitle
+  el.append(strong, small)
+  return el
 }
 
 /**
- * MapLibre wrapper. Owns the map instance; everything else is driven by props.
+ * Leaflet wrapper. Owns the map instance; everything else is driven by props.
  * @param {{
  *   data: { municipality: object, barangays: object, plantations: object } | null,
  *   visibility: Record<string, boolean>,
  *   selection: { type: 'plantation' | 'barangay', id: string } | null,
  *   onSelect: (sel: { type: string, id: string } | null) => void,
  *   flyTarget: { bbox: number[], key: number } | null,
- *   onReady: () => void,
- *   onSatelliteStatus: (available: boolean) => void,
- *   onMapError: (message: string) => void,
+ *   onReady?: () => void,
+ *   onSatelliteStatus?: (available: boolean) => void,
+ *   onMapError?: (message: string) => void,
  * }} props
  */
 export default function MapView({
@@ -47,16 +66,12 @@ export default function MapView({
 }) {
   const containerRef = useRef(null)
   const [map, setMap] = useState(null)
-  // Readiness is tied to a specific map instance, so a re-created map (React StrictMode
-  // double-mount, hot reload) never inherits "ready" from a removed one.
-  const [loadedMap, setLoadedMap] = useState(null)
-  const [layersMap, setLayersMap] = useState(null)
-  const styleLoaded = !!map && loadedMap === map
-  const layersReady = !!map && layersMap === map
-  const markersRef = useRef([])
+  const [tiles, setTiles] = useState(null)
+  // Leaflet layer groups for the current map instance (null until the data is drawn).
+  const [layers, setLayers] = useState(null)
   const popupRef = useRef(null)
   const reduced = usePrefersReducedMotion()
-  const { satelliteAvailable } = useBasemapFallback(map)
+  const { satelliteAvailable } = useBasemapFallback(tiles)
 
   // Latest callbacks without re-binding map listeners.
   const cb = useRef({ onSelect, onReady, onSatelliteStatus, onMapError })
@@ -68,126 +83,148 @@ export default function MapView({
   useEffect(() => {
     let m
     try {
-      m = new maplibregl.Map({
-        container: containerRef.current,
-        style: buildMapStyle({ satellite: true }),
-        bounds: BOHOL_BOUNDS,
+      // zoomSnap 0.25: fits the municipality as closely as before (whole-number zoom leaves it too big or small).
+      m = L.map(containerRef.current, {
+        zoomControl: false,
         attributionControl: false,
-        dragRotate: false,
-        pitchWithRotate: false,
+        minZoom: 8,
+        maxZoom: 19,
+        zoomSnap: 0.25,
+        zoomDelta: 0.5,
       })
+      m.fitBounds(toLatLngBounds(BOHOL_BOUNDS))
     } catch (err) {
-      // Typically no WebGL (old browser, disabled graphics acceleration). Show a message
-      // instead of letting the error unmount the whole app.
       console.error(err)
-      cb.current.onMapError?.(
-        "This browser can't display the interactive map (WebGL is unavailable). Try another browser or enable hardware acceleration.",
-      )
+      cb.current.onMapError?.(MAP_ERROR)
       return undefined
     }
-    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right')
-    m.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left')
-    // 'style.load' (not 'load'): add our layers as soon as the style is parsed instead of
-    // waiting for every satellite tile — imagery can be slow or offline at the demo.
-    m.on('style.load', () => setLoadedMap(m))
+    for (const { name, zIndex } of Object.values(PANES)) m.createPane(name).style.zIndex = String(zIndex)
+    L.control.zoom({ position: 'bottomright' }).addTo(m)
+    L.control.scale({ position: 'bottomleft', imperial: false }).addTo(m)
+    const t = L.tileLayer(SATELLITE_TILES, satelliteLayerOptions()).addTo(m)
     // Barangay names overlap when zoomed out (e.g. on phones): only show them from zoom 12.
     const syncLabelZoom = () => m.getContainer().classList.toggle('labels-zoomed-out', m.getZoom() < LABEL_MIN_ZOOM)
-    m.on('zoom', syncLabelZoom)
-    m.on('style.load', syncLabelZoom)
-    // Stores the external MapLibre instance created above (sync with an external system).
+    m.on('zoomend', syncLabelZoom)
+    syncLabelZoom()
+    m.on('click', () => {
+      popupRef.current?.close()
+      cb.current.onSelect(null)
+    })
+    // Stores the external Leaflet instances created above (sync with an external system).
     // oxlint-disable-next-line react/set-state-in-effect
     setMap(m)
+    setTiles(t)
     return () => {
-      markersRef.current.forEach((mk) => mk.remove())
       m.remove()
     }
   }, [])
 
-  // Add data layers + labels once both the style and data are ready, then fly in.
+  // Draw boundaries, plantations, dots and labels once the data is ready, then fly in.
   useEffect(() => {
-    if (!map || !styleLoaded || !data || layersReady) return
-    addDataLayers(map, data)
-    const counts = countByBarangay(data.plantations.features)
-    markersRef.current = data.barangays.features.map((f) => {
-      const el = createBarangayLabel(f.properties.name, counts[f.properties.psgc_code])
-      return new maplibregl.Marker({ element: el }).setLngLat(labelPoint(f)).addTo(map)
-    })
-
-    map.on('click', (e) => {
-      const plantVisible = map.getLayoutProperty(LAYER_IDS.plantationFill, 'visibility') !== 'none'
-      const plantHits = plantVisible ? map.queryRenderedFeatures(e.point, { layers: [LAYER_IDS.plantationFill, LAYER_IDS.plantationPoints] }) : []
-      const brgyHits = map.queryRenderedFeatures(e.point, { layers: [LAYER_IDS.barangayFill] })
-      const sel = resolveClick(plantHits, brgyHits)
-      popupRef.current?.remove()
-      if (sel) {
-        const props = (sel.type === 'plantation' ? plantHits : brgyHits)[0].properties
-        const el = document.createElement('div')
-        el.className = 'map-popup'
-        const strong = document.createElement('strong')
-        strong.textContent = sel.type === 'plantation' ? props.plantation_code : props.name
-        el.append(strong)
-        const small = document.createElement('span')
-        small.textContent = sel.type === 'plantation' ? `Demonstration data · ${props.barangay}` : 'Barangay'
-        el.append(small)
-        popupRef.current = new maplibregl.Popup({ closeButton: false, offset: 8, className: 'map-popup-wrap' })
-          .setLngLat(e.lngLat)
-          .setDOMContent(el)
-          .addTo(map)
-      }
-      cb.current.onSelect(sel)
-    })
-    for (const id of [LAYER_IDS.plantationFill, LAYER_IDS.plantationPoints, LAYER_IDS.barangayFill]) {
-      map.on('mouseenter', id, () => (map.getCanvas().style.cursor = 'pointer'))
-      map.on('mouseleave', id, () => (map.getCanvas().style.cursor = ''))
+    if (!map || !data || layers?.map === map) return
+    const openPopup = (latlng, title, subtitle) => {
+      popupRef.current = L.popup({ closeButton: false, className: 'map-popup-wrap', offset: [0, -4] })
+        .setLatLng(latlng)
+        .setContent(popupElement(title, subtitle))
+        .openOn(map)
+    }
+    const selectPlantation = (e, p) => {
+      L.DomEvent.stopPropagation(e)
+      openPopup(e.latlng, p.plantation_code, `Demonstration data · ${p.barangay}`)
+      cb.current.onSelect({ type: 'plantation', id: p.id })
     }
 
-    map.fitBounds(bbox(data.municipality), { padding: 48, duration: reduced ? 0 : 2500, essential: true })
-    // Records that the external MapLibre instance now holds our layers (sync with an external system).
-    // oxlint-disable-next-line react/set-state-in-effect
-    setLayersMap(map)
-    cb.current.onReady?.()
-  }, [map, styleLoaded, data, layersReady, reduced])
+    const barangays = L.geoJSON(data.barangays, {
+      pane: PANES.barangays.name,
+      className: 'barangay-area',
+      style: () => barangayStyle(false),
+      onEachFeature: (f, layer) =>
+        layer.on('click', (e) => {
+          L.DomEvent.stopPropagation(e)
+          openPopup(e.latlng, f.properties.name, 'Barangay')
+          cb.current.onSelect({ type: 'barangay', id: f.properties.psgc_code })
+        }),
+    })
+    const municipality = L.geoJSON(data.municipality, { pane: PANES.municipality.name, style: municipalityStyle, interactive: false })
+    const plantations = L.geoJSON(data.plantations, {
+      pane: PANES.plantations.name,
+      className: 'plantation-area',
+      style: (f) => plantationStyle(f, false),
+      onEachFeature: (f, layer) => layer.on('click', (e) => selectPlantation(e, f.properties)),
+    })
+    const dots = L.layerGroup(
+      data.plantations.features.map((f) => {
+        const dot = L.circleMarker(toLatLng(pointOnFeature(f).geometry.coordinates), {
+          pane: PANES.dots.name,
+          className: 'plantation-dot',
+          ...plantationDotStyle(f, false),
+        }).on('click', (e) => selectPlantation(e, f.properties))
+        dot.feature = f // used by the selection highlight
+        return dot
+      }),
+    )
+    const counts = countByBarangay(data.plantations.features)
+    const labels = L.layerGroup(
+      data.barangays.features.map((f) =>
+        L.marker(toLatLng(labelPoint(f)), {
+          pane: PANES.labels.name,
+          interactive: false,
+          keyboard: false,
+          icon: L.divIcon({
+            html: createBarangayLabel(f.properties.name, counts[f.properties.psgc_code]),
+            className: 'barangay-label-icon',
+            iconSize: null,
+          }),
+        }),
+      ),
+    )
 
-  // Satellite fallback: hide the raster (stops failing requests) and reveal the dark base.
+    map.flyToBounds(toLatLngBounds(bbox(data.municipality)), { ...fitPadding(map, 48), duration: 2.5, animate: !reduced })
+    // Records that the Leaflet map now holds our layers (sync with an external system).
+    // oxlint-disable-next-line react/set-state-in-effect
+    setLayers({ map, barangays, municipality, plantations, dots, labels })
+    cb.current.onReady?.()
+  }, [map, data, layers, reduced])
+
+  // Report satellite availability (the dark container background shows through when tiles fail).
   useEffect(() => {
     cb.current.onSatelliteStatus?.(satelliteAvailable)
   }, [satelliteAvailable])
 
-  // Layer visibility.
+  // Layer visibility (+ dots only when zoomed out, so tiny plantations stay findable).
   useEffect(() => {
-    if (!map || !layersReady) return
-    for (const [key, ids] of Object.entries(VIS_LAYERS)) {
-      for (const id of ids) map.setLayoutProperty(id, 'visibility', visibility[key] ? 'visible' : 'none')
-    }
-    // Keep requesting tiles even when they are failing: missing tiles already reveal the dark
-    // background, and a later success lets the map recover on its own.
-    const showSat = visibility.satellite
-    if (map.getLayer(LAYER_IDS.satellite)) map.setLayoutProperty(LAYER_IDS.satellite, 'visibility', showSat ? 'visible' : 'none')
-    markersRef.current.forEach((mk) => {
-      mk.getElement().style.display = visibility.labels ? '' : 'none'
-    })
-  }, [map, layersReady, visibility])
+    if (!map || !layers) return undefined
+    const show = (layer, on) => (on ? layer.addTo(map) : layer.remove())
+    const syncDots = () => show(layers.dots, visibility.plantations && map.getZoom() < POINT_MAX_ZOOM)
+    show(layers.barangays, visibility.barangays)
+    show(layers.municipality, visibility.municipality)
+    show(layers.plantations, visibility.plantations)
+    show(layers.labels, visibility.labels)
+    if (tiles) show(tiles, visibility.satellite)
+    syncDots()
+    map.on('zoomend', syncDots)
+    return () => map.off('zoomend', syncDots)
+  }, [map, layers, tiles, visibility])
 
   // Selection highlight.
   useEffect(() => {
-    if (!map || !layersReady) return
-    const selectedId = selection?.type === 'plantation' ? selection.id : ''
-    map.setFilter(LAYER_IDS.plantationSelected, ['==', ['get', 'id'], selectedId])
-    map.setPaintProperty(LAYER_IDS.plantationPoints, 'circle-stroke-color', [
-      'case', ['==', ['get', 'id'], selectedId], COLORS.gold, COLORS.line,
-    ])
-    map.setPaintProperty(LAYER_IDS.plantationPoints, 'circle-stroke-width', [
-      'case', ['==', ['get', 'id'], selectedId], 3, 1.5,
-    ])
-    map.removeFeatureState({ source: 'barangays' })
-    if (selection?.type === 'barangay') map.setFeatureState({ source: 'barangays', id: selection.id }, { selected: true })
-    if (!selection) popupRef.current?.remove()
-  }, [map, layersReady, selection])
+    if (!layers) return
+    const plantId = selection?.type === 'plantation' ? selection.id : null
+    const brgyId = selection?.type === 'barangay' ? selection.id : null
+    layers.barangays.eachLayer((l) => l.setStyle(barangayStyle(l.feature.properties.psgc_code === brgyId)))
+    layers.plantations.eachLayer((l) => {
+      const on = l.feature.properties.id === plantId
+      l.setStyle(plantationStyle(l.feature, on))
+      if (on && l._map) l.bringToFront()
+    })
+    layers.dots.eachLayer((d) => d.setStyle(plantationDotStyle(d.feature, d.feature.properties.id === plantId)))
+    if (!selection) popupRef.current?.close()
+  }, [layers, selection])
 
   // Fly to a search result.
   useEffect(() => {
     if (!map || !flyTarget) return
-    map.fitBounds(flyTarget.bbox, { padding: 80, maxZoom: 16, duration: reduced ? 0 : 1200, essential: true })
+    map.flyToBounds(toLatLngBounds(flyTarget.bbox), { ...fitPadding(map, 80), maxZoom: 16, duration: 1.2, animate: !reduced })
   }, [map, flyTarget, reduced])
 
   return <div ref={containerRef} className="map-view" role="region" aria-label="Interactive map of Guindulman" />
