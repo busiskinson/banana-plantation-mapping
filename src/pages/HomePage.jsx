@@ -1,7 +1,8 @@
 import { useRef } from 'react'
-import VideoHero from '../components/home/VideoHero.jsx'
+import HeroSection from '../components/home/HeroSection.jsx'
+import FeatureCards from '../components/home/FeatureCards.jsx'
 import StudyAreaSection from '../components/home/StudyAreaSection.jsx'
-import AboutTeaser from '../components/home/AboutTeaser.jsx'
+import HowItWorks from '../components/home/HowItWorks.jsx'
 import useScrollReveal from '../hooks/useScrollReveal.js'
 import './HomePage.css'
 
@@ -10,9 +11,10 @@ export default function HomePage() {
   useScrollReveal(scope)
   return (
     <div ref={scope}>
-      <VideoHero src="/media/hero.mp4" poster="/media/hero-poster.jpg" finalFrame="/media/hero-final.jpg" />
+      <HeroSection />
+      <FeatureCards />
       <StudyAreaSection />
-      <AboutTeaser />
+      <HowItWorks />
     </div>
   )
 }

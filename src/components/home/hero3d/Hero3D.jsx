@@ -26,20 +26,25 @@ function shadowPlane(radius) {
   return mesh
 }
 
-/** Frame the model for the viewport: right of the text on wide screens, lower down on phones. */
-function frame(camera, spin, radius, width, height) {
+/**
+ * Frame the model for the viewport, then shift the picture (not the model): to the right on wide
+ * screens so it sits beside the text, and down on phones so it sits below the buttons.
+ */
+function frame(camera, radius, width, height) {
   const aspect = width / height
   camera.aspect = aspect
   const wide = aspect >= 1.25
   const narrow = aspect < 0.85
-  const r = radius * (wide ? 1.25 : 1.05)
+  const r = radius * (wide ? 1.12 : 1.02)
   const vHalf = THREE.MathUtils.degToRad(FOV / 2)
   const hHalf = Math.atan(Math.tan(vHalf) * aspect)
   const dist = Math.max(r / Math.tan(vHalf), r / Math.tan(hHalf)) * 1.02
-  spin.position.set(wide ? radius * 0.42 : 0, 0, 0)
-  const target = new THREE.Vector3(0, narrow ? radius * 0.32 : TILE_DEPTH, 0)
-  camera.position.set(target.x, target.y + Math.sin(ELEVATION) * dist, target.z + Math.cos(ELEVATION) * dist)
+  const target = new THREE.Vector3(0, TILE_DEPTH, 0)
+  camera.position.set(0, target.y + Math.sin(ELEVATION) * dist, Math.cos(ELEVATION) * dist)
   camera.lookAt(target)
+  if (wide) camera.setViewOffset(width, height, -width * 0.2, 0, width, height)
+  else if (narrow) camera.setViewOffset(width, height, 0, -height * 0.2, width, height)
+  else camera.clearViewOffset()
   camera.updateProjectionMatrix()
 }
 
@@ -102,7 +107,7 @@ export default function Hero3D({ boundaries, plantations, paused, reducedMotion,
       const w = container.clientWidth || 1
       const h = container.clientHeight || 1
       renderer.setSize(w, h)
-      frame(camera, spin, radius, w, h)
+      frame(camera, radius, w, h)
     }
     resize()
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null

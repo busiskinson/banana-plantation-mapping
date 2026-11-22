@@ -1,0 +1,75 @@
+.how {
+  border-top: 1px solid var(--border);
+}
+
+.how__steps {
+  list-style: none;
+  margin: var(--space-7) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+  counter-reset: step;
+}
+
+.how-step {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.how-step__num {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-5);
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  color: rgb(201 162 39 / 0.35);
+}
+
+.how-step__icon {
+  color: var(--plantation);
+}
+
+.how-step h3 {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-lg);
+}
+
+.how-step p {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.how__cta {
+  margin-top: var(--space-8);
+  padding: var(--space-7) var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse 80% 120% at 100% 0%, rgb(201 162 39 / 0.18), transparent 60%),
+    linear-gradient(135deg, var(--primary), #163f2c);
+  border: 1px solid rgb(201 162 39 / 0.25);
+}
+
+.how__cta-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-2xl);
+}
+
+.how__cta .btn {
+  min-height: 44px;
+  gap: var(--space-2);
+}

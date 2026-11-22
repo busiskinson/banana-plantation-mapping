@@ -109,47 +109,9 @@
   stroke-width: 2;
 }
 
-/* About teaser */
-.about-teaser {
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-}
-
-.point-grid {
-  list-style: none;
-  margin: var(--space-6) 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-4);
-}
-
-.point-card {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--space-5);
-}
-
-.point-card h3 {
-  font-size: var(--fs-lg);
-  margin: var(--space-3) 0 var(--space-2);
-}
-
-.point-card p {
-  color: var(--text-muted);
-  margin: 0;
-}
-
-.point-card__icon {
-  color: var(--gold);
-}
-
 @media (min-width: 900px) {
   .study-area__grid {
     grid-template-columns: 1.05fr 1fr;
   }
 
-  .point-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
 }
