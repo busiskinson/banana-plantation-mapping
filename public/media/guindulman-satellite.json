@@ -1,0 +1,13 @@
+{
+  "bounds": [
+    124.365234375,
+    9.709057068618213,
+    124.541015625,
+    9.838979375579338
+  ],
+  "projection": "EPSG:3857",
+  "zoom": 14,
+  "width": 2048,
+  "height": 1536,
+  "attribution": "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)"
+}
