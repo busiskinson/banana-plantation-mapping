@@ -16,6 +16,15 @@ export function makeProjector([w, s, e, n]) {
   return (lng, lat) => [(lng - lng0) * kx, (lat - lat0) * ky]
 }
 
+/** Inverse of makeProjector: local metres → [lng, lat]. */
+export function makeUnprojector([w, s, e, n]) {
+  const lng0 = (w + e) / 2
+  const lat0 = (s + n) / 2
+  const kx = rad(1) * R * Math.cos(rad(lat0))
+  const ky = rad(1) * R
+  return (x, y) => [lng0 + x / kx, lat0 + y / ky]
+}
+
 /** Outer rings of a Polygon / MultiPolygon feature, as [lng, lat] arrays. */
 export function outerRings(feature) {
   const g = feature.geometry

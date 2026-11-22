@@ -49,3 +49,13 @@ test('fitScale: a wider screen fits a larger model (the tile fills width-limited
   expect(fitScale(1920, 1080, 1.4)).toBeGreaterThan(fitScale(375, 812, 1.4))
   expect(fitScale(1000, 1000, 1)).toBeGreaterThan(0)
 })
+
+test('makeUnprojector reverses makeProjector (local metres → lng/lat)', async () => {
+  const { makeUnprojector } = await import('./geometry.js')
+  const b = [124.4, 9.7, 124.5, 9.8]
+  const project = makeProjector(b)
+  const unproject = makeUnprojector(b)
+  const [lng, lat] = unproject(...project(124.4321, 9.7654))
+  expect(lng).toBeCloseTo(124.4321, 9)
+  expect(lat).toBeCloseTo(9.7654, 9)
+})
