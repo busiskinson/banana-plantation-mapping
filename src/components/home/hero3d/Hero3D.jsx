@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { buildScene, TILE_DEPTH } from './scene.js'
+import { layoutMode } from './geometry.js'
+import { attachDrag } from './drag.js'
 import imageMeta from '../../../../public/media/guindulman-satellite.json'
 
 const SPIN_SPEED = 0.06 // rad/s (~3.4°/s)
@@ -33,8 +35,7 @@ function shadowPlane(radius) {
 function frame(camera, radius, width, height) {
   const aspect = width / height
   camera.aspect = aspect
-  const wide = aspect >= 1.25
-  const narrow = aspect < 0.85
+  const wide = layoutMode(width, height) === 'side'
   const r = radius * (wide ? 1.12 : 1.02)
   const vHalf = THREE.MathUtils.degToRad(FOV / 2)
   const hHalf = Math.atan(Math.tan(vHalf) * aspect)
@@ -42,9 +43,9 @@ function frame(camera, radius, width, height) {
   const target = new THREE.Vector3(0, TILE_DEPTH, 0)
   camera.position.set(0, target.y + Math.sin(ELEVATION) * dist, Math.cos(ELEVATION) * dist)
   camera.lookAt(target)
-  if (wide) camera.setViewOffset(width, height, -width * 0.2, 0, width, height)
-  else if (narrow) camera.setViewOffset(width, height, 0, -height * 0.2, width, height)
-  else camera.clearViewOffset()
+  // Side: shift right (less on near-5:4 screens so the tile's right edge stays on screen).
+  if (wide) camera.setViewOffset(width, height, -width * Math.min(0.2, (aspect - 1.1) * 0.4), 0, width, height)
+  else camera.setViewOffset(width, height, 0, -height * 0.2, width, height)
   camera.updateProjectionMatrix()
 }
 
@@ -115,20 +116,12 @@ export default function Hero3D({ boundaries, plantations, paused, reducedMotion,
 
     // Pointer: gentle tilt toward the pointer; horizontal drag rotates.
     const pointer = { x: 0, y: 0 }
-    let drag = null
     const onMove = (e) => {
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1
       pointer.y = (e.clientY / window.innerHeight) * 2 - 1
-      if (drag !== null) {
-        spin.rotation.y += (e.clientX - drag) * 0.006
-        drag = e.clientX
-      }
     }
-    const onDown = (e) => (drag = e.clientX)
-    const onUp = () => (drag = null)
     window.addEventListener('pointermove', onMove)
-    canvas.addEventListener('pointerdown', onDown)
-    window.addEventListener('pointerup', onUp)
+    const drag = attachDrag(canvas, window, (dx) => (spin.rotation.y += dx * 0.006))
 
     // Only animate while the hero is on screen and the tab is visible.
     let onScreen = true
@@ -142,7 +135,7 @@ export default function Hero3D({ boundaries, plantations, paused, reducedMotion,
       const dt = Math.min(clock.getDelta(), 0.1)
       if (!onScreen || document.hidden) return
       const { paused: p, reducedMotion: rm } = motion.current
-      if (!p && !rm && drag === null) spin.rotation.y += SPIN_SPEED * dt
+      if (!p && !rm && !drag.dragging()) spin.rotation.y += SPIN_SPEED * dt
       const tx = rm ? 0 : pointer.y * TILT_MAX
       const tz = rm ? 0 : -pointer.x * TILT_MAX
       tilt.rotation.x += (tx - tilt.rotation.x) * Math.min(1, dt * 3)
@@ -156,8 +149,7 @@ export default function Hero3D({ boundaries, plantations, paused, reducedMotion,
       ro?.disconnect()
       io?.disconnect()
       window.removeEventListener('pointermove', onMove)
-      canvas.removeEventListener('pointerdown', onDown)
-      window.removeEventListener('pointerup', onUp)
+      drag.detach()
       scene.traverse((o) => {
         o.geometry?.dispose()
         for (const m of [].concat(o.material ?? [])) {

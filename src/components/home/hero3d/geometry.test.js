@@ -59,3 +59,13 @@ test('makeUnprojector reverses makeProjector (local metres → lng/lat)', async 
   expect(lng).toBeCloseTo(124.4321, 9)
   expect(lat).toBeCloseTo(9.7654, 9)
 })
+
+test('layoutMode: side-by-side only on wide screens; everything else stacks (text on top, model below)', async () => {
+  const { layoutMode } = await import('./geometry.js')
+  expect(layoutMode(1280, 800)).toBe('side')
+  expect(layoutMode(1920, 1080)).toBe('side')
+  expect(layoutMode(820, 1180)).toBe('stacked') // portrait tablet
+  expect(layoutMode(960, 1080)).toBe('stacked') // half-width laptop window
+  expect(layoutMode(375, 812)).toBe('stacked')
+  expect(layoutMode(1000, 800)).toBe('side') // exactly 5:4 counts as wide
+})

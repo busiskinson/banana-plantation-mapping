@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { Component, lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Info, MapPinned, Pause, Play } from 'lucide-react'
 import DemoDataBadge from '../DemoDataBadge.jsx'
@@ -10,6 +10,20 @@ import './HeroSection.css'
 
 // Three.js is loaded only after the text is on screen (it is not part of the first bundle).
 const Hero3D = lazy(() => import('./hero3d/Hero3D.jsx'))
+
+/** If the 3D code fails to load (e.g. network drop) or crashes, show the still image, not a blank page. */
+class Hero3DBoundary extends Component {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch() {
+    this.props.onError()
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
 
 /** Homepage hero: full-screen 3D Guindulman behind the title (still image when WebGL is unavailable). */
 export default function HeroSection() {
@@ -41,16 +55,20 @@ export default function HeroSection() {
         {unsupported ? (
           <img className="hero-3d__still" src="/media/guindulman-satellite.jpg" alt="Satellite view of Guindulman (EOxCloudless)" />
         ) : (
-          boundaries && (
-            <Suspense fallback={null}>
-              <Hero3D
+          // Start the 3D view once BOTH boundaries and plantations are known, so it is built once.
+          boundaries &&
+          plantations && (
+            <Hero3DBoundary onError={() => setUnsupported(true)}>
+              <Suspense fallback={null}>
+                <Hero3D
                 boundaries={boundaries}
                 plantations={plantations}
                 paused={paused}
                 reducedMotion={reducedMotion}
                 onUnsupported={() => setUnsupported(true)}
-              />
-            </Suspense>
+                />
+              </Suspense>
+            </Hero3DBoundary>
           )
         )}
       </div>

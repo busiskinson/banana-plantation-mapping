@@ -45,3 +45,10 @@ export function mercatorUV(lng, lat, [w, s, e, n]) {
 
 /** Largest on-screen size (px) a model of the given width/height aspect can take in the viewport. */
 export const fitScale = (width, height, aspect) => Math.min(width, height * aspect)
+
+/**
+ * Hero layout for a viewport: 'side' (text left, model right) only when it is at least 5:4 wide;
+ * otherwise 'stacked' (text on top, model below). HeroSection.css uses the same rule
+ * (`max-aspect-ratio: 5/4` or narrower than 768 px → stacked), so text and model never overlap.
+ */
+export const layoutMode = (width, height) => (width >= 768 && width / height >= 1.25 ? 'side' : 'stacked')
