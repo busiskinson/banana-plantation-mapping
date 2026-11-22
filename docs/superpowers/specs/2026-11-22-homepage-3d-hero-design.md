@@ -1,6 +1,6 @@
 # New homepage with a 3D Guindulman background — design
 
-**Status:** draft for approval · **Size:** project
+**Status:** builder-checked, awaiting approval · **Size:** project
 
 ## Intent and why
 The student wants the homepage to look **professional** for the thesis demo to the Municipal
@@ -38,7 +38,16 @@ its gold accent.
    - **How it works:** 4 steps (Upload → Check → Review → Publish).
    - **Closing call to action:** Explore the Map.
    - The footer stays as it is.
-6. **Credits on the hero:** a small line reading *Boundaries: NAMRIA / PSA via OCHA HDX (CC BY-IGO)
+6. **Demo label on the hero:** when any plantation shown is demo data (`is_demo`), a
+   `DemoDataBadge` sits beside the hero credits, as on `/map`. *(My call after the builder check.)*
+7. **Pause control:** a small **Pause / Play rotation** button (with an `aria-label` and a visible
+   focus ring) in the hero's corner, so anyone can stop the motion. It's hidden when
+   reduced-motion is on, because the tile is already still then. *(My call: auto-moving content
+   longer than 5 s needs a pause control.)*
+8. **Plantation set:** the hero uses `getPublicPlantations()`, which means approved and published
+   only (the same as `/map`), and the data-mode switch is respected. If loading fails, the tile still
+   renders without plantations. *(My call.)*
+9. **Credits on the hero:** a small line reading *Boundaries: NAMRIA / PSA via OCHA HDX (CC BY-IGO)
    · Imagery: EOxCloudless 2024 by EOX IT Services GmbH (contains modified Copernicus Sentinel data
    2024)*.
 
@@ -72,8 +81,11 @@ its gold accent.
 - **Design tokens:** the existing ones (`tokens.css`): Playfair Display headings, Inter body, and the
   gold accent `#C9A227`. Organic touches (rounded 16–24 px cards, soft shadows, subtle curved
   section divider) follow UI/UX Pro Max.
-- **Video:** removed from the homepage. `public/media/hero.*` copies are deleted, and the student's
-  original video in the project root is untouched. `VideoHero` and its test are removed.
+- **Video:** removed from the homepage. `public/media/hero.mp4`, `hero-poster.jpg` and
+  `hero-final.jpg` (used only by the video) are deleted, and the student's original video in the
+  project root is untouched. `VideoHero` and its test are removed. `AboutTeaser` is replaced by the
+  "What the system does" cards (its wording is reused) and deleted with its styles. *(My calls after
+  the builder check.)*
 
 ## Approaches (picked)
 - **3D: A, raised tile with baked satellite texture** (my recommendation; the student chose the
@@ -95,6 +107,12 @@ its gold accent.
   fallback) + `FeatureCards.jsx` + `HowItWorks.jsx`. The existing `StudyAreaSection` is reused, minus
   its `BoundarySketch` figure if the hero already shows the shape (the builder decides whether to
   keep it).
+
+- **Builder notes:**
+  - "About the System" goes to `/about`.
+  - On touch, `touch-action: pan-y` lets a horizontal drag rotate while a vertical swipe scrolls.
+  - The header already overlays the hero on `/`.
+  - The credits reuse `BOUNDARY_ATTRIBUTION` and `SATELLITE_ATTRIBUTION` from `mapStyle.js`.
 
 ## Left to the builder
 Exact camera angle and framing per breakpoint, the glow intensity, card copy wording (plain, no
