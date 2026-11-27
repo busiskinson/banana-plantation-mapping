@@ -5,7 +5,6 @@
   isolation: isolate;
   padding-top: calc(var(--header-h) + clamp(32px, 6vw, 72px));
   padding-bottom: clamp(48px, 8vw, 96px);
-  margin-top: calc(var(--header-h) * -1); /* sit under the transparent header */
 }
 
 /* Soft light behind the card; CSS only. */
@@ -126,6 +125,7 @@
   display: block;
   width: 100%;
   height: auto;
+  max-height: min(52vh, 560px); /* keeps the whole card on screen on 800 px tall laptops */
   background: var(--c-forest);
 }
 
