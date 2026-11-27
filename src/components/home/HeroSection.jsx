@@ -88,7 +88,7 @@ export default function HeroSection() {
             <MapPinned size={16} aria-hidden="true" />
             Explore the Map
           </Link>
-          <Link to="/about" className="btn btn-ghost">
+          <Link to="/about" className="btn btn-secondary">
             <Info size={16} aria-hidden="true" />
             About the System
           </Link>

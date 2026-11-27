@@ -23,7 +23,7 @@
 
 /* Study area */
 .study-area {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--glass-border);
 }
 
 .study-area__grid {
@@ -40,9 +40,7 @@
 }
 
 .fact {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   padding: var(--space-4);
 }
 
@@ -57,12 +55,15 @@
 
 .fact dd {
   margin: var(--space-2) 0 0;
+  font-family: var(--font-mono);
   font-size: var(--fs-2xl);
-  font-weight: 600;
+  font-weight: 400;
+  color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
 
 .fact dd.fact__badge {
+  font-family: inherit;
   font-size: inherit;
   font-weight: normal;
 }
@@ -70,10 +71,9 @@
 .study-area__figure {
   margin: 0;
   background:
-    radial-gradient(circle at 30% 20%, rgb(31 92 63 / 0.25), transparent 60%),
-    var(--surface);
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) * 1.6);
+    radial-gradient(circle at 30% 20%, rgb(183 229 50 / 0.06), transparent 60%),
+    var(--surface-glass);
+  border-radius: var(--radius-xl);
   padding: var(--space-5);
 }
 
@@ -93,14 +93,14 @@
 }
 
 .boundary-sketch__barangay {
-  fill: rgb(46 125 85 / 0.22);
-  stroke: rgb(242 241 236 / 0.55);
+  fill: rgb(183 229 50 / 0.1);
+  stroke: rgb(245 245 245 / 0.5);
   stroke-width: 0.8;
   transition: fill var(--dur) var(--ease-out);
 }
 
 .boundary-sketch__barangay:hover {
-  fill: rgb(201 162 39 / 0.3);
+  fill: rgb(212 175 55 / 0.3);
 }
 
 .boundary-sketch__outline {

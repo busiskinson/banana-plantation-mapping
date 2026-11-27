@@ -20,7 +20,7 @@ export default function HowItWorks() {
         </h2>
         <ol className="how__steps">
           {STEPS.map(({ icon: Icon, title, text }, i) => (
-            <li key={title} className="how-step reveal">
+            <li key={title} className="how-step glass-card reveal">
               <span className="how-step__num" aria-hidden="true">
                 {i + 1}
               </span>
@@ -31,7 +31,7 @@ export default function HowItWorks() {
           ))}
         </ol>
 
-        <div className="how__cta reveal">
+        <div className="how__cta glass reveal">
           <h2 className="how__cta-title">See Guindulman’s banana plantations</h2>
           <Link to="/map" className="btn btn-primary">
             Explore the Map <ArrowRight size={16} aria-hidden="true" />

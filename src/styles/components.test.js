@@ -47,3 +47,10 @@ test('components.css loads after tokens and global', () => {
   expect(main.indexOf('styles/global.css')).toBeGreaterThan(main.indexOf('styles/tokens.css'))
   expect(main.indexOf('styles/components.css')).toBeGreaterThan(main.indexOf('styles/global.css'))
 })
+
+test('public CSS no longer hard-codes the old gold, surfaces or text colours', () => {
+  const files = cssUnder(['src/components/home', 'src/components/layout', 'src/pages']).filter(
+    (f) => !f.endsWith('MapPage.css'), // map chrome is phase 2
+  )
+  for (const f of files) expect(read(f), f).not.toMatch(/201 162 39|#c9a227|#163f2c|#161d1a|14 19 17|242 241 236|#1a1606/i)
+})

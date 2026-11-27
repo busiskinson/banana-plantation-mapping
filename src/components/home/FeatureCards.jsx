@@ -35,7 +35,7 @@ export default function FeatureCards() {
         </h2>
         <ul className="features__grid">
           {FEATURES.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="feature-card reveal">
+            <li key={title} className="feature-card glass-card reveal">
               <span className="feature-card__icon" aria-hidden="true">
                 <Icon size={22} />
               </span>
