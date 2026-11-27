@@ -1,13 +1,61 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import AboutPage from './AboutPage.jsx'
+import { expect, test, vi } from 'vitest'
+import { loadBoundaries } from '../test/fixtures.js'
 
-test('the upload-to-publish workflow is clearly labelled as planned, not yet available', () => {
+vi.mock('../services/map-service.js', async (orig) => ({ ...(await orig()), getBoundaries: async () => loadBoundaries() }))
+
+const { default: AboutPage } = await import('./AboutPage.jsx')
+
+const renderAbout = () =>
   render(
     <MemoryRouter>
       <AboutPage />
     </MemoryRouter>,
   )
-  expect(screen.getByRole('heading', { level: 2, name: /From upload to public map/ })).toHaveTextContent(/planned/i)
-  expect(screen.getByText(/not yet available in this prototype/i)).toBeInTheDocument()
+
+test('all About sections are present in order', () => {
+  renderAbout()
+  expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+    'Overview',
+    'Study area',
+    'Purpose',
+    'Who it serves',
+    'How the system works',
+    'Technology',
+    'Satellite imagery',
+    'Results and accuracy',
+    'Data sources and acknowledgements',
+  ])
+})
+
+test('the portal is described as working, not planned', () => {
+  renderAbout()
+  expect(document.body).not.toHaveTextContent(/planned|not yet available/i)
+})
+
+test('study-area numbers are calculated from the boundary data and labelled so', async () => {
+  renderAbout()
+  const n = loadBoundaries().barangays.features.length
+  expect(await screen.findByText(new RegExp(`${n} barangays`))).toBeInTheDocument()
+  expect(screen.getByText(/calculated from the official boundary data/i)).toBeInTheDocument()
+})
+
+test('no accuracy figures: results say not yet provided', () => {
+  renderAbout()
+  const results = screen.getByRole('region', { name: 'Results and accuracy' })
+  expect(results).toHaveTextContent(/not yet provided/i)
+  expect(results).not.toHaveTextContent(/\d+(\.\d+)?\s?%/)
+})
+
+test('sources credit NAMRIA / PSA and EOxCloudless with licences', () => {
+  renderAbout()
+  expect(screen.getByText(/NAMRIA \/ PSA.*CC BY-IGO/)).toBeInTheDocument()
+  expect(screen.getAllByText(/EOxCloudless/).length).toBeGreaterThan(0)
+  expect(screen.getAllByText(/CC BY-NC-SA 4\.0/).length).toBeGreaterThan(0)
+})
+
+test('demonstration data stays labelled with the badge', () => {
+  renderAbout()
+  expect(screen.getByText('Demonstration data')).toBeInTheDocument()
 })

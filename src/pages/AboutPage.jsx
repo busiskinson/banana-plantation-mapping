@@ -1,14 +1,46 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { area } from '@turf/turf'
 import { MapPinned } from 'lucide-react'
 import { about } from '../content/about.js'
+import { getBoundaries } from '../services/map-service.js'
 import DemoDataBadge from '../components/DemoDataBadge.jsx'
 import useScrollReveal from '../hooks/useScrollReveal.js'
 import './ContentPage.css'
 
+/** One About section: a glass card with an h2 that names the region. */
+function Section({ id, title, wide = false, children }) {
+  return (
+    <section className={`content-section glass-card reveal ${wide ? 'content-section--wide' : ''}`} aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+/** Barangay count and municipal area, computed live from the boundary data. */
+function useStudyAreaFacts() {
+  const [facts, setFacts] = useState({ status: 'loading' })
+  useEffect(() => {
+    let alive = true
+    getBoundaries()
+      .then((b) => {
+        if (!alive) return
+        setFacts({ status: 'ready', barangays: b.barangays.features.length, km2: area(b.municipality.features[0]) / 1e6 })
+      })
+      .catch(() => alive && setFacts({ status: 'error' }))
+    return () => {
+      alive = false
+    }
+  }, [])
+  return facts
+}
+
 export default function AboutPage() {
   const scope = useRef(null)
   useScrollReveal(scope)
+  const facts = useStudyAreaFacts()
+
   return (
     <article className="content-page" ref={scope}>
       <header className="content-page__hero">
@@ -19,61 +51,94 @@ export default function AboutPage() {
         </div>
       </header>
 
-      <div className="container content-body content-body--wide">
-        <section className="content-section reveal" aria-labelledby="purpose-h">
-          <h2 id="purpose-h">Purpose</h2>
-          {about.purpose.map((p, i) => (
-            <p key={i}>{p}</p>
+      <div className="container about-grid">
+        <Section id="overview-h" title="Overview">
+          {about.overview.map((p) => (
+            <p key={p}>{p}</p>
           ))}
-        </section>
+        </Section>
 
-        <section className="content-section reveal" aria-labelledby="who-h">
-          <h2 id="who-h">Who it serves</h2>
-          <ul className="card-grid">
+        <Section id="study-h" title="Study area">
+          <p>{about.studyArea.text}</p>
+          {facts.status === 'loading' && <span className="skeleton about-facts__skeleton" aria-hidden="true" />}
+          {facts.status === 'ready' && (
+            <p className="about-facts">
+              <span className="mono">
+                {facts.barangays} barangays · {facts.km2.toFixed(1)} km²
+              </span>
+              <span className="about-facts__label">{about.studyArea.label}</span>
+            </p>
+          )}
+        </Section>
+
+        <Section id="purpose-h" title="Purpose">
+          {about.purpose.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </Section>
+
+        <Section id="who-h" title="Who it serves">
+          <ul className="about-list">
             {about.audiences.map((a) => (
-              <li key={a.title} className="info-card">
+              <li key={a.title}>
                 <h3>{a.title}</h3>
                 <p>{a.text}</p>
               </li>
             ))}
           </ul>
-        </section>
+        </Section>
 
-        <section className="content-section reveal" aria-labelledby="flow-h">
-          <h2 id="flow-h">{about.workflowTitle}</h2>
-          <p className="content-note">{about.workflowNote}</p>
+        <Section id="method-h" title="How the system works" wide>
           <ol className="steps">
-            {about.workflow.map((s, i) => (
+            {about.method.map((s, i) => (
               <li key={s.title} className="step">
                 <span className="step__num" aria-hidden="true">
                   {i + 1}
                 </span>
-                <div>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
-                </div>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
               </li>
             ))}
           </ol>
-        </section>
+        </Section>
 
-        <section className="content-section reveal" aria-labelledby="demo-h">
-          <h2 id="demo-h">Demonstration data</h2>
-          <DemoDataBadge />
-          <p className="content-note">{about.demoNote}</p>
-        </section>
+        <Section id="tech-h" title="Technology">
+          <ul className="tech-list">
+            {about.technology.map((t) => (
+              <li key={t.name}>
+                <span className="chip chip--live">{t.name}</span>
+                <span>{t.role}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
 
-        <section className="content-section reveal" aria-labelledby="sources-h">
-          <h2 id="sources-h">Data sources</h2>
+        <Section id="imagery-h" title="Satellite imagery">
+          <p>{about.imagery.text}</p>
+          <p className="about-muted">{about.imagery.licence}</p>
+        </Section>
+
+        <Section id="results-h" title="Results and accuracy">
+          <p className="about-muted">{about.results.text}</p>
+        </Section>
+
+        <Section id="sources-h" title="Data sources and acknowledgements" wide>
           <ul className="plain-list">
             {about.sources.map((s) => (
               <li key={s}>{s}</li>
             ))}
+            {about.acknowledgements.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
           </ul>
+          <div className="about-demo">
+            <DemoDataBadge />
+            <p>{about.demoNote}</p>
+          </div>
           <Link to="/map" className="btn btn-primary">
             <MapPinned size={16} aria-hidden="true" /> Explore the Map
           </Link>
-        </section>
+        </Section>
       </div>
     </article>
   )
