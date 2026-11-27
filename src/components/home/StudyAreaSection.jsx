@@ -40,15 +40,15 @@ export default function StudyAreaSection() {
           </p>
 
           <dl className="facts">
-            <div className="fact">
+            <div className="fact glass">
               <dt>Barangays</dt>
               <dd>{barangayCount ?? '—'}</dd>
             </div>
-            <div className="fact">
+            <div className="fact glass">
               <dt>Land area (from boundary data)</dt>
               <dd>{areaKm2 ? `${areaKm2.toFixed(1)} km²` : '—'}</dd>
             </div>
-            <div className="fact">
+            <div className="fact glass">
               <dt>Sample plantation records</dt>
               <dd>{stats?.record_count ?? '—'}</dd>
               <dd className="fact__badge">
@@ -67,7 +67,7 @@ export default function StudyAreaSection() {
           </Link>
         </div>
 
-        <figure className="study-area__figure reveal">
+        <figure className="study-area__figure glass reveal">
           {boundaries ? (
             <BoundarySketch municipality={boundaries.municipality} barangays={boundaries.barangays} />
           ) : (

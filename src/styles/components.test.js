@@ -1,0 +1,75 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, relative, resolve } from 'node:path'
+import { expect, test } from 'vitest'
+
+const root = resolve(__dirname, '../..')
+const read = (p) => readFileSync(join(root, p), 'utf8')
+const rel = (p) => relative(root, p).replaceAll('\\', '/')
+
+/** Every .css file under the given repo-relative folders. */
+function cssUnder(dirs) {
+  const out = []
+  const walk = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = join(d, e.name)
+      if (e.isDirectory()) walk(p)
+      else if (e.name.endsWith('.css')) out.push(rel(p))
+    }
+  }
+  for (const d of dirs) walk(join(root, d))
+  return out
+}
+
+/** Files that define the selector at the start of a line, e.g. ".field {". */
+const filesDefining = (sel) =>
+  cssUnder(['src']).filter((f) => read(f).split(/\r?\n/).some((l) => l.startsWith(sel)))
+
+const count = (s, re) => (s.match(re) ?? []).length
+
+test('btn, field and notice are defined only in components.css', () => {
+  for (const sel of ['.field {', '.notice {', '.field-error {', '.btn {', '.notice--error {', '.notice--warn {', '.notice--success {']) {
+    expect(filesDefining(sel), sel).toEqual(['src/styles/components.css'])
+  }
+})
+
+test('every backdrop-filter has a webkit twin and a no-blur fallback', () => {
+  const css = read('src/styles/components.css')
+  expect(count(css, /(?<!-webkit-)backdrop-filter:/g)).toBe(count(css, /-webkit-backdrop-filter:/g))
+  expect(css).toMatch(/@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\)/)
+})
+
+test('motion is switched off under reduced motion', () => {
+  expect(read('src/styles/components.css')).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*transition: none/)
+})
+
+test('components.css loads after tokens and global', () => {
+  const main = read('src/main.jsx')
+  expect(main.indexOf('styles/global.css')).toBeGreaterThan(main.indexOf('styles/tokens.css'))
+  expect(main.indexOf('styles/components.css')).toBeGreaterThan(main.indexOf('styles/global.css'))
+})
+
+test('public CSS no longer hard-codes the old gold, surfaces or text colours', () => {
+  const files = cssUnder(['src/components/home', 'src/components/layout', 'src/pages']).filter(
+    (f) => !f.endsWith('MapPage.css'), // map chrome is phase 2
+  )
+  for (const f of files) expect(read(f), f).not.toMatch(/201 162 39|#c9a227|#163f2c|#161d1a|14 19 17|242 241 236|#1a1606/i)
+})
+
+test('buttons keep the keyboard focus ring after the variants set their own shadow', () => {
+  const css = read('src/styles/components.css')
+  const ring = css.search(/\.btn:focus-visible[^{]*\{[^}]*box-shadow:[^}]*var\(--focus-ring\)/)
+  expect(ring).toBeGreaterThan(css.indexOf('.btn-primary:hover'))
+  expect(ring).toBeGreaterThan(css.indexOf('.btn-secondary:hover'))
+})
+
+test('shared primitives do not reuse class names the portal already owns', () => {
+  const css = read('src/styles/components.css')
+  expect(css).not.toMatch(/^\.switch\b/m)
+})
+
+test('the demo banner keeps a near-opaque fill so its text stays readable over imagery', () => {
+  const css = read('src/components/DemoDataBadge.css')
+  const banner = css.slice(css.indexOf('.demo-badge--banner {'))
+  const alpha = Number(banner.match(/background:\s*rgb\([\d\s]+\/\s*([\d.]+)\)/)?.[1])
+  expect(alpha).toBeGreaterThanOrEqual(0.92)
+})

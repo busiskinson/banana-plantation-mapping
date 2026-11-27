@@ -7,13 +7,15 @@
 
 .login__card {
   width: min(420px, 100%);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) * 1.4);
+  background: var(--surface-glass-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
   padding: var(--space-6);
   display: grid;
   gap: var(--space-4);
-  box-shadow: var(--shadow);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-3);
+  backdrop-filter: blur(var(--blur-chrome));
+  -webkit-backdrop-filter: blur(var(--blur-chrome));
 }
 
 .login__card h1 {
@@ -23,7 +25,12 @@
 }
 
 .login__icon {
-  color: var(--gold);
+  color: var(--accent);
+  padding: var(--space-2);
+  box-sizing: content-box;
+  border-radius: var(--radius);
+  background: rgb(212 175 55 / 0.1);
+  border: 1px solid rgb(212 175 55 / 0.25);
 }
 
 .login__lead,
@@ -36,7 +43,7 @@
 .login__notice {
   margin: 0;
   padding: var(--space-3) var(--space-4);
-  border: 1px solid rgb(217 164 65 / 0.45);
+  border: 1px dashed rgb(233 168 107 / 0.5);
   border-radius: var(--radius);
   color: var(--demo);
   font-size: var(--fs-sm);
@@ -46,47 +53,3 @@
   width: 100%;
 }
 
-/* Shared form fields (portal + login) */
-.field {
-  display: grid;
-  gap: var(--space-1);
-  font-size: var(--fs-sm);
-  font-weight: 500;
-}
-
-.field input,
-.field select,
-.field textarea {
-  min-height: 44px;
-  padding: 0 var(--space-3);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  font: inherit;
-  font-weight: 400;
-}
-
-.field textarea {
-  padding: var(--space-3);
-  min-height: 96px;
-  resize: vertical;
-}
-
-.field input:focus-visible,
-.field select:focus-visible,
-.field textarea:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.field-error {
-  margin: 0;
-  color: var(--danger);
-  font-size: var(--fs-sm);
-}
-
-.btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}

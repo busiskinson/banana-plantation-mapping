@@ -9,6 +9,7 @@ import '@fontsource/playfair-display/600.css'
 import '@fontsource/jetbrains-mono/400.css'
 import './styles/tokens.css'
 import './styles/global.css'
+import './styles/components.css'
 import App from './App.jsx'
 import AuthProvider from './auth/AuthProvider.jsx'
 
