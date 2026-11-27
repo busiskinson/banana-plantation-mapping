@@ -265,3 +265,24 @@ test('404 has a heading, a home link and a map link', () => {
 - [ ] **Step 3: Reduced motion** emulation: indicator jumps without sliding, no hover lift, reveals static.
 - [ ] **Step 4: Smoke** `/map` and `/portal` (signed in by the student): new colours, text readable, nothing broken; note issues for phases 2–3, fix only regressions.
 - [ ] **Step 5:** Fresh final reviewer on the branch diff, one fix pass, then offer the merge.
+
+### Task 4b: Hero map product shot (replaces the 3D hero)
+
+**Spec:** `docs/superpowers/specs/2026-11-27-hero-map-shot-design.md` (amends Task 4's "3D logic unchanged").
+
+**Files:**
+- Create: `src/components/home/heroMap.js` (+ `heroMap.test.js`), `src/components/home/HeroMap.jsx`
+- Rewrite: `src/components/home/HeroSection.jsx`, `HeroSection.css`, `HeroSection.test.jsx`
+- Modify: `src/pages/HomePage.test.jsx` (hero assertion → map card)
+- Delete: `src/components/home/hero3d/` (all files and tests); `three` from `package.json` (`npm uninstall three`)
+
+**Interfaces:**
+- `makeMercator(bounds: [w,s,e,n], width: number, height: number) → (lng, lat) => [x, y]` — Web Mercator, (w,n)→(0,0), (e,s)→(width,height).
+- `featurePath(feature, project) → string` — SVG `d` of every ring of a Polygon/MultiPolygon, each `M…Z`.
+- `<HeroMap boundaries plantations />` — `figure.hero-map.glass--strong`; SVG `role="img"` named "Map of Guindulman: barangay boundaries and banana plantation areas on satellite imagery"; `data-testid="barangay"` per barangay path, `data-testid="plantation"` per plantation path with `fill` = `varietyColor(variety)`.
+
+- [ ] **Step 1: Failing tests.** `heroMap.test.js`: the image corners map to (0,0) and (width,height); a point at the bounds' centre longitude maps to width/2; `featurePath` of a 2-polygon MultiPolygon has two `M` and two `Z`. `HeroSection.test.jsx` (boundaries and plantations mocked as today): title, eyebrow and both CTAs; credits name NAMRIA / PSA and EOxCloudless; map card has one barangay path per fixture barangay and one plantation path per fixture plantation, each filled with its variety colour; figures show `{n} barangays`, the area in km² and "calculated from boundary data"; the legend names each variety present; hovering a barangay shows its name in the card; demo badge present for demo data and absent for real data; plantations failing → barangays still drawn, no plantation paths; boundaries failing → plain satellite `img` named /Satellite view of Guindulman/; no rotation button.
+- [ ] **Step 2: Run** `npx vitest run src/components/home` — new tests FAIL.
+- [ ] **Step 3: Implement** per the spec; delete `hero3d/`; `npm uninstall three`.
+- [ ] **Step 4: Run** `npx vitest run src/components/home src/pages/HomePage.test.jsx src/styles` — PASS; lint clean.
+- [ ] **Step 5: Commit** `feat(home): map product-shot hero replaces the 3D model`
