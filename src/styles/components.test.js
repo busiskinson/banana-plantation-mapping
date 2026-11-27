@@ -54,3 +54,22 @@ test('public CSS no longer hard-codes the old gold, surfaces or text colours', (
   )
   for (const f of files) expect(read(f), f).not.toMatch(/201 162 39|#c9a227|#163f2c|#161d1a|14 19 17|242 241 236|#1a1606/i)
 })
+
+test('buttons keep the keyboard focus ring after the variants set their own shadow', () => {
+  const css = read('src/styles/components.css')
+  const ring = css.search(/\.btn:focus-visible[^{]*\{[^}]*box-shadow:[^}]*var\(--focus-ring\)/)
+  expect(ring).toBeGreaterThan(css.indexOf('.btn-primary:hover'))
+  expect(ring).toBeGreaterThan(css.indexOf('.btn-secondary:hover'))
+})
+
+test('shared primitives do not reuse class names the portal already owns', () => {
+  const css = read('src/styles/components.css')
+  expect(css).not.toMatch(/^\.switch\b/m)
+})
+
+test('the demo banner keeps a near-opaque fill so its text stays readable over imagery', () => {
+  const css = read('src/components/DemoDataBadge.css')
+  const banner = css.slice(css.indexOf('.demo-badge--banner {'))
+  const alpha = Number(banner.match(/background:\s*rgb\([\d\s]+\/\s*([\d.]+)\)/)?.[1])
+  expect(alpha).toBeGreaterThanOrEqual(0.92)
+})

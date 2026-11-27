@@ -151,6 +151,10 @@
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
+.site-header__menu .site-header__link.active:focus-visible {
+  box-shadow: inset 3px 0 0 var(--accent), var(--focus-ring);
+}
+
 .site-header__indicator {
   display: none;
 }

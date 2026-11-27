@@ -128,6 +128,12 @@
   padding: 0;
 }
 
+/* Variants set their own box-shadow; the keyboard focus ring must still win. */
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 /* ---------- Form fields ---------- */
 .field {
   display: grid;
@@ -199,8 +205,8 @@
   accent-color: var(--c-lime);
 }
 
-/* Switch: <label class="switch"><input type="checkbox" role="switch" /><span class="switch__track" /> label</label> */
-.switch {
+/* Toggle switch: <label class="toggle"><input type="checkbox" role="switch" /><span class="toggle__track" /> label</label> */
+.toggle {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
@@ -208,14 +214,14 @@
   cursor: pointer;
 }
 
-.switch input {
+.toggle input {
   position: absolute;
   opacity: 0;
   width: 1px;
   height: 1px;
 }
 
-.switch__track {
+.toggle__track {
   position: relative;
   width: 40px;
   height: 22px;
@@ -224,7 +230,7 @@
   transition: background-color var(--dur) var(--ease-out);
 }
 
-.switch__track::after {
+.toggle__track::after {
   content: '';
   position: absolute;
   top: 3px;
@@ -236,16 +242,16 @@
   transition: transform var(--dur) var(--ease-out);
 }
 
-.switch input:checked + .switch__track {
+.toggle input:checked + .toggle__track {
   background: var(--c-lime);
 }
 
-.switch input:checked + .switch__track::after {
+.toggle input:checked + .toggle__track::after {
   transform: translateX(18px);
   background: var(--c-bg);
 }
 
-.switch input:focus-visible + .switch__track {
+.toggle input:focus-visible + .toggle__track {
   box-shadow: var(--focus-ring);
 }
 
@@ -552,8 +558,8 @@
   .field select,
   .field textarea,
   .tabs__tab,
-  .switch__track,
-  .switch__track::after {
+  .toggle__track,
+  .toggle__track::after {
     transition: none;
   }
 

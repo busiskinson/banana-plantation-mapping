@@ -109,6 +109,10 @@ test('if plantations fail to load, the map still shows the barangays', async () 
   await mapCard()
   expect(screen.getAllByTestId('barangay').length).toBeGreaterThan(0)
   expect(screen.queryAllByTestId('plantation')).toHaveLength(0)
+  // An unknown count is not zero: no invented figure.
+  const stat = screen.getByText('Plantation areas').nextElementSibling
+  expect(stat).toHaveTextContent('—')
+  expect(screen.queryByText('Demonstration data')).toBeNull()
 })
 
 test('if boundaries fail to load, the plain satellite image shows', async () => {

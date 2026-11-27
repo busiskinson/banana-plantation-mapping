@@ -12,6 +12,7 @@ export default function HeroSection() {
   const [boundaries, setBoundaries] = useState(null)
   const [plantations, setPlantations] = useState(null)
   const [failed, setFailed] = useState(false)
+  const [plantationsFailed, setPlantationsFailed] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -21,7 +22,7 @@ export default function HeroSection() {
     // Approved plantations only (same as the public map). If this fails, the map shows without them.
     getPublicPlantations()
       .then((p) => alive && setPlantations(p))
-      .catch(() => alive && setPlantations({ type: 'FeatureCollection', features: [] }))
+      .catch(() => alive && setPlantationsFailed(true))
     return () => {
       alive = false
     }
@@ -34,8 +35,9 @@ export default function HeroSection() {
         <img className="hero-map__still" src="/media/guindulman-satellite.jpg" alt="Satellite view of Guindulman (EOxCloudless)" />
       </figure>
     )
-  } else if (boundaries && plantations) {
-    visual = <HeroMap boundaries={boundaries} plantations={plantations} />
+  } else if (boundaries && (plantations || plantationsFailed)) {
+    // plantations === null after a failure: the map shows without them and the count is unknown.
+    visual = <HeroMap boundaries={boundaries} plantations={plantationsFailed ? null : plantations} />
   } else {
     visual = <div className="hero-map hero-map--loading skeleton" aria-hidden="true" />
   }

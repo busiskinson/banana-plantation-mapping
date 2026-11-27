@@ -14,6 +14,7 @@ const IMAGE = '/media/guindulman-satellite.jpg'
  * Glass "product shot" of the real map: satellite image clipped to Guindulman, barangay lines,
  * approved plantation areas in their variety colours, live figures and a legend.
  * @param {{ boundaries: { municipality: object, barangays: object }, plantations: object | null }} props
+ *   plantations null = could not be loaded (count shown as unknown, not zero)
  */
 export default function HeroMap({ boundaries, plantations }) {
   const clip = useId()
@@ -109,7 +110,7 @@ export default function HeroMap({ boundaries, plantations }) {
           </div>
           <div>
             <dt>Plantation areas</dt>
-            <dd className="mono">{features.length}</dd>
+            <dd className="mono">{plantations ? features.length : '—'}</dd>
           </div>
         </dl>
         <div className="hero-map__meta">
