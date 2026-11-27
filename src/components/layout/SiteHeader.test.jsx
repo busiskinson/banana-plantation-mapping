@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import SiteHeader from './SiteHeader.jsx'
 
@@ -15,4 +16,32 @@ test('primary navigation links point to each public page', () => {
   }
   expect(within(nav).queryByRole('link', { name: 'Research' })).toBeNull()
   expect(screen.getByRole('link', { name: 'Explore the Map' })).toHaveAttribute('href', '/map')
+})
+
+const at = (path) =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <SiteHeader />
+    </MemoryRouter>,
+  )
+
+test('the gold indicator shows under the active link', () => {
+  at('/about')
+  expect(screen.getByTestId('nav-indicator')).toBeInTheDocument()
+})
+
+test('no indicator on pages with no nav link (login, 404)', () => {
+  at('/login')
+  expect(screen.queryByTestId('nav-indicator')).toBeNull()
+})
+
+test('Escape closes the mobile menu and returns focus to the toggle', async () => {
+  const user = userEvent.setup()
+  at('/')
+  await user.click(screen.getByRole('button', { name: 'Open menu' }))
+  expect(screen.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true')
+  await user.keyboard('{Escape}')
+  const toggle = screen.getByRole('button', { name: 'Open menu' })
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  expect(toggle).toHaveFocus()
 })

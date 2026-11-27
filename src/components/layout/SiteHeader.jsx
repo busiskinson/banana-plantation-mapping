@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link, NavLink, matchPath, useLocation } from 'react-router-dom'
 import { Menu, X, MapPinned } from 'lucide-react'
 import useAuth from '../../auth/useAuth.js'
 import './SiteHeader.css'
@@ -20,6 +20,35 @@ export default function SiteHeader({ overlay = false }) {
   const { pathname } = useLocation()
   const open = openPath === pathname
   const { status } = useAuth()
+  const toggleRef = useRef(null)
+  const listRef = useRef(null)
+  // Only pages in the menu get the sliding indicator (none on /login, 404, ...).
+  const activeIndex = LINKS.findIndex((l) => matchPath({ path: l.to, end: Boolean(l.end) }, pathname))
+  const [ind, setInd] = useState({ x: 0, w: 0 })
+
+  useLayoutEffect(() => {
+    if (activeIndex < 0) return undefined
+    const measure = () => {
+      const link = listRef.current?.querySelectorAll('.site-header__link')[activeIndex]
+      if (link) setInd({ x: link.offsetLeft, w: link.offsetWidth })
+    }
+    measure()
+    document.fonts?.ready.then(measure) // widths change once the web font loads
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [activeIndex])
+
+  // Escape closes the open menu and puts focus back on the toggle.
+  useEffect(() => {
+    if (!open) return undefined
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      setOpenPath(null)
+      toggleRef.current?.focus()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
 
   useEffect(() => {
     if (!overlay) return undefined
@@ -43,6 +72,7 @@ export default function SiteHeader({ overlay = false }) {
         </Link>
 
         <button
+          ref={toggleRef}
           type="button"
           className="site-header__toggle"
           aria-expanded={open}
@@ -55,7 +85,7 @@ export default function SiteHeader({ overlay = false }) {
 
         <div id="main-nav" className={`site-header__menu ${open ? 'is-open' : ''}`}>
           <nav aria-label="Main">
-            <ul>
+            <ul ref={listRef}>
               {LINKS.map((l) => (
                 <li key={l.to}>
                   <NavLink to={l.to} end={l.end} className="site-header__link">
@@ -64,6 +94,14 @@ export default function SiteHeader({ overlay = false }) {
                 </li>
               ))}
             </ul>
+            {activeIndex >= 0 && (
+              <span
+                className="site-header__indicator"
+                aria-hidden="true"
+                data-testid="nav-indicator"
+                style={{ '--ind-x': `${ind.x}px`, '--ind-w': `${ind.w}px` }}
+              />
+            )}
           </nav>
           {status === 'signedIn' && (
             <Link to="/portal" className="site-header__link site-header__portal">
