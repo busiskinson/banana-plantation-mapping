@@ -1,48 +1,40 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, expect, test, vi } from 'vitest'
+import { area } from '@turf/turf'
 import { loadBoundaries, loadPlantations } from '../../test/fixtures.js'
+import { varietyColor } from '../map/varieties.js'
 
-const state = vi.hoisted(() => ({ plantations: null, lastProps: null, renders: 0, crash: false, plantationsPromise: null }))
+const state = vi.hoisted(() => ({ plantations: null, boundariesFail: false, plantationsFail: false }))
 
-vi.mock('../../services/map-service.js', async (orig) => ({ ...(await orig()), getBoundaries: async () => loadBoundaries() }))
-vi.mock('../../services/plantation-service.js', async (orig) => ({ ...(await orig()), getPublicPlantations: () => state.plantationsPromise ?? Promise.resolve(state.plantations) }))
-// WebGL can't run in jsdom: a stand-in that records its props and can report "unsupported".
-vi.mock('./hero3d/Hero3D.jsx', () => ({
-  default: (p) => {
-    if (state.crash) throw new Error('Failed to fetch dynamically imported module')
-    state.renders += 1
-    state.lastProps = p
-    return (
-      <div data-testid="hero3d" data-paused={String(p.paused)}>
-        <button type="button" onClick={() => p.onUnsupported?.()}>mock no webgl</button>
-      </div>
-    )
+vi.mock('../../services/map-service.js', async (orig) => ({
+  ...(await orig()),
+  getBoundaries: async () => {
+    if (state.boundariesFail) throw new Error('offline')
+    return loadBoundaries()
+  },
+}))
+vi.mock('../../services/plantation-service.js', async (orig) => ({
+  ...(await orig()),
+  getPublicPlantations: async () => {
+    if (state.plantationsFail) throw new Error('offline')
+    return state.plantations
   },
 }))
 
 const { default: HeroSection } = await import('./HeroSection.jsx')
 
-function setReducedMotion(reduce) {
-  window.matchMedia = vi.fn().mockImplementation((q) => ({
-    matches: reduce && q.includes('reduce'),
-    media: q,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }))
+const real = () => {
+  const f = loadPlantations().features[0]
+  return { type: 'FeatureCollection', features: [{ ...f, properties: { ...f.properties, is_demo: false } }] }
 }
-
-const real = { type: 'FeatureCollection', features: [{ ...loadPlantations().features[0], properties: { ...loadPlantations().features[0].properties, is_demo: false } }] }
 const renderHero = () => render(<MemoryRouter><HeroSection /></MemoryRouter>)
+const mapCard = () => screen.findByRole('img', { name: /Map of Guindulman/ })
 
 beforeEach(() => {
   state.plantations = loadPlantations()
-  state.lastProps = null
-  state.renders = 0
-  state.crash = false
-  state.plantationsPromise = null
-  setReducedMotion(false)
+  state.boundariesFail = false
+  state.plantationsFail = false
 })
 
 test('title, eyebrow and the two calls to action', async () => {
@@ -51,69 +43,83 @@ test('title, eyebrow and the two calls to action', async () => {
   expect(screen.getByText('GIS-based mapping · Guindulman, Bohol')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Explore the Map' })).toHaveAttribute('href', '/map')
   expect(screen.getByRole('link', { name: 'About the System' })).toHaveAttribute('href', '/about')
-  expect(await screen.findByTestId('hero3d')).toBeInTheDocument()
+  await mapCard()
 })
 
-test('credits name the boundary and imagery sources', () => {
+test('credits name the boundary and imagery sources', async () => {
   renderHero()
   expect(screen.getByText(/NAMRIA \/ PSA/)).toBeInTheDocument()
-  expect(screen.getByText(/EOxCloudless/)).toBeInTheDocument()
+  expect(screen.getAllByText(/EOxCloudless/).length).toBeGreaterThan(0)
+  await mapCard()
+})
+
+test('the map card draws every barangay and every plantation in its variety colour', async () => {
+  renderHero()
+  await mapCard()
+  expect(screen.getAllByTestId('barangay')).toHaveLength(loadBoundaries().barangays.features.length)
+  const spots = screen.getAllByTestId('plantation')
+  const features = loadPlantations().features
+  expect(spots).toHaveLength(features.length)
+  spots.forEach((s, i) => expect(s).toHaveAttribute('fill', varietyColor(features[i].properties.variety)))
+})
+
+test('figures are calculated from the boundary data and labelled so', async () => {
+  renderHero()
+  await mapCard()
+  const b = loadBoundaries()
+  const km2 = (area(b.municipality.features[0]) / 1e6).toFixed(1)
+  expect(screen.getByText(`${b.barangays.features.length}`)).toBeInTheDocument()
+  expect(screen.getByText(km2)).toBeInTheDocument()
+  expect(screen.getByText(`${loadPlantations().features.length}`)).toBeInTheDocument()
+  expect(screen.getByText(/calculated from boundary data/i)).toBeInTheDocument()
+})
+
+test('the legend names each variety on the map', async () => {
+  renderHero()
+  await mapCard()
+  const legend = screen.getByRole('list', { name: 'Varieties' })
+  for (const v of new Set(loadPlantations().features.map((f) => f.properties.variety))) {
+    expect(within(legend).getByText(v)).toBeInTheDocument()
+  }
+})
+
+test('hovering a barangay shows its name in the card', async () => {
+  renderHero()
+  await mapCard()
+  const first = screen.getAllByTestId('barangay')[0]
+  fireEvent.mouseEnter(first)
+  const name = loadBoundaries().barangays.features[0].properties.name
+  expect(screen.getByTestId('hover-name')).toHaveTextContent(name)
 })
 
 test('a demo badge shows when the plantations are demonstration data, not otherwise', async () => {
   const { unmount } = renderHero()
-  expect(await screen.findByText('Demonstration data')).toBeInTheDocument()
+  await mapCard()
+  expect(screen.getByText('Demonstration data')).toBeInTheDocument()
   unmount()
-  state.plantations = real
+  state.plantations = real()
   renderHero()
-  await screen.findByTestId('hero3d')
-  await waitFor(() => expect(state.lastProps?.plantations).toBe(real))
+  await mapCard()
   expect(screen.queryByText('Demonstration data')).toBeNull()
 })
 
-test('Pause / Play rotation toggles and is passed to the 3D view', async () => {
-  const user = userEvent.setup()
+test('if plantations fail to load, the map still shows the barangays', async () => {
+  state.plantationsFail = true
   renderHero()
-  const btn = await screen.findByRole('button', { name: 'Pause rotation' })
-  expect(btn).toHaveAttribute('aria-pressed', 'false')
-  await user.click(btn)
-  expect(screen.getByRole('button', { name: 'Play rotation' })).toHaveAttribute('aria-pressed', 'true')
-  expect(screen.getByTestId('hero3d')).toHaveAttribute('data-paused', 'true')
+  await mapCard()
+  expect(screen.getAllByTestId('barangay').length).toBeGreaterThan(0)
+  expect(screen.queryAllByTestId('plantation')).toHaveLength(0)
 })
 
-test('with reduced motion there is no pause button and the 3D view is told to stay still', async () => {
-  setReducedMotion(true)
+test('if boundaries fail to load, the plain satellite image shows', async () => {
+  state.boundariesFail = true
   renderHero()
-  await screen.findByTestId('hero3d')
+  expect(await screen.findByRole('img', { name: /Satellite view of Guindulman/ })).toHaveAttribute('src', '/media/guindulman-satellite.jpg')
+  expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
+})
+
+test('no 3D rotation controls remain', async () => {
+  renderHero()
+  await mapCard()
   expect(screen.queryByRole('button', { name: /rotation/ })).toBeNull()
-  expect(state.lastProps.reducedMotion).toBe(true)
-})
-
-test('without WebGL a still satellite image shows and the text stays', async () => {
-  renderHero()
-  const noWebgl = await screen.findByRole('button', { name: 'mock no webgl' })
-  await act(async () => noWebgl.click())
-  expect(screen.getByRole('img', { name: /Satellite view of Guindulman/ })).toHaveAttribute('src', '/media/guindulman-satellite.jpg')
-  expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
-  expect(screen.queryByTestId('hero3d')).toBeNull()
-})
-
-test('the 3D view starts only once the plantations are known, so it is built once (no reset after load)', async () => {
-  let resolve
-  state.plantationsPromise = new Promise((r) => (resolve = r))
-  renderHero()
-  await new Promise((r) => setTimeout(r, 50))
-  expect(screen.queryByTestId('hero3d')).toBeNull()
-  await act(async () => resolve(loadPlantations()))
-  expect(await screen.findByTestId('hero3d')).toBeInTheDocument()
-  expect(state.lastProps.plantations.features.length).toBeGreaterThan(0)
-})
-
-test('if the 3D code fails to load or crashes, the still image shows instead of a blank page', async () => {
-  state.crash = true
-  const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
-  renderHero()
-  expect(await screen.findByRole('img', { name: /Satellite view of Guindulman/ })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
-  spy.mockRestore()
 })

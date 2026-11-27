@@ -40,7 +40,6 @@ export const about = {
     { name: 'Leaflet', role: 'Interactive map' },
     { name: 'Turf.js', role: 'Geometry checks and measurements' },
     { name: 'Supabase', role: 'PostgreSQL with PostGIS, sign-in and row-level security' },
-    { name: 'Three.js', role: '3D view of Guindulman on the homepage' },
   ],
   imagery: {
     text: 'The satellite background is EOxCloudless 2024, a cloud-free mosaic of Copernicus Sentinel-2 imagery produced by EOX IT Services GmbH. It shows the land cover around the mapped plantation areas.',
