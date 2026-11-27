@@ -1,0 +1,47 @@
+.not-found {
+  min-height: 70vh;
+  display: grid;
+  place-items: center;
+  padding-block: var(--space-8);
+}
+
+.not-found__card {
+  width: min(480px, 100%);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-7) var(--space-6);
+  border-radius: var(--radius-xl);
+  text-align: center;
+}
+
+.not-found__icon {
+  color: var(--accent);
+}
+
+.not-found__code {
+  margin: 0;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.3em;
+  color: var(--text-muted);
+}
+
+.not-found__card h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-2xl);
+}
+
+.not-found__card p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
