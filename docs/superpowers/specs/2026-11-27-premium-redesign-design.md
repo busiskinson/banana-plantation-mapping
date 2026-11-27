@@ -1,6 +1,6 @@
 # Premium AgriTech GIS redesign (whole site + portal) — design
 
-**Status:** draft for approval · **Size:** project, built in 3 phases (3 plans, 3 branches, 3 merges)
+**Status:** builder-checked, awaiting approval · **Size:** project, built in 3 phases (3 plans, 3 branches, 3 merges)
 
 ## Intent and why
 Make the whole Banana Plantation Mapping site look and feel like a **premium commercial AgriTech GIS
@@ -49,7 +49,7 @@ lean under the **Caveman** workflow.
      panel on desktop and a bottom sheet on phones.
    - **Feedback:** a loading skeleton and spinner, and hover/selected feedback on layers.
    - **Unchanged:** the variety colours, data, interactions and coordinates.
-5. **Phase 3 — portal (11 pages + dialogs):**
+5. **Phase 3 — portal (10 pages + dialogs):**
    - **Shell:** a glass sidebar (active indicator, collapsible on phones) and top bar.
    - **Overview:** KPI glass cards.
    - **Data screens:** glass tables with sticky headers, the forms, the upload dropzone and draw tool,
@@ -102,6 +102,31 @@ lean under the **Caveman** workflow.
 - **Gold CTA:** text colour `#1A1405` on the gold gradient (contrast checked). The lime accent is used
   sparingly: active and live states, success, focus.
 - **Colour pairing:** the plantation variety colours (map) keep their meaning. Only the chrome changes.
+
+## Settled after the builder check (my calls)
+- **Old token names in phase 1:** old token names (`--gold`, `--surface`, `--border`, `--bg`, …)
+  **alias the new palette from phase 1**, so the whole site takes the new colours at once and never
+  looks mixed. Phases 2 and 3 then redo layout and components. Phase 1's browser checks therefore
+  include a **smoke check of the map and portal** (contrast, nothing broken).
+- **Colours set in JS:**
+  - **Map (phase 2):** `mapStyle.js` gold `#C9A227` → `#D4AF37` and line `#F2F1EC` → `#F5F5F5`, and
+    the same in `MapView.jsx`.
+  - **Portal (phase 3):** `DrawMap.jsx` and `PreviewMap.jsx`; the error red `#e5654f` stays.
+  - **Unchanged:** the variety colours.
+  - **Tests:** the affected tests are updated to the new values in the same phase.
+- **About sources:** only the README, the specs in `docs/superpowers/specs/`, the boundary
+  `SOURCE.md` and the live study-area numbers (computed from the boundary data and labelled
+  *calculated*). The portal is described as **working** (sign-in, upload or draw, review, reports;
+  Supabase).
+  - **Overview:** "thesis prototype".
+  - **Method:** the validation rules, the PostGIS/Leaflet/Turf stack, and the Sentinel-2
+    EOxCloudless 2024 imagery with its licence.
+  - **No accuracy figures or findings.** They show "not yet provided" until real results exist.
+- **Demo badge:** it gets its own colour, distinct from gold: a **dashed-outline muted apricot
+  `#E9A86B`** badge, always with the flask icon and the "Demonstration data" text (never colour
+  alone).
+- **Panels over the satellite map:** they always use the **strong glass fill (0.78)** with 10 px
+  blur. Text contrast is checked per component in phase 2.
 
 ## Left to the builder
 Exact spacing per component, which existing page sections to regroup, the icon choices from Lucide,
