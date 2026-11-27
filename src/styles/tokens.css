@@ -1,17 +1,45 @@
-/* Design tokens — Banana Plantation Mapping (spec §7). Use these, never raw hex, in components. */
+/* Design tokens — Banana Plantation Mapping (premium redesign, spec 2026-11-27).
+   Layers: raw palette (--c-*) → semantic tokens → old names kept as aliases during the migration.
+   Use these, never raw hex, in components. */
 :root {
-  /* Color */
-  --bg: #0e1311;
-  --surface: #161d1a;
-  --surface-2: #1d2622;
-  --border: #2a3530;
-  --primary: #1f5c3f;
-  --primary-hover: #2e7d55;
+  /* Raw palette */
+  --c-bg: #080D0A;
+  --c-forest: #06140D;
+  --c-green-2: #10251A;
+  --c-lime: #B7E532;
+  --c-gold: #D4AF37;
+  --c-gold-light: #F5D76E;
+  --c-text: #F5F5F5;
+  --c-muted: #A7B2A9;
+  --c-apricot: #E9A86B;
+  --c-cta-ink: #1A1405;
+
+  /* Semantic */
+  --accent: var(--c-gold);
+  --accent-2: var(--c-lime);
+  --success: var(--c-lime);
+  --surface-glass: rgb(16 37 26 / 0.55);
+  --surface-glass-strong: rgb(16 37 26 / 0.78);
+  --glass-border: rgb(245 245 245 / 0.08);
+  --glass-highlight: rgb(255 255 255 / 0.06);
+  --blur-chrome: 16px;
+  --blur-map: 10px;
+  --glow-gold: 0 0 0 1px rgb(212 175 55 / 0.35), 0 8px 32px rgb(212 175 55 / 0.12);
+  --glow-lime: 0 0 0 1px rgb(183 229 50 / 0.35), 0 8px 28px rgb(183 229 50 / 0.1);
+  --grad-cta: linear-gradient(135deg, var(--c-gold-light), var(--c-gold));
+
+  /* Old names (aliases of the new palette) */
+  --bg: var(--c-bg);
+  --surface: var(--c-green-2);
+  --surface-2: #163323;
+  --border: rgb(245 245 245 / 0.1);
+  --primary: #1e4d34;
+  --primary-hover: #276643;
   --earth: #8a7350;
-  --gold: #c9a227;
-  --demo: #d9a441;
-  --text: #f2f1ec;
-  --text-muted: #a7b0aa;
+  --gold: var(--c-gold);
+  --demo: var(--c-apricot);
+  --text: var(--c-text);
+  --text-muted: var(--c-muted);
   --danger: #e5654f;
 
   /* Map */
@@ -40,11 +68,21 @@
   --space-7: 48px;
   --space-8: 64px;
 
-  /* Shape & effects */
-  --radius: 10px;
-  --radius-sm: 6px;
-  --focus-ring: 0 0 0 3px var(--gold);
-  --shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  /* Shape */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 8px rgb(0 0 0 / 0.2);
+  --shadow-2: 0 8px 24px rgb(0 0 0 / 0.35);
+  --shadow-3: 0 24px 64px rgb(0 0 0 / 0.5);
+  --shadow: var(--shadow-2);
+  --focus-ring: 0 0 0 2px var(--c-bg), 0 0 0 4px var(--c-lime);
+
+  /* Layout */
   --header-h: 64px;
   --content-w: 1200px;
 
@@ -52,4 +90,5 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 150ms;
   --dur: 250ms;
+  --dur-slow: 400ms;
 }

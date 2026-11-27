@@ -11,7 +11,12 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  /* Ambient light: soft forest and gold glows, CSS only, fixed behind every page. */
+  background-image:
+    radial-gradient(ellipse 70% 50% at 0% 0%, rgb(16 37 26 / 0.9), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 100% 0%, rgb(212 175 55 / 0.06), transparent 70%);
+  background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-ui);
   font-size: var(--fs-base);
