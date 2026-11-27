@@ -85,45 +85,6 @@ button {
   font-family: var(--font-mono);
 }
 
-/* Buttons */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding: 0 var(--space-5);
-  border-radius: var(--radius);
-  border: 1px solid transparent;
-  font-weight: 600;
-  font-size: var(--fs-sm);
-  letter-spacing: 0.01em;
-  text-decoration: none;
-  transition:
-    background-color var(--dur) var(--ease-out),
-    border-color var(--dur) var(--ease-out),
-    color var(--dur) var(--ease-out);
-}
-
-.btn-primary {
-  background: var(--gold);
-  color: #1a1606;
-}
-
-.btn-primary:hover {
-  background: #d8b23a;
-}
-
-.btn-ghost {
-  border-color: rgb(242 241 236 / 0.35);
-  background: rgb(14 19 17 / 0.35);
-  color: var(--text);
-}
-
-.btn-ghost:hover {
-  border-color: var(--text);
-}
-
 .eyebrow {
   display: inline-block;
   font-size: var(--fs-xs);
