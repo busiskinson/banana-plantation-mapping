@@ -30,15 +30,7 @@
   --glow-lime: 0 0 0 1px rgb(183 229 50 / 0.35), 0 8px 28px rgb(183 229 50 / 0.1);
   --grad-cta: linear-gradient(135deg, var(--c-gold-light), var(--c-gold));
 
-  /* Old names (aliases of the new palette) */
-  --bg: var(--c-bg);
-  --surface: var(--c-green-2);
-  --surface-2: #163323;
-  --border: rgb(245 245 245 / 0.1);
-  --primary: #1e4d34;
-  --primary-hover: #276643;
-  --earth: #8a7350;
-  --gold: var(--c-gold);
+  /* Semantic names used across components */
   --demo: var(--c-apricot);
   --text: var(--c-text);
   --text-muted: var(--c-muted);
@@ -81,7 +73,6 @@
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 8px rgb(0 0 0 / 0.2);
   --shadow-2: 0 8px 24px rgb(0 0 0 / 0.35);
   --shadow-3: 0 24px 64px rgb(0 0 0 / 0.5);
-  --shadow: var(--shadow-2);
   --focus-ring: 0 0 0 2px var(--c-bg), 0 0 0 4px var(--c-lime);
 
   /* Layout */

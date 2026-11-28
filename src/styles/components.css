@@ -1,6 +1,11 @@
 /* Shared components — the one home of buttons, fields, notices and the glass primitives.
    Page and component CSS handle layout only and use tokens from tokens.css. */
 
+/* Native controls (select menus, scrollbars, date pickers) render dark. */
+:root {
+  color-scheme: dark;
+}
+
 /* ---------- Glass ---------- */
 .glass,
 .glass--strong,
@@ -156,6 +161,10 @@
   transition:
     border-color var(--dur-fast) var(--ease-out),
     box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.field select {
+  background: var(--c-forest);
 }
 
 .field input:hover,
@@ -377,25 +386,69 @@
   background: var(--c-gold);
 }
 
-/* ---------- Dialog ---------- */
+/* ---------- Dialog (portal: div.dialog-backdrop > .dialog[role=dialog]) ---------- */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  /* "safe" keeps a dialog taller than the window from being cut off at the top/bottom. */
+  place-items: safe center;
+  padding: var(--space-4);
+  background: rgb(4 8 6 / 0.65);
+  overflow-y: auto;
+  animation: backdrop-fade var(--dur) var(--ease-out);
+}
+
 .dialog {
+  width: min(480px, 100%);
+  /* On short windows the dialog scrolls instead of hiding its buttons below the edge. */
+  max-height: calc(100dvh - 2 * var(--space-4));
+  overflow-y: auto;
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-xl);
-  padding: var(--space-6);
-  background: var(--surface-glass-strong);
+  background: var(--surface-map);
   color: var(--text);
   box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-3);
   backdrop-filter: blur(var(--blur-chrome));
   -webkit-backdrop-filter: blur(var(--blur-chrome));
-  width: min(520px, calc(100vw - 32px));
-}
-
-.dialog::backdrop {
-  background: rgb(4 8 6 / 0.65);
-}
-
-.dialog[open] {
   animation: dialog-in var(--dur) var(--ease-out);
+}
+
+.dialog h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-xl);
+}
+
+.dialog__text {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  /* Always visible, even when the dialog content scrolls on a short window. */
+  position: sticky;
+  bottom: calc(-1 * var(--space-5));
+  margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
+  padding: var(--space-3) var(--space-5) var(--space-5);
+  background: var(--c-forest);
+  border-top: 1px solid var(--glass-border);
+}
+
+@keyframes backdrop-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 @keyframes dialog-in {
@@ -487,39 +540,65 @@
   }
 }
 
-/* ---------- Tables ---------- */
-.table {
+/* ---------- Tables (portal) ---------- */
+/* The wrapper scrolls both ways, so wide tables never push the page sideways and the header can stick. */
+.table-wrap {
+  max-height: 70vh;
+  overflow: auto;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-glass);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.data-table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   font-size: var(--fs-sm);
 }
 
-.table th {
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: var(--space-3);
+  border-bottom: 1px solid rgb(245 245 245 / 0.06);
+  vertical-align: top;
+}
+
+.data-table th {
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: var(--space-3);
-  text-align: left;
-  font-weight: 600;
   font-size: var(--fs-xs);
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--text-muted);
   background: var(--c-forest);
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom-color: var(--glass-border);
 }
 
-.table td {
-  padding: var(--space-3);
-  border-bottom: 1px solid rgb(245 245 245 / 0.05);
+.data-table tbody tr {
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
-.table tbody tr:hover td {
+.data-table tbody tr:hover {
   background: rgb(245 245 245 / 0.03);
 }
 
-/* ---------- Page header and empty state ---------- */
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table .num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Page header ---------- */
 .page-header {
   display: grid;
   gap: var(--space-2);
@@ -539,16 +618,6 @@
   max-width: 65ch;
 }
 
-.empty-state {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-3);
-  padding: var(--space-7) var(--space-5);
-  text-align: center;
-  color: var(--text-muted);
-  border: 1px dashed var(--glass-border);
-  border-radius: var(--radius-lg);
-}
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -558,6 +627,7 @@
   .field select,
   .field textarea,
   .tabs__tab,
+  .data-table tbody tr,
   .toggle__track,
   .toggle__track::after {
     transition: none;
@@ -568,11 +638,45 @@
     transform: none !important;
   }
 
-  .dialog[open],
+  .dialog,
+  .dialog-backdrop,
   .dropdown,
   .tooltip,
   .skeleton,
   .spinner {
     animation: none;
+  }
+}
+
+/* ---------- Loading block (skeleton placeholders) ---------- */
+.loading-block {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 1100px;
+  margin-bottom: var(--space-5);
+}
+
+.loading-block--lines .loading-block__item {
+  height: 48px;
+  border-radius: var(--radius);
+}
+
+.loading-block--lines .loading-block__item:nth-child(3n) {
+  width: 70%;
+}
+
+.loading-block--cards {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+.loading-block--cards .loading-block__item {
+  height: 112px;
+  border-radius: var(--radius-lg);
+}
+
+/* Touch screens: small buttons still get a 44px tap target. */
+@media (pointer: coarse) {
+  .btn-sm {
+    min-height: 44px;
   }
 }

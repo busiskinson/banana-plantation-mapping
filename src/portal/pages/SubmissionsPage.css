@@ -11,12 +11,15 @@
 }
 
 .subs__card {
+  /* A grid item may shrink below its table's width; the table then scrolls inside .table-wrap. */
+  min-width: 0;
   display: grid;
   gap: var(--space-3);
   padding: var(--space-5);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  background: var(--surface-glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-1);
 }
 
 .subs__head {
@@ -34,7 +37,7 @@
 .subs__reason {
   padding: var(--space-3) var(--space-4);
   border-left: 3px solid var(--danger);
-  background: rgb(229 101 79 / 0.07);
+  background: rgb(229 101 79 / 0.08);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 

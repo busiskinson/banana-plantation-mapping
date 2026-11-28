@@ -7,7 +7,7 @@
 .upload code {
   font-family: var(--font-mono);
   font-size: 0.9em;
-  color: var(--gold);
+  color: var(--c-gold-light);
 }
 
 .dropzone {
@@ -15,17 +15,22 @@
   justify-items: center;
   gap: var(--space-2);
   padding: var(--space-6) var(--space-4);
-  border: 1.5px dashed var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border: 1.5px dashed rgb(212 175 55 / 0.35);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(ellipse 60% 80% at 50% 0%, rgb(212 175 55 / 0.06), transparent 70%),
+    var(--surface-glass);
   cursor: pointer;
   text-align: center;
-  transition: border-color var(--dur) var(--ease-out);
+  transition:
+    border-color var(--dur) var(--ease-out),
+    background-color var(--dur) var(--ease-out);
 }
 
 .dropzone:hover,
 .dropzone:focus-within {
-  border-color: var(--gold);
+  border-color: var(--accent);
+  border-style: solid;
 }
 
 .dropzone:focus-within {
@@ -33,7 +38,7 @@
 }
 
 .dropzone svg {
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .dropzone__title {
@@ -58,7 +63,7 @@
 }
 
 .text-ok {
-  color: #7fc49b;
+  color: var(--c-lime);
 }
 
 .upload__fields {
@@ -84,7 +89,7 @@
   display: flex;
   gap: var(--space-1);
   margin-bottom: var(--space-4);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--glass-border);
 }
 
 .upload__tab {
@@ -97,9 +102,11 @@
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   color: var(--text-muted);
+  min-height: 44px;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out);
 }
 
 .upload__tab:hover {
@@ -108,11 +115,11 @@
 
 .upload__tab[aria-selected='true'] {
   color: var(--text);
-  border-bottom-color: var(--gold);
+  border-bottom-color: var(--accent);
 }
 
 .upload__tab:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--c-lime);
   outline-offset: 2px;
 }
 
@@ -120,8 +127,8 @@
   min-width: 1.4em;
   padding: 0 var(--space-1);
   border-radius: 999px;
-  background: var(--gold);
-  color: #1a1407;
+  background: var(--grad-cta);
+  color: var(--c-cta-ink);
   font-size: var(--fs-xs);
   text-align: center;
 }

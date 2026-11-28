@@ -5,9 +5,10 @@
   justify-content: space-between;
   max-width: 760px;
   padding: var(--space-5);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  background: var(--surface-glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-1);
 }
 
 .setting__label {
@@ -30,14 +31,14 @@
   width: 52px;
   height: 30px;
   border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
+  border: 1px solid var(--glass-border);
+  background: rgb(245 245 245 / 0.12);
   transition: background-color var(--dur) var(--ease-out);
 }
 
 .switch.is-on {
-  background: var(--primary-hover);
-  border-color: var(--primary-hover);
+  background: var(--c-lime);
+  border-color: var(--c-lime);
 }
 
 .switch__knob {
@@ -51,6 +52,11 @@
   transition: transform var(--dur) var(--ease-out);
 }
 
+.switch:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
 .switch.is-on .switch__knob {
+  background: var(--c-bg);
   transform: translateX(22px);
 }

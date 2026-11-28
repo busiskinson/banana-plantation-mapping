@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import './RejectDialog.css'
 
 /**
  * Edit the descriptive fields of a draft/rejected record. Geometry and barangay changes need a

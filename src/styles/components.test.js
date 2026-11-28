@@ -89,3 +89,38 @@ test('map CSS no longer hard-codes the old palette', () => {
 test('map controls switch motion off under reduced motion', () => {
   expect(read('src/pages/MapPage.css')).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*transition: none/)
 })
+
+test('portal tables, dialogs and the danger button are defined once, in components.css', () => {
+  for (const sel of ['.table-wrap {', '.data-table {', '.dialog-backdrop {', '.dialog {', '.dialog__actions {', '.btn-danger {']) {
+    expect(filesDefining(sel), sel).toEqual(['src/styles/components.css'])
+  }
+})
+
+test('native selects render dark and opaque', () => {
+  const css = read('src/styles/components.css')
+  expect(css).toMatch(/:root\s*\{[^}]*color-scheme:\s*dark/)
+  expect(css).toMatch(/\.field select\s*\{[^}]*background:\s*var\(--c-forest\)/)
+  expect(css).not.toMatch(/^\.empty-state\b/m)
+})
+
+test('dialogs animate open and stay still under reduced motion', () => {
+  const css = read('src/styles/components.css')
+  expect(css).toMatch(/\.dialog\s*\{[^}]*animation:/)
+  expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.dialog[\s\S]*animation: none/)
+})
+
+test('portal CSS no longer hard-codes the old palette', () => {
+  for (const f of cssUnder(['src/portal'])) {
+    expect(read(f), f).not.toMatch(/#7fc49b|#0e1311|31 92 63|242 241 236|201 162 39|#1a1407|#1a0b07|#ef7a66/i)
+  }
+})
+
+test('a submission card can shrink, so its table scrolls inside instead of widening the page', () => {
+  expect(read('src/portal/pages/SubmissionsPage.css')).toMatch(/\.subs__card\s*\{[^}]*min-width:\s*0/)
+})
+
+test('small buttons and table selects reach 44px on touch screens', () => {
+  const css = read('src/styles/components.css')
+  expect(css).toMatch(/@media \(pointer: coarse\)\s*\{[^}]*\.btn-sm[^{]*\{[^}]*min-height:\s*44px/)
+  expect(read('src/portal/pages/admin/UsersPage.css')).toMatch(/@media \(pointer: coarse\)[\s\S]*\.data-table select[^{]*\{[^}]*min-height:\s*44px/)
+})

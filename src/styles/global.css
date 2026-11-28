@@ -11,7 +11,7 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--bg);
+  background-color: var(--c-bg);
   /* Ambient light: soft forest and gold glows, CSS only, fixed behind every page. */
   background-image:
     radial-gradient(ellipse 70% 50% at 0% 0%, rgb(16 37 26 / 0.9), transparent 70%),
@@ -90,7 +90,7 @@ button {
   font-size: var(--fs-xs);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent);
   font-weight: 600;
   margin-bottom: var(--space-3);
 }
@@ -115,7 +115,7 @@ button {
   left: var(--space-4);
   top: -100px;
   z-index: 100;
-  background: var(--gold);
+  background: var(--accent);
   color: #1a1606;
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-sm);

@@ -1,45 +1,5 @@
-/* Shared data table (portal) */
-.table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--fs-sm);
-}
-
-.data-table th,
-.data-table td {
-  text-align: left;
-  padding: var(--space-3);
-  border-bottom: 1px solid var(--border);
-  vertical-align: top;
-}
-
-.data-table th {
-  font-size: var(--fs-xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  background: var(--surface);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.data-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.data-table .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
 .validation-table tr.has-error td {
-  background: rgb(229 101 79 / 0.07);
+  background: rgb(229 101 79 / 0.08);
 }
 
 .check-list {
@@ -63,7 +23,7 @@
 }
 
 .check--ok {
-  color: #7fc49b;
+  color: var(--c-lime);
 }
 
 .check--error {

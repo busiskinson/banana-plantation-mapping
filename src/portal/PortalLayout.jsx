@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import {
   Activity,
@@ -37,11 +37,25 @@ const ROLE_LABEL = { agriculturist: 'Municipal Agriculturist', admin: 'System Ad
 export default function PortalLayout() {
   const { profile, user, signOut } = useAuth()
   const [open, setOpen] = useState(false)
+  const menuBtn = useRef(null)
+
+  // Phone drawer: Escape closes it and puts focus back on the menu button.
+  useEffect(() => {
+    if (!open) return undefined
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      menuBtn.current?.focus()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
 
   return (
     <div className="portal">
       <header className="portal__topbar">
         <button
+          ref={menuBtn}
           type="button"
           className="icon-btn portal__menu-btn"
           aria-label={open ? 'Close navigation' : 'Open navigation'}
@@ -58,6 +72,8 @@ export default function PortalLayout() {
           Public map
         </Link>
       </header>
+
+      {open && <div className="portal__backdrop" data-testid="portal-backdrop" aria-hidden="true" onClick={() => setOpen(false)} />}
 
       <aside className={`portal__sidebar ${open ? 'is-open' : ''}`}>
         <nav aria-label="Portal">

@@ -11,10 +11,11 @@
 
 .bar-chart__value {
   fill: var(--text-muted);
+  font-family: var(--font-mono);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
 .bar-chart__bar {
-  fill: var(--primary-hover);
+  fill: var(--accent);
 }

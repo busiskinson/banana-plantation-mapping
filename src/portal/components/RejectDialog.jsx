@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import './RejectDialog.css'
 
 /**
  * Asks for the reason before a rejection. (The database refuses blank reasons too.)

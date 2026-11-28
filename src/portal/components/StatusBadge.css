@@ -1,24 +1,26 @@
 .status-badge {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-1);
   padding: 1px var(--space-2);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: var(--fs-xs);
   font-weight: 600;
   white-space: nowrap;
   border: 1px solid currentColor;
+  background: color-mix(in srgb, currentColor 10%, transparent);
 }
 
 .status-badge--approved {
-  color: #7fc49b;
+  color: var(--c-lime);
 }
 
 .status-badge--pending {
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .status-badge--rejected {
-  color: var(--danger);
+  color: #f08c79;
 }
 
 .status-badge--draft,
@@ -28,4 +30,5 @@
 
 .status-badge--mock {
   color: var(--demo);
+  border-style: dashed;
 }

@@ -13,7 +13,7 @@ const GUINDULMAN_BOUNDS = [124.38, 9.71, 124.54, 9.83]
 
 function fieldStyle(hasError, selected) {
   return {
-    color: selected ? COLORS.gold : hasError ? ERROR_COLOR : '#f2f1ec',
+    color: selected ? COLORS.gold : hasError ? ERROR_COLOR : COLORS.line,
     weight: selected ? 3 : 2,
     fillColor: hasError ? ERROR_COLOR : COLORS.plantation,
     fillOpacity: 0.45,

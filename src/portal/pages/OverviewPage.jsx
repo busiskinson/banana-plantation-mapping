@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getPortalStats } from '../../services/portal-service.js'
 import DemoDataBadge from '../../components/DemoDataBadge.jsx'
 import './OverviewPage.css'
+import LoadingBlock from '../../components/LoadingBlock.jsx'
 
 export default function OverviewPage() {
   const [stats, setStats] = useState(null)
@@ -32,7 +33,7 @@ export default function OverviewPage() {
           {error}
         </p>
       )}
-      {!stats && !error && <p className="muted">Loading…</p>}
+      {!stats && !error && <LoadingBlock rows={4} variant="cards" />}
 
       {stats && (
         <>

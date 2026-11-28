@@ -20,5 +20,5 @@ test('rows with errors are drawn red, the others in the plantation colour', asyn
   const { container } = render(<PreviewMap boundaries={loadBoundaries()} features={features} errorIndexes={[1]} />)
   await waitFor(() => expect(container.querySelectorAll('path.upload-area')).toHaveLength(2))
   const strokes = [...container.querySelectorAll('path.upload-area')].map((p) => p.getAttribute('stroke'))
-  expect(strokes).toEqual(['#f2f1ec', '#e5654f'])
+  expect(strokes).toEqual(['#F5F5F5', '#e5654f'])
 })

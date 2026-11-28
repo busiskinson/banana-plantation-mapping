@@ -13,7 +13,7 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-4);
   max-width: 1100px;
 }
 
@@ -22,9 +22,10 @@
   gap: var(--space-1);
   align-content: start;
   padding: var(--space-4) var(--space-5);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  background: var(--surface-glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-1);
 }
 
 .stat-card__label {
@@ -33,8 +34,10 @@
 }
 
 .stat-card__value {
+  font-family: var(--font-mono);
   font-size: var(--fs-2xl);
-  font-weight: 600;
+  font-weight: 400;
+  color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
 
@@ -45,6 +48,6 @@
 
 .stat-card__link {
   font-size: var(--fs-sm);
-  color: var(--gold);
+  color: var(--c-gold-light);
   margin-top: var(--space-1);
 }

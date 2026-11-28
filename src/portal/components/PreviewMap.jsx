@@ -54,7 +54,7 @@ export default function PreviewMap({ boundaries, features, errorIndexes = [], la
       style: (f) => ({
         fillColor: f.properties._error ? ERROR_COLOR : COLORS.plantation,
         fillOpacity: 0.45,
-        color: f.properties._error ? ERROR_COLOR : '#f2f1ec',
+        color: f.properties._error ? ERROR_COLOR : COLORS.line,
         weight: 2,
       }),
     }).addTo(map)
