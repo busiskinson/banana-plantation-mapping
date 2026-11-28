@@ -155,3 +155,9 @@ test('the hero shows the student background image', async () => {
   expect(container.querySelector('img.hero__bg')).toHaveAttribute('src', '/media/hero-background.webp')
   await mapCard()
 })
+
+test('the map card hint says hover for names and click to open the map', async () => {
+  renderHero()
+  await mapCard()
+  expect(screen.getByTestId('hover-name')).toHaveTextContent('Hover a barangay to see its name · click to open the map')
+})
