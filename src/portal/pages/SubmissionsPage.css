@@ -11,6 +11,8 @@
 }
 
 .subs__card {
+  /* A grid item may shrink below its table's width; the table then scrolls inside .table-wrap. */
+  min-width: 0;
   display: grid;
   gap: var(--space-3);
   padding: var(--space-5);

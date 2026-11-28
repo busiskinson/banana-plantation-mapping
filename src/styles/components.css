@@ -673,3 +673,10 @@
   height: 112px;
   border-radius: var(--radius-lg);
 }
+
+/* Touch screens: small buttons still get a 44px tap target. */
+@media (pointer: coarse) {
+  .btn-sm {
+    min-height: 44px;
+  }
+}

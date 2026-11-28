@@ -97,7 +97,7 @@ export default function VerificationPage() {
       )}
 
       {pending === null ? (
-        <p className="muted">Loading submissions…</p>
+        !error && <p className="muted">Loading submissions…</p>
       ) : pending.length === 0 ? (
         <div className="empty-panel">
           <p>No datasets are waiting for review.</p>

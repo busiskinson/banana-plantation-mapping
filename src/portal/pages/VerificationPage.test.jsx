@@ -5,13 +5,14 @@ import { beforeEach, expect, test, vi } from 'vitest'
 import { AuthContext } from '../../auth/AuthContext.js'
 import { loadBoundaries } from '../../test/fixtures.js'
 
-const svc = vi.hoisted(() => ({ pending: [], listCalls: 0, review: [] }))
+const svc = vi.hoisted(() => ({ pending: [], listCalls: 0, review: [], fail: false }))
 
 vi.mock('../components/PreviewMap.jsx', () => ({ default: () => <div data-testid="preview-map" /> }))
 vi.mock('../../services/map-service.js', async (orig) => ({ ...(await orig()), getBoundaries: async () => loadBoundaries() }))
 vi.mock('../../services/portal-service.js', () => ({
   listDatasets: async () => {
     svc.listCalls += 1
+    if (svc.fail) throw new Error('Could not load datasets.')
     return svc.pending
   },
   getDatasetFeatures: async () => ({
@@ -76,4 +77,15 @@ test('rejecting asks for a reason and sends it', async () => {
   await userEvent.type(screen.getByLabelText('Reason for rejection'), 'Overlaps road')
   await userEvent.click(screen.getByRole('button', { name: 'Confirm rejection' }))
   expect(svc.review).toEqual([['ds-1', 'REJECTED', 'Overlaps road']])
+})
+
+test('if the list fails to load, the error shows and no endless "Loading" line stays', async () => {
+  svc.fail = true
+  try {
+    renderPage()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load datasets.')
+    expect(screen.queryByText(/Loading submissions/)).toBeNull()
+  } finally {
+    svc.fail = false
+  }
 })

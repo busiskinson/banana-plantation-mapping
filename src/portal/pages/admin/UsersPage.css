@@ -44,3 +44,9 @@
   min-width: 0;
   font-family: var(--font-mono);
 }
+
+@media (pointer: coarse) {
+  .data-table select {
+    min-height: 44px;
+  }
+}
