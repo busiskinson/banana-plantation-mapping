@@ -15,7 +15,7 @@
   height: 120%;
   z-index: -1;
   background:
-    radial-gradient(closest-side, rgb(183 229 50 / 0.07), transparent),
+    radial-gradient(closest-side, rgb(30 122 69 / 0.07), transparent),
     radial-gradient(ellipse 60% 50% at 70% 40%, rgb(212 175 55 / 0.08), transparent 70%);
   pointer-events: none;
 }
@@ -77,7 +77,7 @@
   margin: 0;
   border-radius: var(--radius-xl);
   overflow: hidden;
-  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-3), 0 0 0 1px rgb(212 175 55 / 0.12);
+  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-3), 0 0 0 1px rgb(212 175 55 / 0.12);
   animation: hero-map-in var(--dur-slow) var(--ease-out) both;
 }
 
@@ -106,7 +106,7 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--border);
   font-size: var(--fs-sm);
 }
 
@@ -118,7 +118,7 @@
 }
 
 .hero-map__place svg {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .hero-map__svg {
@@ -126,7 +126,7 @@
   width: 100%;
   height: auto;
   max-height: min(52vh, 560px); /* keeps the whole card on screen on 800 px tall laptops */
-  background: var(--c-forest);
+  background: var(--surface-sunken);
 }
 
 /* Satellite outside the municipality: faint context only. */
@@ -136,7 +136,7 @@
 
 .hero-map__barangay {
   fill: transparent;
-  stroke: rgb(245 245 245 / 0.45);
+  stroke: rgb(18 61 42 / 0.45);
   stroke-width: 0.8;
   cursor: pointer;
   transition: fill var(--dur-fast) var(--ease-out);
@@ -171,7 +171,7 @@
   margin: 0;
   padding: var(--space-2) var(--space-4);
   min-height: 2.25rem;
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--border);
   font-size: var(--fs-xs);
   color: var(--text-muted);
 }
@@ -180,7 +180,7 @@
   display: grid;
   gap: var(--space-3);
   padding: var(--space-4);
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--border);
 }
 
 .hero-map__stats {
@@ -193,8 +193,8 @@
 .hero-map__stats div {
   padding: var(--space-3);
   border-radius: var(--radius);
-  background: rgb(8 13 10 / 0.45);
-  border: 1px solid var(--glass-border);
+  background: rgb(255 255 255 / 0.45);
+  border: 1px solid var(--border);
 }
 
 .hero-map__stats dt {
@@ -205,7 +205,7 @@
 .hero-map__stats dd {
   margin: var(--space-1) 0 0;
   font-size: var(--fs-xl);
-  color: var(--accent);
+  color: var(--accent-ink);
   font-variant-numeric: tabular-nums;
 }
 

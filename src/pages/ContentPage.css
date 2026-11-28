@@ -1,9 +1,9 @@
 .content-page__hero {
   padding-block: calc(var(--header-h) + clamp(32px, 6vw, 72px)) var(--space-6);
   margin-top: calc(var(--header-h) * -1);
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--border);
   background:
-    radial-gradient(ellipse 60% 100% at 10% 0%, rgb(16 37 26 / 0.95), transparent 70%),
+    radial-gradient(ellipse 60% 100% at 10% 0%, rgb(30 122 69 / 0.08), transparent 70%),
     radial-gradient(ellipse 40% 80% at 95% 0%, rgb(212 175 55 / 0.07), transparent 70%);
 }
 
@@ -81,7 +81,7 @@
 
 .about-facts .mono {
   font-size: var(--fs-xl);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .about-facts__label {
@@ -123,8 +123,8 @@
   position: relative;
   padding: var(--space-5) var(--space-4) var(--space-4);
   border-radius: var(--radius);
-  border: 1px solid var(--glass-border);
-  background: rgb(8 13 10 / 0.35);
+  border: 1px solid var(--border);
+  background: rgb(255 255 255 / 0.35);
 }
 
 .step__num {
@@ -135,7 +135,7 @@
   margin-bottom: var(--space-3);
   border-radius: 50%;
   background: var(--grad-cta);
-  color: var(--c-cta-ink);
+  color: var(--cta-ink);
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
 }

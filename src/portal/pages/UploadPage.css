@@ -7,7 +7,7 @@
 .upload code {
   font-family: var(--font-mono);
   font-size: 0.9em;
-  color: var(--c-gold-light);
+  color: var(--accent-ink);
 }
 
 .dropzone {
@@ -19,7 +19,7 @@
   border-radius: var(--radius-xl);
   background:
     radial-gradient(ellipse 60% 80% at 50% 0%, rgb(212 175 55 / 0.06), transparent 70%),
-    var(--surface-glass);
+    var(--surface);
   cursor: pointer;
   text-align: center;
   transition:
@@ -29,7 +29,7 @@
 
 .dropzone:hover,
 .dropzone:focus-within {
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
   border-style: solid;
 }
 
@@ -38,7 +38,7 @@
 }
 
 .dropzone svg {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .dropzone__title {
@@ -63,7 +63,7 @@
 }
 
 .text-ok {
-  color: var(--c-lime);
+  color: var(--brand-2);
 }
 
 .upload__fields {
@@ -89,7 +89,7 @@
   display: flex;
   gap: var(--space-1);
   margin-bottom: var(--space-4);
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--border);
 }
 
 .upload__tab {
@@ -115,11 +115,11 @@
 
 .upload__tab[aria-selected='true'] {
   color: var(--text);
-  border-bottom-color: var(--accent);
+  border-bottom-color: var(--accent-ink);
 }
 
 .upload__tab:focus-visible {
-  outline: 2px solid var(--c-lime);
+  outline: 2px solid var(--brand-2);
   outline-offset: 2px;
 }
 
@@ -128,7 +128,7 @@
   padding: 0 var(--space-1);
   border-radius: 999px;
   background: var(--grad-cta);
-  color: var(--c-cta-ink);
+  color: var(--cta-ink);
   font-size: var(--fs-xs);
   text-align: center;
 }

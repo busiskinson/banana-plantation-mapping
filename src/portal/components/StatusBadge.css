@@ -12,15 +12,15 @@
 }
 
 .status-badge--approved {
-  color: var(--c-lime);
+  color: var(--brand-2);
 }
 
 .status-badge--pending {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .status-badge--rejected {
-  color: #f08c79;
+  color: var(--danger);
 }
 
 .status-badge--draft,

@@ -1,10 +1,10 @@
 .site-footer {
   position: relative;
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--border);
   background:
     radial-gradient(ellipse 60% 120% at 100% 100%, rgb(212 175 55 / 0.05), transparent 70%),
-    var(--surface-glass-strong);
-  box-shadow: inset 0 1px 0 var(--glass-highlight);
+    var(--surface-strong);
+  box-shadow: inset 0 1px 0 var(--highlight);
   padding-block: var(--space-7);
   font-size: var(--fs-sm);
   color: var(--text-muted);
@@ -47,13 +47,13 @@
 }
 
 .site-footer a:hover {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .site-footer__credits {
   grid-column: 1 / -1;
   font-size: var(--fs-xs);
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--border);
   padding-top: var(--space-4);
   margin: 0;
 }

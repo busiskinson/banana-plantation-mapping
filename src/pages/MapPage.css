@@ -15,7 +15,7 @@
 .map-view {
   position: absolute;
   inset: 0;
-  background: var(--c-bg);
+  background: var(--bg);
   /* Leaflet panes use z-index 200–700; keep them inside the map so the floating cards stay on top. */
   isolation: isolate;
 }
@@ -31,8 +31,8 @@
 .map-page .leaflet-bar,
 .map-page .leaflet-control-scale-line {
   background: var(--surface-map);
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-2);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-2);
   backdrop-filter: blur(var(--blur-map));
   -webkit-backdrop-filter: blur(var(--blur-map));
 }
@@ -46,7 +46,7 @@
   .map-popup-wrap .leaflet-popup-content-wrapper,
   .map-page .leaflet-bar,
   .map-page .leaflet-control-scale-line {
-    background: rgb(8 18 13 / 0.95);
+    background: rgb(255 255 255 / 0.97);
   }
 }
 
@@ -61,7 +61,7 @@
   width: 44px;
   height: 44px;
   border-radius: var(--radius);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   background: var(--surface-map);
   color: var(--text);
   transition:
@@ -84,7 +84,7 @@
 }
 
 .icon-btn:hover {
-  background: rgb(245 245 245 / 0.06);
+  background: rgb(18 61 42 / 0.06);
   border-color: transparent;
 }
 
@@ -130,12 +130,12 @@
 }
 
 .map-search__field:hover {
-  border-color: rgb(245 245 245 / 0.2);
+  border-color: rgb(18 61 42 / 0.2);
 }
 
 .map-search__field:focus-within {
-  border-color: var(--c-lime);
-  box-shadow: 0 0 0 3px rgb(183 229 50 / 0.2), var(--shadow-2);
+  border-color: var(--brand-2);
+  box-shadow: 0 0 0 3px rgb(30 122 69 / 0.2), var(--shadow-2);
 }
 
 .map-search input {
@@ -252,13 +252,13 @@
 }
 
 .layer-panel__item:hover {
-  background: rgb(245 245 245 / 0.05);
+  background: rgb(18 61 42 / 0.05);
 }
 
 .layer-panel__item input {
   width: 18px;
   height: 18px;
-  accent-color: var(--accent);
+  accent-color: var(--accent-ink);
   cursor: pointer;
 }
 
@@ -338,7 +338,7 @@
 }
 
 .legend-swatch--barangay {
-  border: 1px solid rgb(245 245 245 / 0.6);
+  border: 1px solid rgb(18 61 42 / 0.6);
 }
 
 /* Offline note */
@@ -404,7 +404,7 @@
   height: 4px;
   margin-left: -18px;
   border-radius: 2px;
-  background: rgb(245 245 245 / 0.25);
+  background: rgb(18 61 42 / 0.25);
 }
 
 @keyframes sheet-in {
@@ -428,7 +428,7 @@
   font-size: var(--fs-xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 600;
 }
 
@@ -448,7 +448,7 @@
   grid-template-columns: 120px 1fr;
   gap: var(--space-3);
   font-size: var(--fs-sm);
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--border);
   padding-bottom: var(--space-2);
 }
 
@@ -536,7 +536,7 @@
 .map-popup strong {
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
-  color: var(--c-gold-light);
+  color: var(--accent-ink);
 }
 
 .map-popup span {
@@ -552,7 +552,7 @@
   place-content: center;
   justify-items: center;
   gap: var(--space-3);
-  background: rgb(8 13 10 / 0.82);
+  background: rgb(255 255 255 / 0.82);
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
@@ -564,9 +564,9 @@
   margin: 0;
   padding: var(--space-5) var(--space-6);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   background: var(--surface-map);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-2);
+  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-2);
 }
 
 .map-loading__card p {
@@ -613,7 +613,7 @@
 
 /* Leaflet in theme: dark base shows through when satellite tiles are unavailable */
 .map-page .leaflet-container {
-  background: var(--c-bg);
+  background: var(--bg);
   font: inherit;
 }
 
@@ -628,15 +628,15 @@
   line-height: 44px;
   background: transparent;
   color: var(--text);
-  border-bottom-color: var(--glass-border);
+  border-bottom-color: var(--border);
   transition:
     background-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
 }
 
 .map-page .leaflet-bar a:hover {
-  background: rgb(212 175 55 / 0.12);
-  color: var(--c-gold-light);
+  background: rgb(216 173 50 / 0.16);
+  color: var(--brand);
 }
 
 .map-page .leaflet-bar a.leaflet-disabled,
@@ -648,7 +648,7 @@
 }
 
 .map-page .leaflet-bar a:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--c-lime);
+  box-shadow: inset 0 0 0 2px var(--brand-2);
 }
 
 .map-page .leaflet-bottom.leaflet-right {
@@ -774,7 +774,7 @@
 .map-legend--embedded {
   margin-top: var(--space-4);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--border);
 }
 
 /* GIS tools card (left column on desktop, inside the Layers sheet on phones) */
@@ -790,7 +790,7 @@
 .gis-tools--embedded {
   margin-top: var(--space-4);
   padding: var(--space-3) 0 0;
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--border);
 }
 
 .gis-tools__title {
@@ -829,7 +829,7 @@
 }
 
 .info-panel__warning {
-  color: #f08c79;
+  color: var(--danger);
   font-style: normal;
 }
 
@@ -837,7 +837,7 @@
 .info-panel__calc {
   margin-top: var(--space-2);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--border);
 }
 
 .info-panel__calc-title {
@@ -921,7 +921,7 @@
 .map-search__results,
 .layer-panel__sheet {
   scrollbar-width: thin;
-  scrollbar-color: rgb(245 245 245 / 0.28) transparent;
+  scrollbar-color: rgb(18 61 42 / 0.28) transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

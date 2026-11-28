@@ -23,7 +23,7 @@
 }
 
 .check--ok {
-  color: var(--c-lime);
+  color: var(--brand-2);
 }
 
 .check--error {

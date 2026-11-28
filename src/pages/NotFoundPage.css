@@ -16,7 +16,7 @@
 }
 
 .not-found__icon {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .not-found__code {

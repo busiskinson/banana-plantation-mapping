@@ -23,7 +23,7 @@
   left: 11px;
   width: 2px;
   border-radius: 1px;
-  background: var(--glass-border);
+  background: var(--border);
 }
 
 .activity__item {
@@ -32,9 +32,9 @@
   gap: var(--space-1);
   margin-bottom: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--surface-glass);
+  background: var(--surface);
   font-size: var(--fs-sm);
 }
 
@@ -47,7 +47,7 @@
   height: 12px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 3px var(--c-bg), 0 0 10px rgb(212 175 55 / 0.4);
+  box-shadow: 0 0 0 3px var(--bg), 0 0 10px rgb(212 175 55 / 0.4);
 }
 
 .activity__item:last-child {

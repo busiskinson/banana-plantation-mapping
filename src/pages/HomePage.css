@@ -23,7 +23,7 @@
 
 /* Study area */
 .study-area {
-  border-top: 1px solid var(--glass-border);
+  border-top: 1px solid var(--border);
 }
 
 .study-area__grid {
@@ -58,7 +58,7 @@
   font-family: var(--font-mono);
   font-size: var(--fs-2xl);
   font-weight: 400;
-  color: var(--accent);
+  color: var(--accent-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -71,8 +71,8 @@
 .study-area__figure {
   margin: 0;
   background:
-    radial-gradient(circle at 30% 20%, rgb(183 229 50 / 0.06), transparent 60%),
-    var(--surface-glass);
+    radial-gradient(circle at 30% 20%, rgb(30 122 69 / 0.06), transparent 60%),
+    var(--surface);
   border-radius: var(--radius-xl);
   padding: var(--space-5);
 }
@@ -93,8 +93,8 @@
 }
 
 .boundary-sketch__barangay {
-  fill: rgb(183 229 50 / 0.1);
-  stroke: rgb(245 245 245 / 0.5);
+  fill: rgb(30 122 69 / 0.1);
+  stroke: rgb(18 61 42 / 0.5);
   stroke-width: 0.8;
   transition: fill var(--dur) var(--ease-out);
 }

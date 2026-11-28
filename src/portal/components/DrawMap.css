@@ -1,19 +1,19 @@
 .draw-map {
   height: 460px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
 /* Dark base when satellite tiles are missing; keep Leaflet panes inside the box. */
 .draw-map.leaflet-container {
-  background: var(--c-bg);
+  background: var(--bg);
   isolation: isolate;
   font: inherit;
 }
 
 .draw-map .leaflet-bar {
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: var(--shadow-1);
@@ -22,7 +22,7 @@
 .draw-map .leaflet-bar a {
   background: var(--surface-map);
   color: var(--text);
-  border-bottom-color: var(--glass-border);
+  border-bottom-color: var(--border);
 }
 
 /* We drive Geoman from our own buttons. */
