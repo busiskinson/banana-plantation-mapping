@@ -92,6 +92,13 @@ export default function StatisticsSection({ plantations: shared }) {
               <Bars label="By variety" rows={s.byVariety} icon={Sprout} />
               <Bars label="By barangay" rows={s.byBarangay} icon={MapPin} gold />
             </div>
+            {s.missingArea > 0 && (
+              <p className="fine-print">
+                {s.missingArea === 1
+                  ? '1 plantation area has no recorded size and counts as 0 ha.'
+                  : `${s.missingArea} plantation areas have no recorded size and count as 0 ha.`}
+              </p>
+            )}
             <p className="fine-print">
               <BarChart3 size={14} aria-hidden="true" /> Areas are the recorded plantation areas (area_ha) of each
               published dataset; they are not official statistics.

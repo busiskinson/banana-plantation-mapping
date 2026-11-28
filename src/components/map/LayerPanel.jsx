@@ -61,7 +61,7 @@ export default function LayerPanel({ visibility, onToggle, satelliteAvailable, t
           {list}
           {tools}
           {/* The floating legend is hidden on phones, so the colour key lives here. */}
-          <MapLegend visibility={visibility} embedded />
+          <MapLegend visibility={visibility} embedded satelliteAvailable={satelliteAvailable} />
         </div>
       )}
     </div>

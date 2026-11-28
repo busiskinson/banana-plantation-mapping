@@ -11,15 +11,18 @@ export function summarize(features) {
   const byVariety = new Map()
   const byBarangay = new Map()
   let ha = 0
+  let missingArea = 0
   for (const { properties: p } of features) {
-    const area = Number(p.area_ha) || 0
+    const known = p.area_ha != null && Number.isFinite(Number(p.area_ha))
+    if (!known) missingArea += 1
+    const area = known ? Number(p.area_ha) : 0
     ha += area
     const v = varietyLabel(p.variety)
     const vr = byVariety.get(v) ?? { name: v, color: varietyColor(p.variety), count: 0, ha: 0 }
     vr.count += 1
     vr.ha += area
     byVariety.set(v, vr)
-    const b = p.barangay ?? 'Unknown'
+    const b = (typeof p.barangay === 'string' && p.barangay.trim()) || 'Barangay not recorded'
     const br = byBarangay.get(b) ?? { name: b, count: 0, ha: 0 }
     br.count += 1
     br.ha += area
@@ -31,5 +34,6 @@ export function summarize(features) {
     byVariety: sorted(byVariety),
     byBarangay: sorted(byBarangay),
     isDemo: features.some((f) => f.properties.is_demo),
+    missingArea,
   }
 }

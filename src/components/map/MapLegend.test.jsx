@@ -30,3 +30,8 @@ test('the legend separates imagery, boundaries and plantations', () => {
   expect(screen.queryByRole('heading', { name: 'Imagery' })).toBeNull()
   expect(screen.queryByRole('heading', { name: 'Boundaries' })).toBeNull()
 })
+
+test('when the satellite imagery is not loading, the legend says so', () => {
+  render(<MapLegend visibility={{ ...all, satellite: true }} satelliteAvailable={false} />)
+  expect(screen.getByText(/EOxCloudless 2024 satellite/)).toHaveTextContent(/not loading/)
+})

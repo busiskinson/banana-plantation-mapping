@@ -28,5 +28,11 @@ test('demo flag is set when any plantation is demonstration data', () => {
 
 test('missing areas count as zero hectares, empty input gives empty lists', () => {
   expect(summarize([f('Lakatan', 'Bato', null)]).total).toEqual({ count: 1, ha: 0 })
-  expect(summarize([])).toEqual({ total: { count: 0, ha: 0 }, byVariety: [], byBarangay: [], isDemo: false })
+  expect(summarize([])).toEqual({ total: { count: 0, ha: 0 }, byVariety: [], byBarangay: [], isDemo: false, missingArea: 0 })
+})
+
+test('a blank barangay is shown as "Barangay not recorded" and missing areas are counted', () => {
+  const s = summarize([f('Lakatan', '  ', 1), f('Lakatan', 'Bato', null), f('Lakatan', 'Bato', 2)])
+  expect(s.byBarangay.map((b) => b.name)).toEqual(['Bato', 'Barangay not recorded'])
+  expect(s.missingArea).toBe(1)
 })

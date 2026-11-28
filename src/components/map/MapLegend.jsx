@@ -9,7 +9,7 @@ const BOUNDARIES = [
  * Legend for the visible layers, in three groups — imagery, boundaries, plantation areas — each shown only
  * while its layer is on (text + swatch, never colour alone).
  */
-export default function MapLegend({ visibility, embedded = false }) {
+export default function MapLegend({ visibility, embedded = false, satelliteAvailable = true }) {
   const boundaries = BOUNDARIES.filter((i) => visibility[i.key])
   if (boundaries.length === 0 && !visibility.plantations && !visibility.satellite) return null
   return (
@@ -21,7 +21,7 @@ export default function MapLegend({ visibility, embedded = false }) {
           <ul>
             <li>
               <span className="legend-swatch legend-swatch--imagery" aria-hidden="true" />
-              EOxCloudless 2024 satellite
+              EOxCloudless 2024 satellite{!satelliteAvailable && ' (not loading)'}
             </li>
           </ul>
         </>

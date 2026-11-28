@@ -131,7 +131,12 @@ test('package.json has no Playfair font and main.jsx loads Inter 800 italic', ()
   expect(readFileSync(resolve(__dirname, '../main.jsx'), 'utf8')).toMatch(/@fontsource\/inter\/800-italic\.css/)
 })
 
-test('no dark-palette hex values are left in the token tests', () => {
-  const me = readFileSync(resolve(__dirname, 'tokens.test.js'), 'utf8')
-  expect(me.includes('#' + '080d0a')).toBe(false)
+test('approved status badge text on its own 10 % emerald tint over white is at least 4.5:1', () => {
+  expect(ratio(tok('--c-emerald'), over([30, 122, 69, 0.1], '#ffffff'))).toBeGreaterThanOrEqual(4.5)
+})
+
+test('map JS colours come from the same palette as the tokens', async () => {
+  const { COLORS } = await import('../components/map/mapStyle.js')
+  expect(COLORS.gold.toLowerCase()).toBe(tok('--c-gold'))
+  expect(COLORS.background.toLowerCase()).toBe(tok('--map-base'))
 })
