@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
 import InfoPanel from './InfoPanel.jsx'
 
@@ -129,4 +130,12 @@ test('a plantation partly outside its barangay is flagged', () => {
   render(<InfoPanel selection={{ ...plantation, measurements }} onClose={() => {}} />)
   expect(screen.getByText('80%')).toBeInTheDocument()
   expect(screen.getByText('Partly outside its barangay')).toBeInTheDocument()
+})
+
+test('Escape closes the details panel', async () => {
+  setWidth(false)
+  const onClose = vi.fn()
+  render(<InfoPanel selection={barangay} onClose={onClose} />)
+  await userEvent.setup().keyboard('{Escape}')
+  expect(onClose).toHaveBeenCalledTimes(1)
 })

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { X } from 'lucide-react'
 import DemoDataBadge from '../DemoDataBadge.jsx'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
@@ -49,6 +50,16 @@ function Row({ label, children, mono = false }) {
  */
 export default function InfoPanel({ selection, onClose }) {
   const isPhone = useMediaQuery('(max-width: 767px)')
+  const open = Boolean(selection)
+
+  // Escape closes the panel (listener only while it is open).
+  useEffect(() => {
+    if (!open) return undefined
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
   if (!selection) return null
   const p = selection.feature.properties
 
