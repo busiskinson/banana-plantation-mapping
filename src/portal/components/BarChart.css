@@ -1,5 +1,12 @@
+.bar-chart__scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
 .bar-chart {
+  display: block;
   width: 100%;
+  min-width: 560px; /* below this the labels would shrink under 10px */
   max-width: 760px;
   height: auto;
 }
