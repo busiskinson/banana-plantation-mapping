@@ -1,46 +1,62 @@
-/* Design tokens — Banana Plantation Mapping (premium redesign, spec 2026-11-27).
-   Layers: raw palette (--c-*) → semantic tokens → old names kept as aliases during the migration.
+/* Design tokens — Banana Plantation Mapping (light glass redesign, spec 2026-11-28).
+   Layers: raw palette (--c-*) → semantic tokens. About 50 % white, 30 % green, 20 % gold.
    Use these, never raw hex, in components. */
 :root {
   /* Raw palette */
-  --c-bg: #080D0A;
-  --c-forest: #06140D;
-  --c-green-2: #10251A;
-  --c-lime: #B7E532;
-  --c-gold: #D4AF37;
+  --c-white: #FFFFFF;
+  --c-soft: #F8FAF7;
+  --c-forest: #123D2A;
+  --c-emerald: #1E7A45;
+  --c-deep: #092719;
+  --c-gold: #D8AD32;
   --c-gold-light: #F5D76E;
-  --c-text: #F5F5F5;
-  --c-muted: #A7B2A9;
-  --c-apricot: #E9A86B;
-  --c-cta-ink: #1A1405;
+  --c-ink: #10291C;
+  --c-muted: #4A5E51;
+  --c-amber: #8A4B00;
+  --c-red: #B42318;
 
-  /* Semantic */
-  --accent: var(--c-gold);
-  --accent-2: var(--c-lime);
-  --success: var(--c-lime);
-  --surface-glass: rgb(16 37 26 / 0.55);
-  --surface-glass-strong: rgb(16 37 26 / 0.78);
-  /* Panels over the live satellite map: darker, so muted text stays >= 4.5:1 even over bright imagery. */
-  --surface-map: rgb(8 18 13 / 0.86);
-  --glass-border: rgb(245 245 245 / 0.08);
-  --glass-highlight: rgb(255 255 255 / 0.06);
+  /* Surfaces (white glass) */
+  --bg: var(--c-soft);
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-strong: rgba(255, 255, 255, 0.9);
+  --surface-solid: var(--c-white);
+  --surface-sunken: #EEF4EF;
+  /* Panels over the live satellite map: almost opaque so text stays readable over any imagery. */
+  --surface-map: rgba(255, 255, 255, 0.92);
+  --border: rgb(18 61 42 / 0.14);
+  --border-strong: rgb(18 61 42 / 0.28);
+  --border-gold: rgb(216 173 50 / 0.45);
+  --highlight: rgb(255 255 255 / 0.9);
+  --tint: rgb(18 61 42 / 0.05);
+  --tint-strong: rgb(18 61 42 / 0.1);
   --blur-chrome: 16px;
   --blur-map: 10px;
-  --glow-gold: 0 0 0 1px rgb(212 175 55 / 0.35), 0 8px 32px rgb(212 175 55 / 0.12);
-  --glow-lime: 0 0 0 1px rgb(183 229 50 / 0.35), 0 8px 28px rgb(183 229 50 / 0.1);
-  --grad-cta: linear-gradient(135deg, var(--c-gold-light), var(--c-gold));
 
-  /* Semantic names used across components */
-  --demo: var(--c-apricot);
-  --text: var(--c-text);
+  /* Text and brand */
+  --text: var(--c-ink);
   --text-muted: var(--c-muted);
-  --danger: #e5654f;
+  --brand: var(--c-forest);
+  --brand-2: var(--c-emerald);
+  --on-brand: var(--c-white);
+  --accent: var(--c-gold);
+  /* Gold-coloured text on white (plain gold is only 2:1 on white). */
+  --accent-ink: #7A5500;
+  --success: var(--c-emerald);
+  --danger: var(--c-red);
+  --demo: var(--c-amber);
+  --cta-ink: var(--c-deep);
+
+  /* Gradients and glows */
+  --grad-brand: linear-gradient(135deg, var(--c-forest), var(--c-emerald));
+  --grad-cta: linear-gradient(135deg, var(--c-gold-light), var(--c-gold));
+  --glow-brand: 0 0 0 1px rgb(30 122 69 / 0.25), 0 8px 24px rgb(30 122 69 / 0.18);
+  --glow-gold: 0 0 0 1px rgb(216 173 50 / 0.4), 0 8px 24px rgb(216 173 50 / 0.2);
 
   /* Map */
   --plantation: #7fa650;
 
   /* Typography */
-  --font-display: 'Playfair Display', Georgia, serif;
+  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
   --fs-xs: 0.8125rem;
@@ -50,7 +66,7 @@
   --fs-xl: 1.375rem;
   --fs-2xl: 1.875rem;
   --fs-3xl: clamp(2.25rem, 5vw, 3.5rem);
-  --fs-hero: clamp(2.5rem, 7vw, 5rem);
+  --fs-hero: clamp(2.75rem, 7.5vw, 5.75rem);
 
   /* Spacing */
   --space-1: 4px;
@@ -69,14 +85,14 @@
   --radius-xl: 24px;
   --radius-pill: 999px;
 
-  /* Elevation */
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 8px rgb(0 0 0 / 0.2);
-  --shadow-2: 0 8px 24px rgb(0 0 0 / 0.35);
-  --shadow-3: 0 24px 64px rgb(0 0 0 / 0.5);
-  --focus-ring: 0 0 0 2px var(--c-bg), 0 0 0 4px var(--c-lime);
+  /* Elevation (soft, green-tinted) */
+  --shadow-1: 0 1px 2px rgb(9 39 25 / 0.06), 0 2px 8px rgb(9 39 25 / 0.06);
+  --shadow-2: 0 10px 30px rgb(9 39 25 / 0.1);
+  --shadow-3: 0 24px 60px rgb(9 39 25 / 0.16);
+  --focus-ring: 0 0 0 2px var(--c-white), 0 0 0 4px var(--c-emerald);
 
   /* Layout */
-  --header-h: 64px;
+  --header-h: 72px;
   --content-w: 1200px;
 
   /* Motion */
