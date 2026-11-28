@@ -3,6 +3,7 @@ import { UserPlus } from 'lucide-react'
 import useAuth from '../../../auth/useAuth.js'
 import { listUsers, setUserActive, setUserRole } from '../../../services/admin-service.js'
 import CreateUserDialog from '../../components/CreateUserDialog.jsx'
+import LoadingBlock from '../../../components/LoadingBlock.jsx'
 import './UsersPage.css'
 
 const fmt = (iso) => (iso ? new Date(iso).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' }) : 'Never')
@@ -53,7 +54,7 @@ export default function UsersPage() {
           {error}
         </p>
       )}
-      {!users && !error && <p className="muted">Loading accounts…</p>}
+      {!users && !error && <LoadingBlock rows={4} />}
 
       {users && (
         <div className="table-wrap">

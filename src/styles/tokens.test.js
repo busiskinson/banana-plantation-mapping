@@ -76,11 +76,18 @@ function usesOf(re) {
   return out
 }
 
+const ALIAS_USE = /var\(\s*--(bg|surface|surface-2|border|primary|primary-hover|earth|gold|shadow)\s*[,)]/
+
 test('old alias names are retired everywhere', () => {
   for (const n of ['--bg', '--surface', '--surface-2', '--border', '--primary', '--primary-hover', '--earth', '--gold', '--shadow']) {
     expect(raw(n), n).toBeUndefined()
   }
-  expect(usesOf(/var\(--(bg|surface|surface-2|border|primary|primary-hover|earth|gold|shadow)\)/)).toEqual([])
+  expect(usesOf(ALIAS_USE)).toEqual([])
+})
+
+test('the alias check also catches fallbacks and spaces', () => {
+  for (const s of ['var(--gold)', 'var(--gold, #fff)', 'var( --border )']) expect(s).toMatch(ALIAS_USE)
+  expect('var(--gold-light)').not.toMatch(ALIAS_USE)
 })
 
 test.each([

@@ -124,3 +124,24 @@ test('small buttons and table selects reach 44px on touch screens', () => {
   expect(css).toMatch(/@media \(pointer: coarse\)\s*\{[^}]*\.btn-sm[^{]*\{[^}]*min-height:\s*44px/)
   expect(read('src/portal/pages/admin/UsersPage.css')).toMatch(/@media \(pointer: coarse\)[\s\S]*\.data-table select[^{]*\{[^}]*min-height:\s*44px/)
 })
+
+test('disabled zoom buttons look disabled, and the unused popup close-button rule is gone', () => {
+  const css = read('src/pages/MapPage.css')
+  expect(css).toMatch(/\.leaflet-bar a\.leaflet-disabled[^{]*\{[^}]*opacity/)
+  expect(css).not.toMatch(/leaflet-popup-close-button/)
+})
+
+test('skeleton rows are counted without the hidden label', () => {
+  const css = read('src/styles/components.css')
+  expect(css).not.toMatch(/loading-block__item:nth-child\(3n\)/)
+  expect(css).toMatch(/loading-block__item:nth-child\(3n \+ 1\)/)
+})
+
+test('every portal page uses the skeleton loader, not a plain Loading line', () => {
+  const pages = ['src/portal/pages/VerificationPage.jsx', 'src/portal/pages/RecordsPage.jsx', 'src/portal/pages/admin/UsersPage.jsx']
+  for (const p of pages) {
+    const src = read(p)
+    expect(src, p).not.toMatch(/className="muted">Loading/)
+    expect(src, p).toMatch(/<LoadingBlock/)
+  }
+})

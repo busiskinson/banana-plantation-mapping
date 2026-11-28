@@ -24,18 +24,26 @@ export default function SiteHeader({ overlay = false }) {
   const listRef = useRef(null)
   // Only pages in the menu get the sliding indicator (none on /login, 404, ...).
   const activeIndex = LINKS.findIndex((l) => matchPath({ path: l.to, end: Boolean(l.end) }, pathname))
-  const [ind, setInd] = useState({ x: 0, w: 0 })
+  const [ind, setInd] = useState({ x: 0, w: 0, animate: false })
+  // Slide only from one menu link to another; appear in place on first show (no slide in from the left).
+  const prevIndex = useRef(-1)
 
   useLayoutEffect(() => {
-    if (activeIndex < 0) return undefined
-    const measure = () => {
-      const link = listRef.current?.querySelectorAll('.site-header__link')[activeIndex]
-      if (link) setInd({ x: link.offsetLeft, w: link.offsetWidth })
+    if (activeIndex < 0) {
+      prevIndex.current = -1
+      return undefined
     }
-    measure()
-    document.fonts?.ready.then(measure) // widths change once the web font loads
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
+    const animate = prevIndex.current >= 0 && prevIndex.current !== activeIndex
+    prevIndex.current = activeIndex
+    const measure = (slide = false) => {
+      const link = listRef.current?.querySelectorAll('.site-header__link')[activeIndex]
+      if (link) setInd({ x: link.offsetLeft, w: link.offsetWidth, animate: slide })
+    }
+    measure(animate)
+    const remeasure = () => measure(false)
+    document.fonts?.ready.then(remeasure) // widths change once the web font loads
+    window.addEventListener('resize', remeasure)
+    return () => window.removeEventListener('resize', remeasure)
   }, [activeIndex])
 
   // Escape closes the open menu and puts focus back on the toggle.
@@ -99,6 +107,7 @@ export default function SiteHeader({ overlay = false }) {
                 className="site-header__indicator"
                 aria-hidden="true"
                 data-testid="nav-indicator"
+                data-animate={String(ind.animate)}
                 style={{ '--ind-x': `${ind.x}px`, '--ind-w': `${ind.w}px` }}
               />
             )}

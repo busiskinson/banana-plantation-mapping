@@ -7,6 +7,7 @@ import { getDatasetFeatures, listDatasets, reviewDataset } from '../../services/
 import DemoDataBadge from '../../components/DemoDataBadge.jsx'
 import PreviewMap from '../components/PreviewMap.jsx'
 import RejectDialog from '../components/RejectDialog.jsx'
+import LoadingBlock from '../../components/LoadingBlock.jsx'
 import './VerificationPage.css'
 
 const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' }) : '—')
@@ -97,7 +98,7 @@ export default function VerificationPage() {
       )}
 
       {pending === null ? (
-        !error && <p className="muted">Loading submissions…</p>
+        !error && <LoadingBlock rows={3} />
       ) : pending.length === 0 ? (
         <div className="empty-panel">
           <p>No datasets are waiting for review.</p>

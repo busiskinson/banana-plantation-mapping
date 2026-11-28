@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { FlaskConical } from 'lucide-react'
 import { listPlantationRecords } from '../../services/portal-service.js'
 import StatusBadge from '../components/StatusBadge.jsx'
+import LoadingBlock from '../../components/LoadingBlock.jsx'
 
 const FILTERS = [
   { value: '', label: 'All statuses' },
@@ -52,7 +53,7 @@ export default function RecordsPage() {
           {error}
         </p>
       )}
-      {rows === null && !error && <p className="muted">Loading records…</p>}
+      {rows === null && !error && <LoadingBlock rows={5} />}
       {rows && rows.length === 0 && <p className="muted">No records match this filter.</p>}
       {rows && rows.length > 0 && (
         <div className="table-wrap">
