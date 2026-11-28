@@ -54,6 +54,8 @@
 
   /* Map */
   --plantation: #7fa650;
+  /* Behind satellite tiles (and when they cannot load): dark green, so the map's light lines stay visible. */
+  --map-base: #1d3a26;
 
   /* Typography */
   --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;

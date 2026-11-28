@@ -3,7 +3,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background: var(--bg);
+  background: var(--map-base);
 }
 
 @media (min-width: 1024px) {
@@ -14,7 +14,7 @@
 
 /* Leaflet inside the preview: dark base when tiles are missing; panes stay inside the box */
 .preview-map.leaflet-container {
-  background: var(--bg);
+  background: var(--map-base);
   isolation: isolate;
 }
 

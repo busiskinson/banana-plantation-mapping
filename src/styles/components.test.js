@@ -157,3 +157,17 @@ test('buttons: green primary with white text, white glass secondary, gold CTA', 
   expect(css).toMatch(/\.btn-secondary\s*\{[^}]*var\(--surface[^)]*\)[^}]*var\(--brand\)/)
   expect(css).toMatch(/\.btn-gold\s*\{[^}]*var\(--grad-cta\)[^}]*var\(--cta-ink\)/)
 })
+
+
+test('barangay names on the satellite map are white with a dark halo (not the page text colour)', () => {
+  for (const f of ['src/pages/MapPage.css', 'src/portal/components/DrawMap.css']) {
+    expect(read(f), f).toMatch(/\.barangay-label\s*\{[^}]*color:\s*var\(--c-white\)/)
+  }
+})
+
+test('maps keep a dark base behind the tiles, so light lines stay visible when imagery is missing', () => {
+  for (const f of ['src/pages/MapPage.css', 'src/portal/components/DrawMap.css', 'src/portal/components/PreviewMap.css']) {
+    expect(read(f), f).not.toMatch(/background:\s*var\(--bg\)/)
+    expect(read(f), f).toMatch(/background:\s*var\(--map-base\)/)
+  }
+})

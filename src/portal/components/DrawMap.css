@@ -7,7 +7,7 @@
 
 /* Dark base when satellite tiles are missing; keep Leaflet panes inside the box. */
 .draw-map.leaflet-container {
-  background: var(--bg);
+  background: var(--map-base);
   isolation: isolate;
   font: inherit;
 }
@@ -40,7 +40,7 @@
   transform: translate(-50%, -50%);
   font-size: 11px;
   font-weight: 600;
-  color: var(--text);
+  color: var(--c-white); /* on satellite imagery */
   text-shadow: 0 0 3px rgb(0 0 0 / 0.9);
   pointer-events: none;
 }

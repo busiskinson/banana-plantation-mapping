@@ -263,7 +263,7 @@
   width: 100%;
   height: auto;
   max-height: min(48vh, 520px); /* keeps the whole card on screen on 800 px tall laptops */
-  background: #1d3a26; /* behind the satellite tile, so the clipped outline reads as land */
+  background: var(--map-base); /* behind the satellite tile, so the clipped outline reads as land */
 }
 
 /* Satellite outside the municipality: faint context only. */

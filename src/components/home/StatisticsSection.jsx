@@ -43,18 +43,18 @@ function Bars({ label, rows, icon: Icon, gold = false }) {
  * Plantation statistics from the approved public data (same source as the map): totals and breakdowns
  * by variety and by barangay. Demonstration data is labelled.
  */
-export default function StatisticsSection() {
+export default function StatisticsSection({ plantations: shared }) {
   const [state, setState] = useState({ status: 'loading' })
 
   useEffect(() => {
     let alive = true
-    getPublicPlantations()
+    ;(shared ?? getPublicPlantations())
       .then((fc) => alive && setState({ status: 'ready', stats: summarize(fc?.features ?? []) }))
       .catch((e) => alive && setState({ status: 'error', message: e.message }))
     return () => {
       alive = false
     }
-  }, [])
+  }, [shared])
 
   const s = state.stats
   return (

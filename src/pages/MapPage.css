@@ -15,7 +15,7 @@
 .map-view {
   position: absolute;
   inset: 0;
-  background: var(--bg);
+  background: var(--map-base);
   /* Leaflet panes use z-index 200–700; keep them inside the map so the floating cards stay on top. */
   isolation: isolate;
 }
@@ -490,7 +490,7 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: var(--text);
+  color: var(--c-white); /* on satellite imagery */
   text-shadow:
     0 0 3px rgb(0 0 0 / 0.9),
     0 0 8px rgb(0 0 0 / 0.6);
@@ -613,7 +613,7 @@
 
 /* Leaflet in theme: dark base shows through when satellite tiles are unavailable */
 .map-page .leaflet-container {
-  background: var(--bg);
+  background: var(--map-base);
   font: inherit;
 }
 

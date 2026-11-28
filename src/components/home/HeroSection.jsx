@@ -15,7 +15,11 @@ const STRENGTHS = [
 ]
 
 /** Homepage hero (student mockup): title, calls to action and strengths beside a glass card of the real map. */
-export default function HeroSection() {
+/**
+ * @param {{ plantations?: Promise<object> }} props a shared request for the approved plantations (HomePage);
+ *   when absent, the hero loads them itself.
+ */
+export default function HeroSection({ plantations: shared }) {
   const [boundaries, setBoundaries] = useState(null)
   const [plantations, setPlantations] = useState(null)
   const [failed, setFailed] = useState(false)
@@ -27,13 +31,13 @@ export default function HeroSection() {
       .then((b) => alive && setBoundaries(b))
       .catch(() => alive && setFailed(true))
     // Approved plantations only (same as the public map). If this fails, the map shows without them.
-    getPublicPlantations()
+    ;(shared ?? getPublicPlantations())
       .then((p) => alive && setPlantations(p))
       .catch(() => alive && setPlantationsFailed(true))
     return () => {
       alive = false
     }
-  }, [])
+  }, [shared])
 
   let visual
   if (failed) {

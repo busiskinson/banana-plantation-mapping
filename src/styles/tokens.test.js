@@ -137,3 +137,8 @@ test.each([
 ])('%s is at least 4.5:1', (_n, fg, bg) => {
   expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5)
 })
+
+
+test('the map base behind the tiles is dark enough for the light map lines', () => {
+  expect(ratio('#f5f5f5', tok('--map-base'))).toBeGreaterThanOrEqual(4.5)
+})
