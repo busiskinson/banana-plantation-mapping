@@ -38,7 +38,7 @@ test('clicking a field selects it, and the selected field is gold', () => {
   act(() => clickAt(container.querySelector('path.drawn-field'), 10, 10))
   expect(onSelect).toHaveBeenCalledWith('f1')
   rerender(<DrawMap {...base} fields={fields} selectedId="f1" onSelect={onSelect} />)
-  expect(container.querySelector('path.drawn-field').getAttribute('stroke')).toBe('#C9A227')
+  expect(container.querySelector('path.drawn-field').getAttribute('stroke')).toBe('#D4AF37')
 })
 
 test('in drawing mode, clicked corners + Finish create one polygon and report the area while drawing', () => {
