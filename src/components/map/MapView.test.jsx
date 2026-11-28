@@ -105,3 +105,17 @@ test('a normal click on empty map opens a point popup with coordinates', async (
   })
   expect(container.querySelector('.map-popup')?.textContent).toMatch(/° N, .*° E/)
 })
+
+test('hovering a barangay highlights it and leaving restores it', async () => {
+  const { container } = renderMap()
+  await waitFor(() => expect(container.querySelector('path.barangay-area')).not.toBeNull())
+  const path = container.querySelector('path.barangay-area')
+  act(() => {
+    fireEvent.mouseOver(path)
+  })
+  expect(path).toHaveAttribute('stroke', '#F5D76E')
+  act(() => {
+    fireEvent.mouseOut(path)
+  })
+  expect(path).toHaveAttribute('stroke', '#F5F5F5')
+})

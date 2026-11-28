@@ -26,10 +26,17 @@ test('satellite layer uses the EOX Sentinel-2 cloudless 2024 tiles with exact at
 })
 
 test('municipality outline is gold and barangays are clickable but nearly invisible until selected', () => {
-  expect(municipalityStyle().color).toBe('#C9A227')
+  expect(municipalityStyle().color).toBe('#D4AF37')
+  expect(COLORS.line).toBe('#F5F5F5')
   expect(barangayStyle(true).fillOpacity).toBe(0.16)
   expect(barangayStyle(false).fillOpacity).toBeLessThanOrEqual(0.01)
   expect(barangayStyle(false).fillOpacity).toBeGreaterThan(0)
+})
+
+test('a hovered barangay brightens, and keeps its selected fill', () => {
+  expect(barangayStyle(false, true)).toMatchObject({ color: '#F5D76E', fillOpacity: 0.07, opacity: 0.95 })
+  expect(barangayStyle(true, true).fillOpacity).toBe(0.16)
+  expect(barangayStyle(false)).toMatchObject({ color: '#F5F5F5', opacity: 0.5 })
 })
 
 test('plantations are coloured by variety, gold when selected, grey without a variety', () => {

@@ -6,6 +6,7 @@ import { countByBarangay } from './varieties.js'
 import {
   BOHOL_BOUNDS,
   barangayStyle,
+  COLORS,
   labelPoint,
   municipalityStyle,
   PANES,
@@ -67,6 +68,7 @@ export default function MapView({
   // Leaflet layer groups for the current map instance (null until the data is drawn).
   const [layers, setLayers] = useState(null)
   const popupRef = useRef(null)
+  const selectedBrgyRef = useRef(null)
   // Measuring lives in refs so Leaflet's handlers (bound once) always see the current mode.
   const measuringRef = useRef(false)
   const measureRef = useRef({ state: {}, layer: null })
@@ -156,10 +158,10 @@ export default function MapView({
     ref.layer.clearLayers()
     const pts = [ref.state.a, ref.state.b].filter(Boolean).map(toLatLng)
     for (const p of pts) {
-      L.circleMarker(p, { pane: PANES.measure.name, radius: 5, color: '#f2f1ec', weight: 2, fillColor: '#C9A227', fillOpacity: 1, interactive: false }).addTo(ref.layer)
+      L.circleMarker(p, { pane: PANES.measure.name, radius: 5, color: COLORS.line, weight: 2, fillColor: COLORS.gold, fillOpacity: 1, interactive: false }).addTo(ref.layer)
     }
     if (pts.length === 2) {
-      L.polyline(pts, { pane: PANES.measure.name, className: 'measure-line', color: '#f2f1ec', weight: 2.5, dashArray: '6 6', interactive: false }).addTo(ref.layer)
+      L.polyline(pts, { pane: PANES.measure.name, className: 'measure-line', color: COLORS.line, weight: 2.5, dashArray: '6 6', interactive: false }).addTo(ref.layer)
     }
     cb.current.onMeasure?.(ref.state)
   }
@@ -185,13 +187,18 @@ export default function MapView({
       pane: PANES.barangays.name,
       className: 'barangay-area',
       style: () => barangayStyle(false),
-      onEachFeature: (f, layer) =>
+      onEachFeature: (f, layer) => {
         layer.on('click', (e) => {
           if (measuring(e)) return
           L.DomEvent.stopPropagation(e)
           openPopup(map, e.latlng, { title: f.properties.name, subtitle: 'Barangay', kind: 'feature' })
           cb.current.onSelect({ type: 'barangay', id: f.properties.psgc_code })
-        }),
+        })
+        // Hover feedback; the selected barangay keeps its selected fill (read from a ref: handlers bind once).
+        const isSelected = () => selectedBrgyRef.current === f.properties.psgc_code
+        layer.on('mouseover', () => layer.setStyle(barangayStyle(isSelected(), true)))
+        layer.on('mouseout', () => layer.setStyle(barangayStyle(isSelected(), false)))
+      },
     })
     const municipality = L.geoJSON(data.municipality, { pane: PANES.municipality.name, style: municipalityStyle, interactive: false })
     const plantations = L.geoJSON(data.plantations, {
@@ -254,6 +261,7 @@ export default function MapView({
     if (!layers || !isLiveMap(layers.map)) return
     const plantId = selection?.type === 'plantation' ? selection.id : null
     const brgyId = selection?.type === 'barangay' ? selection.id : null
+    selectedBrgyRef.current = brgyId
     layers.barangays.eachLayer((l) => l.setStyle(barangayStyle(l.feature.properties.psgc_code === brgyId)))
     layers.plantations.eachLayer((l) => {
       const on = l.feature.properties.id === plantId
