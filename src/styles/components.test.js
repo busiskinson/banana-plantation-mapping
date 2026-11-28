@@ -108,3 +108,9 @@ test('dialogs animate open and stay still under reduced motion', () => {
   expect(css).toMatch(/\.dialog\s*\{[^}]*animation:/)
   expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.dialog[\s\S]*animation: none/)
 })
+
+test('portal CSS no longer hard-codes the old palette', () => {
+  for (const f of cssUnder(['src/portal'])) {
+    expect(read(f), f).not.toMatch(/#7fc49b|#0e1311|31 92 63|242 241 236|201 162 39|#1a1407|#1a0b07|#ef7a66/i)
+  }
+})

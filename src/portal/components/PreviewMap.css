@@ -1,7 +1,7 @@
 .preview-map {
   height: 320px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--bg);
 }
@@ -14,17 +14,19 @@
 
 /* Leaflet inside the preview: dark base when tiles are missing; panes stay inside the box */
 .preview-map.leaflet-container {
-  background: #0e1311;
+  background: var(--c-bg);
   isolation: isolate;
 }
 
 .preview-map .leaflet-bar {
-  border: 1px solid var(--border);
-  box-shadow: none;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-1);
 }
 
 .preview-map .leaflet-bar a {
-  background: var(--surface);
+  background: var(--surface-map);
   color: var(--text);
-  border-bottom-color: var(--border);
+  border-bottom-color: var(--glass-border);
 }

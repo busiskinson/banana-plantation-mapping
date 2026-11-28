@@ -29,7 +29,7 @@ test('draws every field; fields with problems are outlined red', () => {
   const { container } = render(<DrawMap {...base} fields={fields} />)
   const paths = [...container.querySelectorAll('path.drawn-field')]
   expect(paths).toHaveLength(2)
-  expect(paths.map((p) => p.getAttribute('stroke'))).toEqual(['#f2f1ec', '#e5654f'])
+  expect(paths.map((p) => p.getAttribute('stroke'))).toEqual(['#F5F5F5', '#e5654f'])
 })
 
 test('clicking a field selects it, and the selected field is gold', () => {
