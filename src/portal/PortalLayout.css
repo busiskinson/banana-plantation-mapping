@@ -272,7 +272,7 @@
 /* ---------- Shared portal page pieces ---------- */
 .portal-page__title {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
   font-size: var(--fs-2xl);
   margin-bottom: var(--space-2);
 }

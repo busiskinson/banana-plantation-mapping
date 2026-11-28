@@ -33,7 +33,7 @@ export default function HowItWorks() {
 
         <div className="how__cta glass reveal">
           <h2 className="how__cta-title">See Guindulman’s banana plantations</h2>
-          <Link to="/map" className="btn btn-primary">
+          <Link to="/map" className="btn btn-gold">
             Explore the Map <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>

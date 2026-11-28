@@ -14,9 +14,29 @@ export default function HomePage() {
   const { hash } = useLocation()
 
   // /#statistics (e.g. from another page): land on the statistics section.
+  // The hero map and the statistics load after this runs and push the section down, so keep it aligned
+  // while the page settles (up to 2 s), and stop as soon as the visitor scrolls themselves.
   useEffect(() => {
-    if (hash !== '#statistics') return
-    scope.current?.querySelector('#statistics')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (hash !== '#statistics') return undefined
+    const root = scope.current
+    const go = () => root?.querySelector('#statistics')?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    go()
+    const ro = typeof ResizeObserver !== 'undefined' && root ? new ResizeObserver(go) : null
+    ro?.observe(root)
+    const stop = () => {
+      ro?.disconnect()
+      window.removeEventListener('wheel', stop)
+      window.removeEventListener('touchstart', stop)
+      window.removeEventListener('keydown', stop)
+    }
+    window.addEventListener('wheel', stop, { passive: true })
+    window.addEventListener('touchstart', stop, { passive: true })
+    window.addEventListener('keydown', stop)
+    const timer = setTimeout(stop, 2000)
+    return () => {
+      clearTimeout(timer)
+      stop()
+    }
   }, [hash])
   return (
     <div ref={scope}>

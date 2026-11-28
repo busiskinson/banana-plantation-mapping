@@ -30,6 +30,7 @@ h1,
 h2,
 h3 {
   line-height: 1.2;
+  color: var(--brand);
   margin: 0 0 var(--space-4);
   text-wrap: balance;
 }

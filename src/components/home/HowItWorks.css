@@ -24,9 +24,15 @@
   position: absolute;
   top: var(--space-4);
   right: var(--space-5);
-  font-family: var(--font-display);
-  font-size: var(--fs-2xl);
-  color: color-mix(in srgb, var(--accent) 35%, transparent);
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--c-deep);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--c-gold-light);
 }
 
 .how-step__icon {
@@ -53,16 +59,18 @@
   justify-content: space-between;
   gap: var(--space-5);
   border-radius: var(--radius-xl);
+  /* Closing call to action: a forest-green band (part of the 30 % green), white text, gold button. */
   background:
-    radial-gradient(ellipse 80% 120% at 100% 0%, rgb(212 175 55 / 0.14), transparent 60%),
-    var(--surface);
-  border-color: rgb(212 175 55 / 0.25);
+    radial-gradient(ellipse 80% 120% at 100% 0%, rgb(216 173 50 / 0.22), transparent 60%),
+    linear-gradient(135deg, var(--c-forest), var(--c-deep));
+  border-color: var(--border-gold);
 }
 
 .how__cta-title {
   margin: 0;
+  color: var(--on-brand);
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
   font-size: var(--fs-2xl);
 }
 

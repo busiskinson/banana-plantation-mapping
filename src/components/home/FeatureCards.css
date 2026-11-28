@@ -23,10 +23,10 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: var(--radius);
-  background: rgb(212 175 55 / 0.1);
-  border: 1px solid rgb(212 175 55 / 0.25);
-  color: var(--accent-ink);
+  border-radius: 50%;
+  background: var(--grad-brand);
+  color: var(--on-brand);
+  box-shadow: var(--glow-brand);
 }
 
 .feature-card h3 {
