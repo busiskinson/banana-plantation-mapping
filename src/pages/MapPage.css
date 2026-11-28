@@ -303,8 +303,30 @@
 }
 
 .layer-panel__switch:focus-visible {
-  outline: none;
+  /* Transparent outline: invisible normally, drawn by the system in forced-colours mode. */
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   box-shadow: var(--focus-ring);
+}
+
+@media (forced-colors: active) {
+  .layer-panel__switch {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+
+  .layer-panel__switch::after {
+    background: CanvasText;
+  }
+
+  .layer-panel__switch:checked {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .layer-panel__switch:checked::after {
+    background: HighlightText;
+  }
 }
 
 .layer-panel__item.is-disabled {
@@ -397,7 +419,11 @@
 }
 
 .legend-swatch--imagery {
-  background: url('/media/guindulman-satellite.jpg') center / 300% no-repeat, var(--map-base);
+  /* Satellite-like greens and a coast line; CSS only, so no image is downloaded for an 18 px swatch. */
+  background:
+    radial-gradient(circle at 30% 35%, #4f7a3a 0 22%, transparent 23%),
+    radial-gradient(circle at 70% 60%, #3c6b33 0 26%, transparent 27%),
+    linear-gradient(160deg, #2f5a2b 0 58%, #1f4f6b 59% 100%);
   border-radius: 4px;
 }
 
@@ -490,7 +516,7 @@
   font-size: var(--fs-xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--brand-2);
+  color: var(--brand);
   font-weight: 800;
 }
 
