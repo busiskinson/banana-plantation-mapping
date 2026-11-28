@@ -20,13 +20,38 @@
   isolation: isolate;
 }
 
-/* Shared floating card */
+/* ---------- Glass panels over the live map ----------
+   Darker map surface (--surface-map) so muted text stays >= 4.5:1 over bright imagery; light 10px blur. */
+.map-card,
+.info-panel,
+.map-search__field,
+.map-search__results,
+.map-page__credits,
+.map-popup-wrap .leaflet-popup-content-wrapper,
+.map-page .leaflet-bar,
+.map-page .leaflet-control-scale-line {
+  background: var(--surface-map);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-2);
+  backdrop-filter: blur(var(--blur-map));
+  -webkit-backdrop-filter: blur(var(--blur-map));
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .map-card,
+  .info-panel,
+  .map-search__field,
+  .map-search__results,
+  .map-page__credits,
+  .map-popup-wrap .leaflet-popup-content-wrapper,
+  .map-page .leaflet-bar,
+  .map-page .leaflet-control-scale-line {
+    background: rgb(8 18 13 / 0.95);
+  }
+}
+
 .map-card {
-  background: rgb(22 29 26 / 0.94);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(6px);
+  border-radius: var(--radius-lg);
 }
 
 .icon-btn,
@@ -36,15 +61,17 @@
   width: 44px;
   height: 44px;
   border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: rgb(22 29 26 / 0.94);
+  border: 1px solid var(--glass-border);
+  background: var(--surface-map);
   color: var(--text);
-  transition: border-color var(--dur-fast) var(--ease-out);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
 }
 
 .icon-btn:hover,
 .map-fab:hover {
-  border-color: var(--text-muted);
+  border-color: rgb(212 175 55 / 0.55);
 }
 
 .icon-btn {
@@ -54,6 +81,11 @@
   min-height: 44px;
   border-color: transparent;
   background: transparent;
+}
+
+.icon-btn:hover {
+  background: rgb(245 245 245 / 0.06);
+  border-color: transparent;
 }
 
 /* Banner */
@@ -92,15 +124,18 @@
   gap: var(--space-2);
   height: 44px;
   padding-inline: var(--space-3);
-  background: rgb(22 29 26 / 0.96);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
   color: var(--text-muted);
-  box-shadow: var(--shadow);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.map-search__field:hover {
+  border-color: rgb(245 245 245 / 0.2);
 }
 
 .map-search__field:focus-within {
-  box-shadow: var(--focus-ring);
+  border-color: var(--c-lime);
+  box-shadow: 0 0 0 3px rgb(183 229 50 / 0.2), var(--shadow-2);
 }
 
 .map-search input {
@@ -122,10 +157,7 @@
   list-style: none;
   margin: var(--space-1) 0 0;
   padding: var(--space-1);
-  background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
   max-height: 320px;
   overflow: auto;
 }
@@ -143,7 +175,8 @@
 
 .map-search__option[aria-selected='true'],
 .map-search__option:hover {
-  background: var(--surface-2);
+  background: rgb(212 175 55 / 0.1);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .map-search__type {
@@ -166,6 +199,11 @@
 .layer-panel--phone {
   padding: 0;
   position: relative;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .layer-panel__sheet {
@@ -184,11 +222,18 @@
   padding: 0;
 }
 
-.layer-panel__legend {
+.layer-panel__legend,
+.map-legend__title,
+.gis-tools__title,
+.info-panel__calc-title {
   font-size: var(--fs-xs);
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
+}
+
+.layer-panel__legend {
   margin-bottom: var(--space-1);
   padding: 0;
 }
@@ -198,20 +243,32 @@
   align-items: center;
   gap: var(--space-3);
   min-height: 40px;
+  padding-inline: var(--space-2);
+  margin-inline: calc(var(--space-2) * -1);
+  border-radius: var(--radius-sm);
   font-size: var(--fs-sm);
   cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.layer-panel__item:hover {
+  background: rgb(245 245 245 / 0.05);
 }
 
 .layer-panel__item input {
   width: 18px;
   height: 18px;
-  accent-color: var(--gold);
+  accent-color: var(--accent);
   cursor: pointer;
 }
 
 .layer-panel__item.is-disabled {
   color: var(--text-muted);
   cursor: not-allowed;
+}
+
+.layer-panel__item.is-disabled:hover {
+  background: none;
 }
 
 .layer-panel__hint {
@@ -236,10 +293,6 @@
 }
 
 .map-legend__title {
-  font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-muted);
   margin-bottom: var(--space-2);
 }
 
@@ -260,7 +313,7 @@
 .legend-swatch {
   width: 18px;
   height: 12px;
-  border-radius: 2px;
+  border-radius: 3px;
   flex: none;
 }
 
@@ -281,11 +334,11 @@
 }
 
 .legend-swatch--municipality {
-  border: 2.5px solid var(--gold);
+  border: 2.5px solid var(--accent);
 }
 
 .legend-swatch--barangay {
-  border: 1px solid rgb(242 241 236 / 0.6);
+  border: 1px solid rgb(245 245 245 / 0.6);
 }
 
 /* Offline note */
@@ -300,20 +353,26 @@
   gap: var(--space-2);
   margin: 0;
   padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
   font-size: var(--fs-xs);
   color: var(--demo);
   white-space: nowrap;
 }
 
-/* Info panel */
+/* Info panel: glass side panel on desktop, bottom sheet on phones */
 .info-panel {
   position: absolute;
   z-index: 5;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow);
   padding: var(--space-4) var(--space-5) var(--space-5);
   overflow: auto;
+  animation: panel-in var(--dur) var(--ease-out);
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
 }
 
 .info-panel--side {
@@ -321,7 +380,7 @@
   right: var(--space-3);
   width: 320px;
   max-height: calc(100% - 100px);
-  border-radius: var(--radius);
+  border-radius: var(--radius-xl);
 }
 
 .info-panel--sheet {
@@ -329,7 +388,30 @@
   right: 0;
   bottom: 0;
   max-height: 55%;
-  border-radius: calc(var(--radius) * 1.4) calc(var(--radius) * 1.4) 0 0;
+  padding-top: var(--space-5);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  border-bottom: 0;
+  animation-name: sheet-in;
+}
+
+/* Grabber bar: signals a sheet (it closes with its button or Escape). */
+.info-panel--sheet::before {
+  content: '';
+  position: absolute;
+  top: var(--space-2);
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 2px;
+  background: rgb(245 245 245 / 0.25);
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
 }
 
 .info-panel__header {
@@ -340,10 +422,13 @@
 }
 
 .info-panel__kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   font-size: var(--fs-xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -363,7 +448,7 @@
   grid-template-columns: 120px 1fr;
   gap: var(--space-3);
   font-size: var(--fs-sm);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--glass-border);
   padding-bottom: var(--space-2);
 }
 
@@ -392,11 +477,12 @@
   justify-content: flex-end;
   gap: 2px var(--space-3);
   max-width: 100%;
-  padding: 3px var(--space-2);
-  background: rgb(14 19 17 / 0.8);
+  padding: 3px var(--space-3);
   font-size: 0.6875rem;
   color: var(--text-muted);
-  border-top-left-radius: var(--radius-sm);
+  border-width: 1px 0 0 1px;
+  border-radius: var(--radius-sm) 0 0 0;
+  box-shadow: none;
 }
 
 /* Barangay labels (HTML markers → no remote font glyphs needed offline) */
@@ -418,7 +504,7 @@
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0;
-  color: #f4d77a;
+  color: var(--c-gold-light);
 }
 
 .labels-zoomed-out .barangay-label {
@@ -427,12 +513,9 @@
 
 /* Popup */
 .map-popup-wrap .leaflet-popup-content-wrapper {
-  background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   padding: 0;
-  box-shadow: var(--shadow);
 }
 
 .map-popup-wrap .leaflet-popup-content {
@@ -445,6 +528,10 @@
   display: none;
 }
 
+.map-popup-wrap a.leaflet-popup-close-button {
+  color: var(--text-muted);
+}
+
 .map-popup {
   display: grid;
   font-size: var(--fs-xs);
@@ -453,6 +540,7 @@
 .map-popup strong {
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
+  color: var(--c-gold-light);
 }
 
 .map-popup span {
@@ -468,48 +556,95 @@
   place-content: center;
   justify-items: center;
   gap: var(--space-3);
-  background: rgb(14 19 17 / 0.82);
+  background: rgb(8 13 10 / 0.82);
   color: var(--text-muted);
   font-size: var(--fs-sm);
 }
 
-.map-loading__spinner {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 3px solid var(--border);
-  border-top-color: var(--gold);
-  animation: map-spin 0.9s linear infinite;
+.map-loading__card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-border);
+  background: var(--surface-map);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-2);
 }
 
-@keyframes map-spin {
-  to {
-    transform: rotate(360deg);
+.map-loading__card p {
+  margin: 0;
+}
+
+.map-loading .notice {
+  max-width: min(420px, calc(100vw - 32px));
+}
+
+/* Placeholders where search, layers and legend will appear. */
+.map-loading__skeleton {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  display: grid;
+  gap: var(--space-2);
+  width: min(320px, calc(100% - 24px));
+}
+
+.map-loading__block {
+  border-radius: var(--radius-lg);
+}
+
+.map-loading__block--search {
+  height: 44px;
+  border-radius: var(--radius-pill);
+}
+
+.map-loading__block--layers {
+  height: 220px;
+}
+
+.map-loading__block--legend {
+  height: 140px;
+}
+
+@media (max-width: 767px) {
+  .map-loading__block--layers,
+  .map-loading__block--legend {
+    display: none;
   }
 }
 
 /* Leaflet in theme: dark base shows through when satellite tiles are unavailable */
 .map-page .leaflet-container {
-  background: #0e1311;
+  background: var(--c-bg);
   font: inherit;
 }
 
 .map-page .leaflet-bar {
-  border: 1px solid var(--border);
-  box-shadow: none;
+  border-radius: var(--radius);
+  overflow: hidden;
 }
 
 .map-page .leaflet-bar a {
-  width: 36px;
-  height: 36px;
-  line-height: 36px;
-  background: var(--surface);
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  background: transparent;
   color: var(--text);
-  border-bottom-color: var(--border);
+  border-bottom-color: var(--glass-border);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
 
 .map-page .leaflet-bar a:hover {
-  background: var(--surface-2, #1f2824);
+  background: rgb(212 175 55 / 0.12);
+  color: var(--c-gold-light);
+}
+
+.map-page .leaflet-bar a:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--c-lime);
 }
 
 .map-page .leaflet-bottom.leaflet-right {
@@ -519,13 +654,16 @@
 .map-page .leaflet-bottom.leaflet-left {
   bottom: 24px;
   left: auto;
-  right: 60px;
+  right: 68px;
 }
 
 .map-page .leaflet-control-scale-line {
-  background: rgb(14 19 17 / 0.7);
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-sm);
+  border-top: 0;
   color: var(--text);
-  border-color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
 }
 
 /* Barangay labels are Leaflet divIcons: no default white box, centred on their point */
@@ -632,7 +770,7 @@
 .map-legend--embedded {
   margin-top: var(--space-4);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--glass-border);
 }
 
 /* GIS tools card (left column on desktop, inside the Layers sheet on phones) */
@@ -648,14 +786,10 @@
 .gis-tools--embedded {
   margin-top: var(--space-4);
   padding: var(--space-3) 0 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--glass-border);
 }
 
 .gis-tools__title {
-  font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-muted);
   margin: 0 0 var(--space-2);
 }
 
@@ -678,6 +812,7 @@
 .gis-tools__list dd {
   margin: 0;
   text-align: right;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -690,7 +825,7 @@
 }
 
 .info-panel__warning {
-  color: var(--danger);
+  color: #f08c79;
   font-style: normal;
 }
 
@@ -698,14 +833,10 @@
 .info-panel__calc {
   margin-top: var(--space-2);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--glass-border);
 }
 
 .info-panel__calc-title {
-  font-size: var(--fs-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-muted);
   margin: 0 0 var(--space-2);
 }
 
@@ -759,12 +890,15 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
   font-size: var(--fs-sm);
+  font-family: var(--font-mono);
   white-space: nowrap;
 }
 
 .measure-chip__exit {
   padding: var(--space-1) var(--space-3);
+  font-family: var(--font-ui);
 }
 
 /* Phones: the demo banner and zoom buttons fill the bottom, so the readout sits under the search bar
@@ -783,5 +917,20 @@
 .map-search__results,
 .layer-panel__sheet {
   scrollbar-width: thin;
-  scrollbar-color: rgb(242 241 236 / 0.28) transparent;
+  scrollbar-color: rgb(245 245 245 / 0.28) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn,
+  .map-fab,
+  .map-search__field,
+  .layer-panel__item,
+  .map-page .leaflet-bar a {
+    transition: none;
+  }
+
+  .info-panel,
+  .info-panel--sheet {
+    animation: none;
+  }
 }

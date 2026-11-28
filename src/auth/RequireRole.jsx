@@ -16,7 +16,7 @@ export default function RequireRole({ roles, children }) {
   if (status === 'loading') {
     return (
       <div className="guard-screen" role="status">
-        <span className="map-loading__spinner" aria-hidden="true" />
+        <span className="spinner" aria-hidden="true" />
         <p>Checking your session…</p>
       </div>
     )

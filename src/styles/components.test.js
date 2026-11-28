@@ -73,3 +73,19 @@ test('the demo banner keeps a near-opaque fill so its text stays readable over i
   const alpha = Number(banner.match(/background:\s*rgb\([\d\s]+\/\s*([\d.]+)\)/)?.[1])
   expect(alpha).toBeGreaterThanOrEqual(0.92)
 })
+
+test('map chrome uses the map panel surface and the map blur only', () => {
+  const css = read('src/pages/MapPage.css')
+  expect(css).toMatch(/var\(--surface-map\)/)
+  expect(css).not.toMatch(/--blur-chrome/)
+  expect(count(css, /(?<!-webkit-)backdrop-filter:/g)).toBe(count(css, /-webkit-backdrop-filter:/g))
+  expect(css).toMatch(/@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\)/)
+})
+
+test('map CSS no longer hard-codes the old palette', () => {
+  expect(read('src/pages/MapPage.css')).not.toMatch(/201 162 39|#c9a227|14 19 17|242 241 236|#0e1311|22 29 26|#1f2824|#f4d77a/i)
+})
+
+test('map controls switch motion off under reduced motion', () => {
+  expect(read('src/pages/MapPage.css')).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*transition: none/)
+})

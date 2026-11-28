@@ -47,6 +47,7 @@ test('glass, motion and radii tokens match the spec', () => {
   expect(raw('--glass-border')).toBe('rgb(245 245 245 / 0.08)')
   expect(raw('--blur-chrome')).toBe('16px')
   expect(raw('--blur-map')).toBe('10px')
+  expect(raw('--surface-map')).toBe('rgb(8 18 13 / 0.86)')
   expect(raw('--ease-out')).toBe('cubic-bezier(0.22, 1, 0.36, 1)')
   expect([raw('--dur-fast'), raw('--dur'), raw('--dur-slow')]).toEqual(['150ms', '250ms', '400ms'])
   expect([raw('--radius-sm'), raw('--radius'), raw('--radius-lg'), raw('--radius-xl')]).toEqual(['8px', '12px', '16px', '24px'])
@@ -72,6 +73,8 @@ test.each([
   ['lime on bg', '#b7e532', '#080d0a'],
   ['apricot on bg', '#e9a86b', '#080d0a'],
   ['danger on secondary green', '#e5654f', '#10251a'],
+  ['muted on map panel over white imagery', '#a7b2a9', over([8, 18, 13, 0.86], '#ffffff')],
+  ['text on map panel over white imagery', '#f5f5f5', over([8, 18, 13, 0.86], '#ffffff')],
 ])('%s is at least 4.5:1', (_n, fg, bg) => {
   expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5)
 })

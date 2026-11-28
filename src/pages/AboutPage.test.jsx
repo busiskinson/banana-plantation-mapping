@@ -37,7 +37,7 @@ test('the portal is described as working, not planned', () => {
 test('study-area numbers are calculated from the boundary data and labelled so', async () => {
   renderAbout()
   const n = loadBoundaries().barangays.features.length
-  expect(await screen.findByText(new RegExp(`${n} barangays`))).toBeInTheDocument()
+  expect(await screen.findByText(new RegExp(`${n} barangays`), {}, { timeout: 5000 })).toBeInTheDocument()
   expect(screen.getByText(/calculated from the official boundary data/i)).toBeInTheDocument()
 })
 

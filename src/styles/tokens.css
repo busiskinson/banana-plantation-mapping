@@ -20,6 +20,8 @@
   --success: var(--c-lime);
   --surface-glass: rgb(16 37 26 / 0.55);
   --surface-glass-strong: rgb(16 37 26 / 0.78);
+  /* Panels over the live satellite map: darker, so muted text stays >= 4.5:1 even over bright imagery. */
+  --surface-map: rgb(8 18 13 / 0.86);
   --glass-border: rgb(245 245 245 / 0.08);
   --glass-highlight: rgb(255 255 255 / 0.06);
   --blur-chrome: 16px;

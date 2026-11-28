@@ -12,9 +12,10 @@ export const BOUNDARY_ATTRIBUTION = 'Boundaries: NAMRIA / PSA via OCHA HDX (CC B
 export const BOHOL_BOUNDS = [123.6, 9.5, 124.65, 10.25]
 
 export const COLORS = {
-  background: '#0E1311',
-  gold: '#C9A227',
-  line: '#F2F1EC',
+  background: '#080D0A',
+  gold: '#D4AF37',
+  goldLight: '#F5D76E',
+  line: '#F5F5F5',
   plantation: '#7FA650',
 }
 
@@ -44,13 +45,13 @@ export const satelliteLayerOptions = () => ({
 
 export const municipalityStyle = () => ({ color: COLORS.gold, weight: 2.5, fill: false, interactive: false })
 
-/** Barangays keep a near-invisible fill so the whole area is clickable. */
-export const barangayStyle = (selected) => ({
-  color: COLORS.line,
-  opacity: 0.5,
-  weight: 1,
+/** Barangays keep a near-invisible fill so the whole area is clickable; hover brightens the edge. */
+export const barangayStyle = (selected, hovered = false) => ({
+  color: hovered ? COLORS.goldLight : COLORS.line,
+  opacity: hovered ? 0.95 : 0.5,
+  weight: hovered ? 1.5 : 1,
   fillColor: COLORS.gold,
-  fillOpacity: selected ? 0.16 : 0.001,
+  fillOpacity: selected ? 0.16 : hovered ? 0.07 : 0.001,
 })
 
 export function plantationStyle(feature, selected) {
