@@ -33,3 +33,16 @@ test('on a phone, tapping a tool that needs the map (Measure distance) closes th
   fireEvent.click(screen.getByRole('button', { name: 'Measure distance' }))
   expect(screen.queryByText('Map layers')).toBeNull()
 })
+
+test('each layer row has an icon and is still a real checkbox', () => {
+  setPhone(false)
+  const onToggle = vi.fn()
+  render(<LayerPanel visibility={visibility} onToggle={onToggle} satelliteAvailable />)
+  const boxes = screen.getAllByRole('checkbox')
+  expect(boxes.map((b) => b.closest('label').textContent)).toEqual(['Sample plantations', 'Municipal boundary', 'Barangay boundaries', 'Barangay names', 'Satellite imagery'])
+  for (const b of boxes) expect(b.closest('label').querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+  const sat = screen.getByRole('checkbox', { name: /Satellite imagery/ })
+  sat.focus()
+  fireEvent.click(sat)
+  expect(onToggle).toHaveBeenCalledWith('satellite')
+})

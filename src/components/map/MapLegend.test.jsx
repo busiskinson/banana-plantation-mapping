@@ -17,3 +17,16 @@ test('legend hides the varieties when plantations are hidden', () => {
   expect(screen.queryByText('Lakatan')).toBeNull()
   expect(screen.getByText('Municipal boundary')).toBeInTheDocument()
 })
+
+test('the legend separates imagery, boundaries and plantations', () => {
+  const { unmount } = render(<MapLegend visibility={{ ...all, satellite: true }} />)
+  expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+    'Imagery',
+    'Boundaries',
+    'Plantation areas by variety (demonstration)',
+  ])
+  unmount()
+  render(<MapLegend visibility={{ ...all, satellite: false, municipality: false, barangays: false }} />)
+  expect(screen.queryByRole('heading', { name: 'Imagery' })).toBeNull()
+  expect(screen.queryByRole('heading', { name: 'Boundaries' })).toBeNull()
+})
