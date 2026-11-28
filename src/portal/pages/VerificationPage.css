@@ -33,9 +33,9 @@
 }
 
 .verify__item.is-selected {
-  border-color: rgb(212 175 55 / 0.55);
-  background: rgb(212 175 55 / 0.08);
-  box-shadow: inset 3px 0 0 var(--accent);
+  border-color: rgb(30 122 69 / 0.45);
+  background: rgb(30 122 69 / 0.06);
+  box-shadow: inset 3px 0 0 var(--brand-2);
 }
 
 .verify__item-name {
@@ -82,7 +82,7 @@
   align-items: center;
   margin: 0;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid rgb(212 175 55 / 0.45);
+  border: 1px solid rgb(216 173 50 / 0.45);
   border-radius: var(--radius);
   color: var(--accent-ink);
   font-size: var(--fs-sm);

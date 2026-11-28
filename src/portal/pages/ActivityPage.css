@@ -47,7 +47,7 @@
   height: 12px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 3px var(--bg), 0 0 10px rgb(212 175 55 / 0.4);
+  box-shadow: 0 0 0 3px var(--bg), 0 0 10px rgb(216 173 50 / 0.4);
 }
 
 .activity__item:last-child {

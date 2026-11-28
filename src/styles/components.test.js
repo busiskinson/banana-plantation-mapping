@@ -171,3 +171,13 @@ test('maps keep a dark base behind the tiles, so light lines stay visible when i
     expect(read(f), f).toMatch(/background:\s*var\(--map-base\)/)
   }
 })
+
+test('map popups and the info panel have the light dashboard accents', () => {
+  const css = read('src/pages/MapPage.css')
+  expect(css).toMatch(/\.info-panel\s*\{[^}]*inset 0 3px 0 var\(--brand-2\)/)
+  expect(css).toMatch(/\.map-page \.leaflet-bar\s*\{[^}]*border-radius:\s*var\(--radius-pill\)/)
+})
+
+test('no old dark-era gold, apricot or red literals remain', () => {
+  for (const f of cssUnder(['src'])) expect(read(f), f).not.toMatch(/rgb\((212 175 55|233 168 107|229 101 79)\b/)
+})
