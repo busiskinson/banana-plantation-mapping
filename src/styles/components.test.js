@@ -89,3 +89,22 @@ test('map CSS no longer hard-codes the old palette', () => {
 test('map controls switch motion off under reduced motion', () => {
   expect(read('src/pages/MapPage.css')).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*transition: none/)
 })
+
+test('portal tables, dialogs and the danger button are defined once, in components.css', () => {
+  for (const sel of ['.table-wrap {', '.data-table {', '.dialog-backdrop {', '.dialog {', '.dialog__actions {', '.btn-danger {']) {
+    expect(filesDefining(sel), sel).toEqual(['src/styles/components.css'])
+  }
+})
+
+test('native selects render dark and opaque', () => {
+  const css = read('src/styles/components.css')
+  expect(css).toMatch(/:root\s*\{[^}]*color-scheme:\s*dark/)
+  expect(css).toMatch(/\.field select\s*\{[^}]*background:\s*var\(--c-forest\)/)
+  expect(css).not.toMatch(/^\.empty-state\b/m)
+})
+
+test('dialogs animate open and stay still under reduced motion', () => {
+  const css = read('src/styles/components.css')
+  expect(css).toMatch(/\.dialog\s*\{[^}]*animation:/)
+  expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.dialog[\s\S]*animation: none/)
+})
