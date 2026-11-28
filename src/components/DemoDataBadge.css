@@ -3,8 +3,8 @@
   align-items: center;
   gap: var(--space-2);
   color: var(--demo);
-  background: rgb(233 168 107 / 0.1);
-  border: 1px dashed rgb(233 168 107 / 0.6);
+  background: rgb(138 75 0 / 0.1);
+  border: 1px dashed rgb(138 75 0 / 0.6);
   border-radius: var(--radius-pill);
   padding: 2px var(--space-3);
   font-size: var(--fs-xs);

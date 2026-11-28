@@ -30,7 +30,7 @@
 }
 
 .glass-card:hover {
-  border-color: rgb(212 175 55 / 0.35);
+  border-color: rgb(216 173 50 / 0.35);
   box-shadow: inset 0 1px 0 var(--highlight), var(--glow-gold);
 }
 
@@ -300,8 +300,8 @@
 
 .chip--warn {
   color: var(--demo);
-  border-color: rgb(233 168 107 / 0.45);
-  background: rgb(233 168 107 / 0.08);
+  border-color: rgb(138 75 0 / 0.45);
+  background: rgb(138 75 0 / 0.08);
 }
 
 .chip--muted {
@@ -345,8 +345,8 @@
 }
 
 .notice--warn {
-  border-color: rgb(233 168 107 / 0.5);
-  background: rgb(233 168 107 / 0.08);
+  border-color: rgb(138 75 0 / 0.5);
+  background: rgb(138 75 0 / 0.08);
 }
 
 .notice--warn svg {
@@ -354,8 +354,8 @@
 }
 
 .notice--error {
-  border-color: rgb(229 101 79 / 0.55);
-  background: rgb(229 101 79 / 0.09);
+  border-color: rgb(180 35 24 / 0.55);
+  background: rgb(180 35 24 / 0.09);
 }
 
 .notice--error svg {
@@ -588,8 +588,8 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--text-muted);
-  background: var(--surface-solid);
+  color: var(--brand);
+  background: var(--surface-sunken);
   border-bottom-color: var(--border);
 }
 
@@ -598,7 +598,7 @@
 }
 
 .data-table tbody tr:hover {
-  background: rgb(18 61 42 / 0.03);
+  background: rgb(30 122 69 / 0.05);
 }
 
 .data-table tbody tr:last-child td {

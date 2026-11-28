@@ -15,10 +15,10 @@
   justify-items: center;
   gap: var(--space-2);
   padding: var(--space-6) var(--space-4);
-  border: 1.5px dashed rgb(212 175 55 / 0.35);
+  border: 1.5px dashed rgb(216 173 50 / 0.35);
   border-radius: var(--radius-xl);
   background:
-    radial-gradient(ellipse 60% 80% at 50% 0%, rgb(212 175 55 / 0.06), transparent 70%),
+    radial-gradient(ellipse 60% 80% at 50% 0%, rgb(216 173 50 / 0.06), transparent 70%),
     var(--surface);
   cursor: pointer;
   text-align: center;
@@ -29,8 +29,9 @@
 
 .dropzone:hover,
 .dropzone:focus-within {
-  border-color: var(--accent-ink);
+  border-color: var(--brand-2);
   border-style: solid;
+  background-color: rgb(30 122 69 / 0.04);
 }
 
 .dropzone:focus-within {
@@ -38,7 +39,7 @@
 }
 
 .dropzone svg {
-  color: var(--accent-ink);
+  color: var(--brand-2);
 }
 
 .dropzone__title {

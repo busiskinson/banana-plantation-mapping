@@ -1,14 +1,14 @@
 import { useState } from 'react'
-import { Layers, X } from 'lucide-react'
+import { Grid3x3, Hexagon, Layers, Satellite, Sprout, Type, X } from 'lucide-react'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
 import MapLegend from './MapLegend.jsx'
 
 const LAYER_OPTIONS = [
-  { key: 'plantations', label: 'Sample plantations' },
-  { key: 'municipality', label: 'Municipal boundary' },
-  { key: 'barangays', label: 'Barangay boundaries' },
-  { key: 'labels', label: 'Barangay names' },
-  { key: 'satellite', label: 'Satellite imagery' },
+  { key: 'plantations', label: 'Sample plantations', icon: Sprout },
+  { key: 'municipality', label: 'Municipal boundary', icon: Hexagon },
+  { key: 'barangays', label: 'Barangay boundaries', icon: Grid3x3 },
+  { key: 'labels', label: 'Barangay names', icon: Type },
+  { key: 'satellite', label: 'Satellite imagery', icon: Satellite },
 ]
 
 /**
@@ -22,13 +22,15 @@ export default function LayerPanel({ visibility, onToggle, satelliteAvailable, t
   const list = (
     <fieldset className="layer-panel__list">
       <legend className="layer-panel__legend">Map layers</legend>
-      {LAYER_OPTIONS.map(({ key, label }) => {
+      {LAYER_OPTIONS.map(({ key, label, icon: Icon }) => {
         const offline = key === 'satellite' && !satelliteAvailable
         return (
           <label key={key} className="layer-panel__item">
-            <input type="checkbox" checked={!!visibility[key]} onChange={() => onToggle(key)} />
-            <span>{label}</span>
+            <Icon size={16} className="layer-panel__icon" aria-hidden="true" />
+            <span className="layer-panel__label">{label}</span>
             {offline && <span className="layer-panel__hint">not loading</span>}
+            {/* A real checkbox (keyboard, screen readers), styled as a switch. */}
+            <input type="checkbox" className="layer-panel__switch" checked={!!visibility[key]} onChange={() => onToggle(key)} />
           </label>
         )
       })}

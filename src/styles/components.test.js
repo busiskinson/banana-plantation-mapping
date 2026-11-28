@@ -171,3 +171,29 @@ test('maps keep a dark base behind the tiles, so light lines stay visible when i
     expect(read(f), f).toMatch(/background:\s*var\(--map-base\)/)
   }
 })
+
+test('map popups and the info panel have the light dashboard accents', () => {
+  const css = read('src/pages/MapPage.css')
+  expect(css).toMatch(/\.info-panel\s*\{[^}]*inset 0 3px 0 var\(--brand-2\)/)
+  expect(css).toMatch(/\.map-page \.leaflet-bar\s*\{[^}]*border-radius:\s*var\(--radius-pill\)/)
+})
+
+test('no old dark-era gold, apricot or red literals remain', () => {
+  for (const f of cssUnder(['src'])) expect(read(f), f).not.toMatch(/rgb\((212 175 55|233 168 107|229 101 79)\b/)
+})
+
+test('small labels on map panels use the dark brand green (emerald is too light over dark imagery)', () => {
+  expect(read('src/pages/MapPage.css')).toMatch(/\.info-panel__kind\s*\{[^}]*color:\s*var\(--brand\)/)
+})
+
+test('layer switches stay visible in forced-colours (Windows High Contrast) mode', () => {
+  const css = read('src/pages/MapPage.css')
+  expect(css).toMatch(/@media \(forced-colors: active\)[\s\S]*\.layer-panel__switch/)
+  expect(css).toMatch(/\.layer-panel__switch:focus-visible\s*\{[^}]*outline:\s*2px solid transparent/)
+})
+
+test('the imagery legend swatch does not download the large satellite photo', () => {
+  const css = read('src/pages/MapPage.css')
+  const rule = css.slice(css.indexOf('.legend-swatch--imagery'), css.indexOf('}', css.indexOf('.legend-swatch--imagery')))
+  expect(rule).not.toMatch(/\.jpg|\.webp|url\(/)
+})

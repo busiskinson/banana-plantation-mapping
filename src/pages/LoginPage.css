@@ -29,8 +29,8 @@
   padding: var(--space-2);
   box-sizing: content-box;
   border-radius: var(--radius);
-  background: rgb(212 175 55 / 0.1);
-  border: 1px solid rgb(212 175 55 / 0.25);
+  background: rgb(216 173 50 / 0.1);
+  border: 1px solid rgb(216 173 50 / 0.25);
 }
 
 .login__lead,
@@ -43,7 +43,7 @@
 .login__notice {
   margin: 0;
   padding: var(--space-3) var(--space-4);
-  border: 1px dashed rgb(233 168 107 / 0.5);
+  border: 1px dashed rgb(138 75 0 / 0.5);
   border-radius: var(--radius);
   color: var(--demo);
   font-size: var(--fs-sm);

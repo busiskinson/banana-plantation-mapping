@@ -71,7 +71,7 @@
 
 .icon-btn:hover,
 .map-fab:hover {
-  border-color: rgb(212 175 55 / 0.55);
+  border-color: var(--border-gold);
 }
 
 .icon-btn {
@@ -122,10 +122,10 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  height: 44px;
-  padding-inline: var(--space-3);
+  height: 48px;
+  padding-inline: var(--space-4);
   border-radius: var(--radius-pill);
-  color: var(--text-muted);
+  color: var(--brand-2);
   transition: border-color var(--dur-fast) var(--ease-out);
 }
 
@@ -175,8 +175,8 @@
 
 .map-search__option[aria-selected='true'],
 .map-search__option:hover {
-  background: rgb(212 175 55 / 0.1);
-  box-shadow: inset 3px 0 0 var(--accent);
+  background: rgb(30 122 69 / 0.08);
+  box-shadow: inset 3px 0 0 var(--brand-2);
 }
 
 .map-search__type {
@@ -255,11 +255,78 @@
   background: rgb(18 61 42 / 0.05);
 }
 
-.layer-panel__item input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent-ink);
+.layer-panel__icon {
+  flex: none;
+  color: var(--brand-2);
+}
+
+.layer-panel__label {
+  flex: 1;
+}
+
+/* The real checkbox, drawn as a switch: emerald when on. */
+.layer-panel__switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  position: relative;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: var(--radius-pill);
+  background: var(--tint-strong);
+  border: 1px solid var(--border-strong);
   cursor: pointer;
+  transition: background-color var(--dur) var(--ease-out);
+}
+
+.layer-panel__switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--surface-solid);
+  box-shadow: var(--shadow-1);
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.layer-panel__switch:checked {
+  background: var(--brand-2);
+  border-color: var(--brand-2);
+}
+
+.layer-panel__switch:checked::after {
+  transform: translateX(16px);
+}
+
+.layer-panel__switch:focus-visible {
+  /* Transparent outline: invisible normally, drawn by the system in forced-colours mode. */
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
+@media (forced-colors: active) {
+  .layer-panel__switch {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+
+  .layer-panel__switch::after {
+    background: CanvasText;
+  }
+
+  .layer-panel__switch:checked {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .layer-panel__switch:checked::after {
+    background: HighlightText;
+  }
 }
 
 .layer-panel__item.is-disabled {
@@ -323,22 +390,41 @@
 }
 
 .map-legend__group {
-  margin: 0 0 var(--space-1);
+  margin: 0 0 var(--space-2);
   font-size: var(--fs-xs);
-  color: var(--text-muted);
+  font-weight: 700;
+  color: var(--brand);
 }
 
-.map-legend ul + ul,
 .map-legend ul + .map-legend__group {
+  margin-top: var(--space-4);
+}
+
+.map-legend ul + ul {
   margin-top: var(--space-3);
 }
 
+/* Boundary swatches drawn on the map's dark base, so the lines look as they do over the imagery. */
+.legend-swatch--line {
+  background: var(--map-base);
+  border-radius: 4px;
+}
+
 .legend-swatch--municipality {
-  border: 2.5px solid var(--accent);
+  box-shadow: inset 0 0 0 2.5px var(--c-gold);
 }
 
 .legend-swatch--barangay {
-  border: 1px solid rgb(18 61 42 / 0.6);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.75);
+}
+
+.legend-swatch--imagery {
+  /* Satellite-like greens and a coast line; CSS only, so no image is downloaded for an 18 px swatch. */
+  background:
+    radial-gradient(circle at 30% 35%, #4f7a3a 0 22%, transparent 23%),
+    radial-gradient(circle at 70% 60%, #3c6b33 0 26%, transparent 27%),
+    linear-gradient(160deg, #2f5a2b 0 58%, #1f4f6b 59% 100%);
+  border-radius: 4px;
 }
 
 /* Offline note */
@@ -365,6 +451,8 @@
   z-index: 5;
   padding: var(--space-4) var(--space-5) var(--space-5);
   overflow: auto;
+  /* Light dashboard accent: a thin emerald line along the top. */
+  box-shadow: inset 0 3px 0 var(--brand-2), var(--shadow-3);
   animation: panel-in var(--dur) var(--ease-out);
 }
 
@@ -428,8 +516,8 @@
   font-size: var(--fs-xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--accent-ink);
-  font-weight: 600;
+  color: var(--brand);
+  font-weight: 800;
 }
 
 .info-panel__title {
@@ -536,7 +624,7 @@
 .map-popup strong {
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
-  color: var(--accent-ink);
+  color: var(--brand);
 }
 
 .map-popup span {
@@ -618,8 +706,9 @@
 }
 
 .map-page .leaflet-bar {
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
   overflow: hidden;
+  box-shadow: var(--shadow-2);
 }
 
 .map-page .leaflet-bar a {
@@ -627,7 +716,8 @@
   height: 44px;
   line-height: 44px;
   background: transparent;
-  color: var(--text);
+  color: var(--brand);
+  font-weight: 700;
   border-bottom-color: var(--border);
   transition:
     background-color var(--dur-fast) var(--ease-out),
@@ -903,6 +993,7 @@
 .measure-chip__exit {
   padding: var(--space-1) var(--space-3);
   font-family: var(--font-ui);
+  border-radius: var(--radius-pill);
 }
 
 /* Phones: the demo banner and zoom buttons fill the bottom, so the readout sits under the search bar
@@ -929,6 +1020,8 @@
   .map-fab,
   .map-search__field,
   .layer-panel__item,
+  .layer-panel__switch,
+  .layer-panel__switch::after,
   .map-page .leaflet-bar a {
     transition: none;
   }

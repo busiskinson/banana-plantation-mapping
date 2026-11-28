@@ -34,7 +34,7 @@
 }
 
 .portal__menu-btn:hover {
-  border-color: rgb(212 175 55 / 0.45);
+  border-color: var(--border-gold);
 }
 
 .portal__brand {
@@ -51,7 +51,7 @@
 .portal__brand img {
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 0 1px rgb(212 175 55 / 0.4);
+  box-shadow: 0 0 0 2px var(--surface-solid), 0 0 0 3px var(--border-gold);
 }
 
 .portal__public-link {
@@ -71,7 +71,7 @@
 
 .portal__public-link:hover {
   color: var(--text);
-  border-color: rgb(212 175 55 / 0.45);
+  border-color: var(--border-gold);
 }
 
 /* ---------- Sidebar (glass column; a drawer on phones) ---------- */
@@ -154,13 +154,13 @@
 }
 
 .portal__link.active {
-  background: rgb(212 175 55 / 0.1);
-  color: var(--text);
-  box-shadow: inset 3px 0 0 var(--accent);
+  background: var(--grad-brand);
+  color: var(--on-brand);
+  box-shadow: var(--glow-brand);
 }
 
 .portal__link.active svg {
-  color: var(--accent-ink);
+  color: var(--on-brand);
 }
 
 .portal__link:focus-visible {
@@ -178,13 +178,13 @@
 }
 
 .portal__section {
+  color: var(--accent-ink);
   margin: var(--space-5) 0 var(--space-2);
   padding-inline: var(--space-3);
   font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-muted);
 }
 
 .portal__user {
@@ -204,7 +204,7 @@
 .portal__user-role {
   margin: 0 0 var(--space-3);
   font-size: var(--fs-xs);
-  color: var(--accent-ink);
+  color: var(--brand-2);
 }
 
 .portal__signout {

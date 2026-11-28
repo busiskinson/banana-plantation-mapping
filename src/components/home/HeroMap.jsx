@@ -84,7 +84,6 @@ export default function HeroMap({ boundaries, plantations }) {
               data-testid="barangay"
               className={`hero-map__barangay ${hover === b.name ? 'is-hover' : ''}`}
               onMouseEnter={() => setHover(b.name)}
-              onClick={() => setHover(b.name)}
             />
           ))}
           <path d={geo.outline} className="hero-map__outline" />
@@ -98,7 +97,7 @@ export default function HeroMap({ boundaries, plantations }) {
       </Link>
 
       <p className="hero-map__hover" data-testid="hover-name" aria-live="polite">
-        {hover ?? 'Point at a barangay to see its name'}
+        {hover ?? 'Hover a barangay to see its name · click to open the map'}
       </p>
 
       <div className="hero-map__footer">

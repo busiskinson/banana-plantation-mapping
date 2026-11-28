@@ -65,12 +65,12 @@
 }
 
 .draw-field--selected {
-  border-color: rgb(212 175 55 / 0.6);
+  border-color: rgb(216 173 50 / 0.6);
   box-shadow: inset 3px 0 0 var(--accent), var(--shadow-1);
 }
 
 .draw-field--error {
-  border-color: rgb(229 101 79 / 0.7);
+  border-color: rgb(180 35 24 / 0.7);
 }
 
 .draw-field legend {

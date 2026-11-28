@@ -7,7 +7,6 @@
   letter-spacing: -0.02em;
   font-weight: 800;
   font-size: var(--fs-3xl);
-  letter-spacing: -0.01em;
 }
 
 .section__lead {
@@ -101,7 +100,7 @@
 }
 
 .boundary-sketch__barangay:hover {
-  fill: rgb(212 175 55 / 0.3);
+  fill: rgb(216 173 50 / 0.3);
 }
 
 .boundary-sketch__outline {

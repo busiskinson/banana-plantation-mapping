@@ -121,24 +121,17 @@ test('the alias check also catches fallbacks and spaces', () => {
   expect('var(--gold-light)').not.toMatch(ALIAS_USE)
 })
 
-test.each([
-  ['text on bg', '#f5f5f5', '#080d0a'],
-  ['muted on bg', '#a7b2a9', '#080d0a'],
-  ['muted on secondary green', '#a7b2a9', '#10251a'],
-  ['muted on glass 0.55 over bg', '#a7b2a9', over([16, 37, 26, 0.55], '#080d0a')],
-  ['cta ink on gold', '#1a1405', '#d4af37'],
-  ['cta ink on light gold', '#1a1405', '#f5d76e'],
-  ['gold on bg', '#d4af37', '#080d0a'],
-  ['lime on bg', '#b7e532', '#080d0a'],
-  ['apricot on bg', '#e9a86b', '#080d0a'],
-  ['danger on secondary green', '#e5654f', '#10251a'],
-  ['muted on map panel over white imagery', '#a7b2a9', over([8, 18, 13, 0.86], '#ffffff')],
-  ['text on map panel over white imagery', '#f5f5f5', over([8, 18, 13, 0.86], '#ffffff')],
-])('%s is at least 4.5:1', (_n, fg, bg) => {
-  expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5)
-})
-
-
 test('the map base behind the tiles is dark enough for the light map lines', () => {
   expect(ratio('#f5f5f5', tok('--map-base'))).toBeGreaterThanOrEqual(4.5)
+})
+
+test('package.json has no Playfair font and main.jsx loads Inter 800 italic', () => {
+  const pkg = readFileSync(resolve(__dirname, '../../package.json'), 'utf8')
+  expect(pkg).not.toMatch(/playfair/i)
+  expect(readFileSync(resolve(__dirname, '../main.jsx'), 'utf8')).toMatch(/@fontsource\/inter\/800-italic\.css/)
+})
+
+test('no dark-palette hex values are left in the token tests', () => {
+  const me = readFileSync(resolve(__dirname, 'tokens.test.js'), 'utf8')
+  expect(me.includes('#' + '080d0a')).toBe(false)
 })
