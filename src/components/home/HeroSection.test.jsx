@@ -161,3 +161,15 @@ test('the map card hint says hover for names and click to open the map', async (
   await mapCard()
   expect(screen.getByTestId('hover-name')).toHaveTextContent('Hover a barangay to see its name · click to open the map')
 })
+
+test('on touch screens the map card hint says tap to open the map', async () => {
+  const original = window.matchMedia
+  window.matchMedia = (q) => ({ matches: q.includes('hover: none'), media: q, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {} })
+  try {
+    renderHero()
+    await mapCard()
+    expect(screen.getByTestId('hover-name')).toHaveTextContent('Tap the map to open it')
+  } finally {
+    window.matchMedia = original
+  }
+})

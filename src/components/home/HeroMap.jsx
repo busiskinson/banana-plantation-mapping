@@ -6,6 +6,7 @@ import imageMeta from '../../../public/media/guindulman-satellite.json'
 import DemoDataBadge from '../DemoDataBadge.jsx'
 import { varietyColor, varietyLabel } from '../map/varieties.js'
 import { featurePath, makeMercator } from './heroMap.js'
+import useMediaQuery from '../../hooks/useMediaQuery.js'
 
 const W = 1024
 const H = Math.round((W * imageMeta.height) / imageMeta.width)
@@ -20,6 +21,8 @@ const IMAGE = '/media/guindulman-satellite.jpg'
 export default function HeroMap({ boundaries, plantations }) {
   const clip = useId()
   const [hover, setHover] = useState(null)
+  // Touch screens cannot hover: tell them the card opens the map instead.
+  const touchOnly = useMediaQuery('(hover: none)')
   const features = useMemo(() => plantations?.features ?? [], [plantations])
 
   const geo = useMemo(() => {
@@ -97,7 +100,7 @@ export default function HeroMap({ boundaries, plantations }) {
       </Link>
 
       <p className="hero-map__hover" data-testid="hover-name" aria-live="polite">
-        {hover ?? 'Hover a barangay to see its name · click to open the map'}
+        {hover ?? (touchOnly ? 'Tap the map to open it' : 'Hover a barangay to see its name · click to open the map')}
       </p>
 
       <div className="hero-map__footer">

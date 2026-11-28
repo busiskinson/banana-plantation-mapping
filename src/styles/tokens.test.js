@@ -140,3 +140,7 @@ test('map JS colours come from the same palette as the tokens', async () => {
   expect(COLORS.gold.toLowerCase()).toBe(tok('--c-gold'))
   expect(COLORS.background.toLowerCase()).toBe(tok('--map-base'))
 })
+
+test('regular italic text uses the real Inter italic face', () => {
+  expect(readFileSync(resolve(__dirname, '../main.jsx'), 'utf8')).toMatch(/@fontsource\/inter\/400-italic\.css/)
+})

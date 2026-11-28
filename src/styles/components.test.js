@@ -209,3 +209,12 @@ test('an off layer switch has a clear edge and thumb (not only a faint tint)', (
 test('the focused zoom button gets its own round focus ring, not clipped by the pill bar', () => {
   expect(read('src/pages/MapPage.css')).toMatch(/\.map-page \.leaflet-bar a:focus-visible\s*\{[^}]*border-radius:\s*var\(--radius-pill\)/)
 })
+
+test('map layer rows are at least 44px tall (tap target)', () => {
+  expect(read('src/pages/MapPage.css')).toMatch(/\.layer-panel__item\s*\{[^}]*min-height:\s*44px/)
+})
+
+test('on phones the bar chart keeps a readable size and scrolls sideways instead of shrinking', () => {
+  expect(read('src/portal/components/BarChart.css')).toMatch(/\.bar-chart\s*\{[^}]*min-width:\s*560px/)
+  expect(read('src/portal/components/BarChart.css')).toMatch(/\.bar-chart__scroll\s*\{[^}]*overflow-x:\s*auto/)
+})
