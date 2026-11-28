@@ -45,3 +45,11 @@ test('Escape closes the mobile menu and returns focus to the toggle', async () =
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
   expect(toggle).toHaveFocus()
 })
+
+test('the indicator appears in place on first show, and slides only between links', async () => {
+  const user = userEvent.setup()
+  at('/about')
+  expect(screen.getByTestId('nav-indicator')).toHaveAttribute('data-animate', 'false')
+  await user.click(within(screen.getByRole('navigation', { name: /main/i })).getByRole('link', { name: 'Home' }))
+  expect(screen.getByTestId('nav-indicator')).toHaveAttribute('data-animate', 'true')
+})

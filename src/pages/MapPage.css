@@ -528,10 +528,6 @@
   display: none;
 }
 
-.map-popup-wrap a.leaflet-popup-close-button {
-  color: var(--text-muted);
-}
-
 .map-popup {
   display: grid;
   font-size: var(--fs-xs);
@@ -641,6 +637,14 @@
 .map-page .leaflet-bar a:hover {
   background: rgb(212 175 55 / 0.12);
   color: var(--c-gold-light);
+}
+
+.map-page .leaflet-bar a.leaflet-disabled,
+.map-page .leaflet-bar a.leaflet-disabled:hover {
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .map-page .leaflet-bar a:focus-visible {

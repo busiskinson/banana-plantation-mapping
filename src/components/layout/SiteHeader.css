@@ -221,6 +221,10 @@
   }
 }
 
+.site-header__indicator[data-animate='false'] {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .site-header__menu.is-open {
     animation: none;

@@ -69,6 +69,7 @@ export default function MapView({
   const [layers, setLayers] = useState(null)
   const popupRef = useRef(null)
   const selectedBrgyRef = useRef(null)
+  const hoverBrgyRef = useRef(null)
   // Measuring lives in refs so Leaflet's handlers (bound once) always see the current mode.
   const measuringRef = useRef(false)
   const measureRef = useRef({ state: {}, layer: null })
@@ -195,9 +196,18 @@ export default function MapView({
           cb.current.onSelect({ type: 'barangay', id: f.properties.psgc_code })
         })
         // Hover feedback; the selected barangay keeps its selected fill (read from a ref: handlers bind once).
-        const isSelected = () => selectedBrgyRef.current === f.properties.psgc_code
-        layer.on('mouseover', () => layer.setStyle(barangayStyle(isSelected(), true)))
-        layer.on('mouseout', () => layer.setStyle(barangayStyle(isSelected(), false)))
+        // Touch-only screens get no hover: a tap fires mouseover but no mouseout, which left an edge behind.
+        if (window.matchMedia?.('(hover: none)').matches) return
+        const id = f.properties.psgc_code
+        const isSelected = () => selectedBrgyRef.current === id
+        layer.on('mouseover', () => {
+          hoverBrgyRef.current = id
+          layer.setStyle(barangayStyle(isSelected(), true))
+        })
+        layer.on('mouseout', () => {
+          if (hoverBrgyRef.current === id) hoverBrgyRef.current = null
+          layer.setStyle(barangayStyle(isSelected(), false))
+        })
       },
     })
     const municipality = L.geoJSON(data.municipality, { pane: PANES.municipality.name, style: municipalityStyle, interactive: false })
@@ -262,7 +272,10 @@ export default function MapView({
     const plantId = selection?.type === 'plantation' ? selection.id : null
     const brgyId = selection?.type === 'barangay' ? selection.id : null
     selectedBrgyRef.current = brgyId
-    layers.barangays.eachLayer((l) => l.setStyle(barangayStyle(l.feature.properties.psgc_code === brgyId)))
+    layers.barangays.eachLayer((l) => {
+      const id = l.feature.properties.psgc_code
+      l.setStyle(barangayStyle(id === brgyId, id === hoverBrgyRef.current))
+    })
     layers.plantations.eachLayer((l) => {
       const on = l.feature.properties.id === plantId
       l.setStyle(plantationStyle(l.feature, on))

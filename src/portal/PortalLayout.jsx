@@ -38,14 +38,46 @@ export default function PortalLayout() {
   const { profile, user, signOut } = useAuth()
   const [open, setOpen] = useState(false)
   const menuBtn = useRef(null)
+  const sidebar = useRef(null)
+  const main = useRef(null)
+
+  // Widening to desktop (sidebar always shown) closes the phone drawer.
+  useEffect(() => {
+    const mql = window.matchMedia?.('(min-width: 1024px)')
+    if (!mql?.addEventListener) return undefined
+    const onChange = (e) => e.matches && setOpen(false)
+    mql.addEventListener('change', onChange)
+    return () => mql.removeEventListener('change', onChange)
+  }, [])
+
+  // Choosing a page in the drawer: close it and move focus to the page content.
+  const choose = () => {
+    if (!open) return
+    setOpen(false)
+    main.current?.focus()
+  }
 
   // Phone drawer: Escape closes it and puts focus back on the menu button.
   useEffect(() => {
     if (!open) return undefined
     const onKey = (e) => {
-      if (e.key !== 'Escape') return
-      setOpen(false)
-      menuBtn.current?.focus()
+      if (e.key === 'Escape') {
+        setOpen(false)
+        menuBtn.current?.focus()
+        return
+      }
+      // Keep Tab inside the open drawer (menu button + drawer links), like a modal.
+      if (e.key !== 'Tab') return
+      const items = [menuBtn.current, ...(sidebar.current?.querySelectorAll('a[href], button') ?? [])].filter(Boolean)
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
@@ -57,7 +89,7 @@ export default function PortalLayout() {
         <button
           ref={menuBtn}
           type="button"
-          className="icon-btn portal__menu-btn"
+          className="portal__menu-btn"
           aria-label={open ? 'Close navigation' : 'Open navigation'}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
@@ -75,12 +107,12 @@ export default function PortalLayout() {
 
       {open && <div className="portal__backdrop" data-testid="portal-backdrop" aria-hidden="true" onClick={() => setOpen(false)} />}
 
-      <aside className={`portal__sidebar ${open ? 'is-open' : ''}`}>
+      <aside ref={sidebar} className={`portal__sidebar ${open ? 'is-open' : ''}`}>
         <nav aria-label="Portal">
           <ul>
             {NAV.map(({ to, label, icon: Icon, end }) => (
               <li key={to}>
-                <NavLink to={to} end={end} className="portal__link" onClick={() => setOpen(false)}>
+                <NavLink to={to} end={end} className="portal__link" onClick={choose}>
                   <Icon size={18} aria-hidden="true" />
                   {label}
                 </NavLink>
@@ -93,7 +125,7 @@ export default function PortalLayout() {
               <ul>
                 {ADMIN_NAV.map(({ to, label, icon: Icon }) => (
                   <li key={to}>
-                    <NavLink to={to} className="portal__link" onClick={() => setOpen(false)}>
+                    <NavLink to={to} className="portal__link" onClick={choose}>
                       <Icon size={18} aria-hidden="true" />
                       {label}
                     </NavLink>
@@ -112,7 +144,7 @@ export default function PortalLayout() {
         </div>
       </aside>
 
-      <main className="portal__main" id="main">
+      <main className="portal__main" id="main" ref={main} tabIndex={-1}>
         <Outlet />
       </main>
     </div>

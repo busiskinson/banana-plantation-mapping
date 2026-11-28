@@ -119,3 +119,33 @@ test('hovering a barangay highlights it and leaving restores it', async () => {
   })
   expect(path).toHaveAttribute('stroke', '#F5F5F5')
 })
+
+test('a clicked barangay keeps its hover edge while the pointer is still on it', async () => {
+  const props = { data, visibility: allOn, selection: null, onSelect: vi.fn(), flyTarget: null, onReady: () => {}, onSatelliteStatus: () => {}, onMapError: () => {} }
+  const { container, rerender } = render(<MapView {...props} />)
+  await waitFor(() => expect(container.querySelector('path.barangay-area')).not.toBeNull())
+  const path = container.querySelector('path.barangay-area')
+  act(() => {
+    fireEvent.mouseOver(path)
+  })
+  const id = data.barangays.features[0].properties.psgc_code
+  rerender(<MapView {...props} selection={{ type: 'barangay', id }} />)
+  expect(path).toHaveAttribute('stroke', '#F5D76E')
+  expect(path).toHaveAttribute('fill-opacity', '0.16')
+})
+
+test('on touch-only screens a tap does not leave a hover edge behind', async () => {
+  const original = window.matchMedia
+  window.matchMedia = (q) => ({ matches: q.includes('hover: none'), media: q, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {} })
+  try {
+    const { container } = renderMap()
+    await waitFor(() => expect(container.querySelector('path.barangay-area')).not.toBeNull())
+    const path = container.querySelector('path.barangay-area')
+    act(() => {
+      fireEvent.mouseOver(path)
+    })
+    expect(path).toHaveAttribute('stroke', '#F5F5F5')
+  } finally {
+    window.matchMedia = original
+  }
+})

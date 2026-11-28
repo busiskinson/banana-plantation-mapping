@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
@@ -153,4 +154,34 @@ test('Escape typed in a text field (e.g. clearing the search) does not close the
   await user.click(screen.getByLabelText('Search'))
   await user.keyboard('{Escape}')
   expect(onClose).not.toHaveBeenCalled()
+})
+
+function Harness() {
+  const [sel, setSel] = useState(null)
+  return (
+    <>
+      <button type="button" onClick={() => setSel(barangay)}>Open Bato</button>
+      <InfoPanel selection={sel} onClose={() => setSel(null)} />
+    </>
+  )
+}
+
+test('closing with the button puts focus back where it was', async () => {
+  setWidth(false)
+  const user = userEvent.setup()
+  render(<Harness />)
+  await user.click(screen.getByRole('button', { name: 'Open Bato' }))
+  await user.click(screen.getByRole('button', { name: 'Close details' }))
+  expect(screen.queryByTestId('info-panel')).toBeNull()
+  expect(screen.getByRole('button', { name: 'Open Bato' })).toHaveFocus()
+})
+
+test('closing with Escape puts focus back where it was', async () => {
+  setWidth(false)
+  const user = userEvent.setup()
+  render(<Harness />)
+  await user.click(screen.getByRole('button', { name: 'Open Bato' }))
+  screen.getByRole('button', { name: 'Close details' }).focus()
+  await user.keyboard('{Escape}')
+  expect(screen.getByRole('button', { name: 'Open Bato' })).toHaveFocus()
 })

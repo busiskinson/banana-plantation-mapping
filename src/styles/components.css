@@ -661,7 +661,8 @@
   border-radius: var(--radius);
 }
 
-.loading-block--lines .loading-block__item:nth-child(3n) {
+/* Every third bar is shorter (child 1 is the hidden label, so bars start at child 2). */
+.loading-block--lines .loading-block__item:nth-child(3n + 1) {
   width: 70%;
 }
 

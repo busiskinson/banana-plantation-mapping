@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 import DemoDataBadge from '../DemoDataBadge.jsx'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
@@ -51,6 +51,16 @@ function Row({ label, children, mono = false }) {
 export default function InfoPanel({ selection, onClose }) {
   const isPhone = useMediaQuery('(max-width: 767px)')
   const open = Boolean(selection)
+  // Where focus was when the panel opened; closing puts it back (not on <body>).
+  const returnTo = useRef(null)
+  useEffect(() => {
+    if (open) returnTo.current = document.activeElement
+  }, [open])
+  const close = () => {
+    const back = returnTo.current
+    onClose()
+    if (back instanceof HTMLElement && back !== document.body && back.isConnected) back.focus()
+  }
 
   // Escape closes the panel (listener only while it is open). Not when Escape belongs to a text field
   // (e.g. clearing the search) or another control already handled it.
@@ -59,11 +69,11 @@ export default function InfoPanel({ selection, onClose }) {
     const onKey = (e) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return
       if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable="true"]')) return
-      onClose()
+      close()
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+  })
 
   if (!selection) return null
   const p = selection.feature.properties
@@ -78,7 +88,7 @@ export default function InfoPanel({ selection, onClose }) {
         <span className="info-panel__kind">
           {selection.type === 'plantation' ? 'Plantation area' : 'Barangay'}
         </span>
-        <button type="button" className="icon-btn" onClick={onClose} aria-label="Close details">
+        <button type="button" className="icon-btn" onClick={close} aria-label="Close details">
           <X size={18} aria-hidden="true" />
         </button>
       </header>

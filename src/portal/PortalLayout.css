@@ -216,6 +216,12 @@
   min-width: 0;
 }
 
+/* Focus lands here after choosing a page in the drawer; no ring on the whole page area. */
+.portal__main:focus {
+  outline: none;
+  box-shadow: none;
+}
+
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .portal__topbar {
     background: rgb(8 13 10 / 0.96);
