@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, relative, resolve } from 'node:path'
 import { expect, test } from 'vitest'
 
 const css = readFileSync(resolve(__dirname, 'tokens.css'), 'utf8')
@@ -53,13 +53,34 @@ test('glass, motion and radii tokens match the spec', () => {
   expect([raw('--radius-sm'), raw('--radius'), raw('--radius-lg'), raw('--radius-xl')]).toEqual(['8px', '12px', '16px', '24px'])
 })
 
-test('old names alias the new palette', () => {
-  expect(raw('--gold')).toBe('var(--c-gold)')
-  expect(raw('--bg')).toBe('var(--c-bg)')
+test('semantic names point at the palette', () => {
   expect(raw('--text')).toBe('var(--c-text)')
   expect(raw('--text-muted')).toBe('var(--c-muted)')
   expect(raw('--demo')).toBe('var(--c-apricot)')
-  expect(raw('--surface')).toBe('var(--c-green-2)')
+})
+
+/** Repo-relative paths of .css/.js/.jsx files under src whose text matches re. */
+function usesOf(re) {
+  const root = resolve(__dirname, '../..')
+  const out = []
+  const walk = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const full = join(d, e.name)
+      if (e.isDirectory()) walk(full)
+      else if (/\.(css|jsx?)$/.test(e.name) && !e.name.endsWith('.test.js') && re.test(readFileSync(full, 'utf8'))) {
+        out.push(relative(root, full).replaceAll('\\', '/'))
+      }
+    }
+  }
+  walk(join(root, 'src'))
+  return out
+}
+
+test('old alias names are retired everywhere', () => {
+  for (const n of ['--bg', '--surface', '--surface-2', '--border', '--primary', '--primary-hover', '--earth', '--gold', '--shadow']) {
+    expect(raw(n), n).toBeUndefined()
+  }
+  expect(usesOf(/var\(--(bg|surface|surface-2|border|primary|primary-hover|earth|gold|shadow)\)/)).toEqual([])
 })
 
 test.each([

@@ -15,7 +15,7 @@
 .map-view {
   position: absolute;
   inset: 0;
-  background: var(--bg);
+  background: var(--c-bg);
   /* Leaflet panes use z-index 200–700; keep them inside the map so the floating cards stay on top. */
   isolation: isolate;
 }

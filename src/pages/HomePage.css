@@ -105,7 +105,7 @@
 
 .boundary-sketch__outline {
   fill: none;
-  stroke: var(--gold);
+  stroke: var(--accent);
   stroke-width: 2;
 }
 
