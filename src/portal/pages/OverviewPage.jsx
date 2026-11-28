@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CheckCircle2, Clock, Database, Map as MapIcon, MapPin, XCircle } from 'lucide-react'
 import { getPortalStats } from '../../services/portal-service.js'
 import DemoDataBadge from '../../components/DemoDataBadge.jsx'
 import './OverviewPage.css'
@@ -14,12 +15,12 @@ export default function OverviewPage() {
   }, [])
 
   const cards = stats && [
-    { label: 'Total mapped area', value: `${stats.approvedAreaHa.toFixed(2)} ha`, hint: 'approved data' },
-    { label: 'Approved records', value: stats.approvedRecords },
-    { label: 'Barangays represented', value: stats.barangaysRepresented },
-    { label: 'Pending submissions', value: stats.byStatus.PENDING, to: '/portal/verification' },
-    { label: 'Approved datasets', value: stats.byStatus.APPROVED },
-    { label: 'Rejected datasets', value: stats.byStatus.REJECTED },
+    { label: 'Total mapped area', value: `${stats.approvedAreaHa.toFixed(2)} ha`, hint: 'approved data', icon: MapIcon },
+    { label: 'Approved records', value: stats.approvedRecords, icon: CheckCircle2 },
+    { label: 'Barangays represented', value: stats.barangaysRepresented, icon: MapPin },
+    { label: 'Pending submissions', value: stats.byStatus.PENDING, to: '/portal/verification', icon: Clock },
+    { label: 'Approved datasets', value: stats.byStatus.APPROVED, icon: Database },
+    { label: 'Rejected datasets', value: stats.byStatus.REJECTED, icon: XCircle },
   ]
   const empty = stats && stats.approvedRecords === 0 && stats.byStatus.PENDING === 0 && stats.byStatus.REJECTED === 0
 
@@ -45,6 +46,9 @@ export default function OverviewPage() {
           <ul className="stat-grid">
             {cards.map((c) => (
               <li key={c.label} className="stat-card">
+                <span className="stat-card__icon">
+                  <c.icon size={18} aria-hidden="true" />
+                </span>
                 <span className="stat-card__label">{c.label}</span>
                 <span className="stat-card__value">{c.value}</span>
                 {c.hint && <span className="stat-card__hint">{c.hint}</span>}

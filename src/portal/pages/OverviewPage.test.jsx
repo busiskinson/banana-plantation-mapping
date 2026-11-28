@@ -31,3 +31,12 @@ test('explains the empty state', async () => {
   renderPage()
   expect(await screen.findByText('No verified data yet. Upload a dataset to begin.')).toBeInTheDocument()
 })
+
+test('each KPI card has a decorative icon', async () => {
+  svc.stats = { ...zero, byStatus: { ...zero.byStatus, APPROVED: 1 }, approvedAreaHa: 1, approvedRecords: 1, barangaysRepresented: 1 }
+  const { container } = renderPage()
+  await screen.findByText('1.00 ha')
+  const cards = container.querySelectorAll('.stat-card')
+  expect(cards).toHaveLength(6)
+  for (const c of cards) expect(c.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+})
