@@ -12,8 +12,8 @@ export const BOUNDARY_ATTRIBUTION = 'Boundaries: NAMRIA / PSA via OCHA HDX (CC B
 export const BOHOL_BOUNDS = [123.6, 9.5, 124.65, 10.25]
 
 export const COLORS = {
-  background: '#080D0A',
-  gold: '#D4AF37',
+  background: '#1D3A26', // = --map-base
+  gold: '#D8AD32', // = --c-gold
   goldLight: '#F5D76E',
   line: '#F5F5F5',
   plantation: '#7FA650',

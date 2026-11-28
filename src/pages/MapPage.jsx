@@ -156,7 +156,7 @@ export default function MapPage() {
           </div>
           {/* Same column as search + layers, so the legend can never slide underneath them. */}
           <div className="map-page__legend">
-            <MapLegend visibility={visibility} />
+            <MapLegend visibility={visibility} satelliteAvailable={satelliteAvailable} />
           </div>
         </div>
 

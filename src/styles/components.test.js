@@ -174,11 +174,13 @@ test('maps keep a dark base behind the tiles, so light lines stay visible when i
 
 test('map popups and the info panel have the light dashboard accents', () => {
   const css = read('src/pages/MapPage.css')
-  expect(css).toMatch(/\.info-panel\s*\{[^}]*inset 0 3px 0 var\(--brand-2\)/)
+  // A top border stays put while the panel scrolls (an inset shadow let text slide over it).
+  expect(css).toMatch(/\.info-panel\s*\{[^}]*border-top:\s*3px solid var\(--brand-2\)/)
+  expect(css).not.toMatch(/inset 0 3px 0 var\(--brand-2\)/)
   expect(css).toMatch(/\.map-page \.leaflet-bar\s*\{[^}]*border-radius:\s*var\(--radius-pill\)/)
 })
 
-test('no old dark-era gold, apricot or red literals remain', () => {
+test('no old dark-era gold, apricot or red literals remain in any stylesheet', () => {
   for (const f of cssUnder(['src'])) expect(read(f), f).not.toMatch(/rgb\((212 175 55|233 168 107|229 101 79)\b/)
 })
 
@@ -196,4 +198,14 @@ test('the imagery legend swatch does not download the large satellite photo', ()
   const css = read('src/pages/MapPage.css')
   const rule = css.slice(css.indexOf('.legend-swatch--imagery'), css.indexOf('}', css.indexOf('.legend-swatch--imagery')))
   expect(rule).not.toMatch(/\.jpg|\.webp|url\(/)
+})
+
+test('an off layer switch has a clear edge and thumb (not only a faint tint)', () => {
+  const css = read('src/pages/MapPage.css')
+  expect(css).toMatch(/\.layer-panel__switch\s*\{[^}]*border:\s*1px solid var\(--text-muted\)/)
+  expect(css).toMatch(/\.layer-panel__switch::after\s*\{[^}]*background:\s*var\(--text-muted\)/)
+})
+
+test('the focused zoom button gets its own round focus ring, not clipped by the pill bar', () => {
+  expect(read('src/pages/MapPage.css')).toMatch(/\.map-page \.leaflet-bar a:focus-visible\s*\{[^}]*border-radius:\s*var\(--radius-pill\)/)
 })

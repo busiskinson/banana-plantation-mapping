@@ -26,7 +26,7 @@ test('satellite layer uses the EOX Sentinel-2 cloudless 2024 tiles with exact at
 })
 
 test('municipality outline is gold and barangays are clickable but nearly invisible until selected', () => {
-  expect(municipalityStyle().color).toBe('#D4AF37')
+  expect(municipalityStyle().color).toBe('#D8AD32')
   expect(COLORS.line).toBe('#F5F5F5')
   expect(barangayStyle(true).fillOpacity).toBe(0.16)
   expect(barangayStyle(false).fillOpacity).toBeLessThanOrEqual(0.01)

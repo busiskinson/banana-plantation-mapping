@@ -52,3 +52,10 @@ test('shows a loading placeholder while the data loads', () => {
   renderIt()
   expect(screen.getByRole('status')).toHaveTextContent('Loading…')
 })
+
+test('says how many areas have no recorded size', async () => {
+  const one = loadPlantations().features[0]
+  state.result = { type: 'FeatureCollection', features: [one, { ...one, properties: { ...one.properties, area_ha: null } }] }
+  renderIt()
+  expect(await screen.findByText(/1 plantation area has no recorded size/)).toBeInTheDocument()
+})
