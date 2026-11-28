@@ -21,3 +21,16 @@ test('the homepage has the hero, four feature cards, the study area, how it work
   expect(container.querySelector('video')).toBeNull()
   expect(await screen.findByRole('img', { name: /Map of Guindulman/ })).toBeInTheDocument()
 })
+
+test('opening /#statistics scrolls to the statistics section', async () => {
+  const spy = vi.fn()
+  Element.prototype.scrollIntoView = spy
+  const { container } = render(
+    <MemoryRouter initialEntries={['/#statistics']}>
+      <HomePage />
+    </MemoryRouter>,
+  )
+  await screen.findByRole('img', { name: /Map of Guindulman/ })
+  expect(spy).toHaveBeenCalled()
+  expect(spy.mock.contexts[0]).toBe(container.querySelector('#statistics'))
+})
