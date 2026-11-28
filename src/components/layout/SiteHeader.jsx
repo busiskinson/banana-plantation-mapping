@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, matchPath, useLocation } from 'react-router-dom'
-import { Menu, X, MapPinned } from 'lucide-react'
+import { Home, Info, Map as MapIcon, Menu, X, MapPinned } from 'lucide-react'
 import useAuth from '../../auth/useAuth.js'
 import './SiteHeader.css'
 
 const LINKS = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/map', label: 'Map' },
-  { to: '/about', label: 'About' },
+  { to: '/', label: 'Home', end: true, icon: Home },
+  { to: '/map', label: 'Map', icon: MapIcon },
+  { to: '/about', label: 'About', icon: Info },
 ]
 
 /**
@@ -97,6 +97,7 @@ export default function SiteHeader({ overlay = false }) {
               {LINKS.map((l) => (
                 <li key={l.to}>
                   <NavLink to={l.to} end={l.end} className="site-header__link">
+                    <l.icon size={16} aria-hidden="true" />
                     {l.label}
                   </NavLink>
                 </li>
@@ -117,7 +118,7 @@ export default function SiteHeader({ overlay = false }) {
               Portal
             </Link>
           )}
-          <Link to="/map" className="btn btn-primary site-header__cta">
+          <Link to="/map" className="btn btn-gold site-header__cta">
             <MapPinned size={16} aria-hidden="true" />
             Explore the Map
           </Link>

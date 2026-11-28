@@ -14,7 +14,7 @@
 .reports__toggle input {
   width: 18px;
   height: 18px;
-  accent-color: var(--accent);
+  accent-color: var(--accent-ink);
 }
 
 .reports__demo {
@@ -31,10 +31,10 @@
   gap: var(--space-4);
   margin-top: var(--space-5);
   padding: var(--space-5);
-  background: var(--surface-glass);
-  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-1);
+  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-1);
 }
 
 .report-card__head {
@@ -47,7 +47,7 @@
 
 .report-card__head h2 {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
   font-size: var(--fs-lg);
   margin: 0;
 }
@@ -72,7 +72,7 @@
   gap: var(--space-3);
   align-items: center;
   padding: var(--space-4);
-  border: 1px dashed var(--glass-border);
+  border: 1px dashed var(--border);
   border-radius: var(--radius-lg);
   color: var(--text-muted);
 }

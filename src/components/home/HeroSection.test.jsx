@@ -42,7 +42,7 @@ test('title, eyebrow and the two calls to action', async () => {
   expect(screen.getByRole('heading', { level: 1, name: 'Banana Plantation Mapping' })).toBeInTheDocument()
   expect(screen.getByText('GIS-based mapping · Guindulman, Bohol')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Explore the Map' })).toHaveAttribute('href', '/map')
-  expect(screen.getByRole('link', { name: 'About the System' })).toHaveAttribute('href', '/about')
+  expect(screen.getByRole('link', { name: 'View Statistics' })).toBeInTheDocument()
   await mapCard()
 })
 
@@ -126,4 +126,32 @@ test('no 3D rotation controls remain', async () => {
   renderHero()
   await mapCard()
   expect(screen.queryByRole('button', { name: /rotation/ })).toBeNull()
+})
+
+test('View Statistics jumps to the statistics section', () => {
+  renderHero()
+  expect(screen.getByRole('link', { name: 'View Statistics' }).getAttribute('href')).toMatch(/#statistics$/)
+})
+
+test('the map card opens the interactive map', async () => {
+  renderHero()
+  await mapCard()
+  const link = screen.getByRole('link', { name: 'Open the interactive map' })
+  expect(link).toHaveAttribute('href', '/map')
+  expect(within(link).getByRole('img', { name: /Map of Guindulman/ })).toBeInTheDocument()
+})
+
+test('the feature strip names the four strengths', async () => {
+  renderHero()
+  const strip = screen.getByRole('list', { name: 'What the system offers' })
+  for (const t of ['Satellite imagery', 'GIS analysis', 'Smart visualization', 'Support for agricultural planning']) {
+    expect(within(strip).getByText(t)).toBeInTheDocument()
+  }
+  await mapCard()
+})
+
+test('the hero shows the student background image', async () => {
+  const { container } = renderHero()
+  expect(container.querySelector('img.hero__bg')).toHaveAttribute('src', '/media/hero-background.webp')
+  await mapCard()
 })

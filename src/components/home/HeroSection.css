@@ -1,22 +1,31 @@
-/* Homepage hero: text beside a glass "product shot" of the real map. */
+/* Homepage hero (student mockup): text and calls to action beside a white glass card of the real map,
+   over the student's tropical plantation background. */
 .hero {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  padding-top: calc(var(--header-h) + clamp(32px, 6vw, 72px));
-  padding-bottom: clamp(48px, 8vw, 96px);
+  padding-top: calc(var(--header-h) + clamp(32px, 5vw, 64px));
+  padding-bottom: clamp(48px, 7vw, 88px);
 }
 
-/* Soft light behind the card; CSS only. */
-.hero::before {
-  content: '';
+.hero__bg {
   position: absolute;
-  inset: -10% -10% auto 35%;
-  height: 120%;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 70%;
+}
+
+/* Soft white light from the left (where the text is) so the photo never fights the words. */
+.hero__veil {
+  position: absolute;
+  inset: 0;
   z-index: -1;
   background:
-    radial-gradient(closest-side, rgb(183 229 50 / 0.07), transparent),
-    radial-gradient(ellipse 60% 50% at 70% 40%, rgb(212 175 55 / 0.08), transparent 70%);
+    linear-gradient(90deg, rgb(248 250 247 / 0.92) 0%, rgb(248 250 247 / 0.7) 42%, rgb(248 250 247 / 0.15) 70%, transparent 85%),
+    linear-gradient(0deg, var(--bg) 0%, transparent 22%);
   pointer-events: none;
 }
 
@@ -27,29 +36,115 @@
 }
 
 .hero__text {
-  max-width: 36rem;
+  max-width: 38rem;
+}
+
+.hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-1);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.hero__eyebrow svg {
+  color: var(--brand-2);
 }
 
 .hero__title {
-  margin: var(--space-3) 0 var(--space-4);
+  margin: var(--space-5) 0 var(--space-4);
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
   font-size: var(--fs-hero);
-  line-height: 1.05;
-  letter-spacing: -0.015em;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  color: var(--c-deep);
+}
+
+.hero__title span {
+  display: block;
+}
+
+.hero__w2 {
+  font-style: italic;
+  background: var(--grad-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.06em; /* italic overhang */
+}
+
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hero__w2 {
+    color: var(--brand-2);
+  }
 }
 
 .hero__lead {
   margin: 0 0 var(--space-6);
+  max-width: 36rem;
   font-size: var(--fs-lg);
   line-height: 1.6;
-  color: var(--text-muted);
+  color: var(--text);
 }
 
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+
+.hero__btn {
+  min-height: 52px;
+  padding-inline: var(--space-6);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-base);
+}
+
+.hero__strengths {
+  list-style: none;
+  margin: var(--space-7) 0 0;
+  padding: var(--space-3);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-1);
+  backdrop-filter: blur(var(--blur-chrome));
+  -webkit-backdrop-filter: blur(var(--blur-chrome));
+}
+
+.hero__strengths li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--brand);
+}
+
+.hero__strengths svg {
+  flex: none;
+  color: var(--accent);
+  filter: drop-shadow(0 1px 0 rgb(122 85 0 / 0.35));
+}
+
+@media (min-width: 1100px) {
+  .hero__strengths {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .hero__visual {
@@ -60,6 +155,10 @@
 
 .hero__credits {
   margin: 0;
+  padding: var(--space-1) var(--space-3);
+  justify-self: start;
+  border-radius: var(--radius-pill);
+  background: var(--surface-strong);
   font-size: 0.6875rem;
   line-height: 1.5;
   color: var(--text-muted);
@@ -67,18 +166,40 @@
 
 @media (min-width: 1024px) {
   .hero__grid {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: var(--space-8);
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: var(--space-7);
   }
 }
 
-/* ---------- Map card ---------- */
+/* Phones and narrow tablets: the photo shows the plantation band; text gets a stronger white veil. */
+@media (max-width: 1023px) {
+  .hero__bg {
+    object-position: 70% 100%;
+  }
+
+  .hero__veil {
+    background:
+      linear-gradient(180deg, rgb(248 250 247 / 0.94) 0%, rgb(248 250 247 / 0.86) 55%, rgb(248 250 247 / 0.6) 100%);
+  }
+}
+
+/* ---------- Map card (white glass) ---------- */
 .hero-map {
   margin: 0;
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-3), 0 0 0 1px rgb(212 175 55 / 0.12);
+  padding: var(--space-3);
+  border-radius: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-3);
+  backdrop-filter: blur(var(--blur-chrome)) saturate(1.2);
+  -webkit-backdrop-filter: blur(var(--blur-chrome)) saturate(1.2);
   animation: hero-map-in var(--dur-slow) var(--ease-out) both;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hero-map {
+    background: var(--surface-strong);
+  }
 }
 
 @keyframes hero-map-in {
@@ -90,13 +211,13 @@
 
 .hero-map--loading {
   aspect-ratio: 4 / 3.4;
-  border-radius: var(--radius-xl);
 }
 
 .hero-map__still {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+  border-radius: var(--radius-lg);
 }
 
 .hero-map__bar {
@@ -105,8 +226,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--glass-border);
+  padding: var(--space-1) var(--space-2) var(--space-3);
   font-size: var(--fs-sm);
 }
 
@@ -114,29 +234,47 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-weight: 600;
+  font-weight: 800;
+  color: var(--brand);
 }
 
 .hero-map__place svg {
-  color: var(--accent);
+  color: var(--brand-2);
+}
+
+.hero-map__open {
+  display: block;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--border);
+  transition: box-shadow var(--dur) var(--ease-out);
+}
+
+.hero-map__open:hover {
+  box-shadow: 0 0 0 2px var(--border-gold), var(--shadow-2);
+}
+
+.hero-map__open:focus-visible {
+  box-shadow: var(--focus-ring);
 }
 
 .hero-map__svg {
   display: block;
   width: 100%;
   height: auto;
-  max-height: min(52vh, 560px); /* keeps the whole card on screen on 800 px tall laptops */
-  background: var(--c-forest);
+  max-height: min(48vh, 520px); /* keeps the whole card on screen on 800 px tall laptops */
+  background: var(--map-base); /* behind the satellite tile, so the clipped outline reads as land */
 }
 
 /* Satellite outside the municipality: faint context only. */
 .hero-map__context {
-  opacity: 0.18;
+  opacity: 0.28;
 }
 
+/* Lines and labels sit on satellite imagery: light strokes. */
 .hero-map__barangay {
   fill: transparent;
-  stroke: rgb(245 245 245 / 0.45);
+  stroke: rgb(255 255 255 / 0.55);
   stroke-width: 0.8;
   cursor: pointer;
   transition: fill var(--dur-fast) var(--ease-out);
@@ -144,14 +282,14 @@
 
 .hero-map__barangay:hover,
 .hero-map__barangay.is-hover {
-  fill: rgb(212 175 55 / 0.22);
+  fill: rgb(216 173 50 / 0.28);
   stroke: var(--c-gold-light);
 }
 
 .hero-map__outline {
   fill: none;
-  stroke: var(--c-gold);
-  stroke-width: 2;
+  stroke: var(--c-gold-light);
+  stroke-width: 2.2;
   pointer-events: none;
 }
 
@@ -164,14 +302,13 @@
 }
 
 .hero-map__halo {
-  opacity: 0.35;
+  opacity: 0.4;
 }
 
 .hero-map__hover {
-  margin: 0;
-  padding: var(--space-2) var(--space-4);
-  min-height: 2.25rem;
-  border-top: 1px solid var(--glass-border);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-1) var(--space-2);
+  min-height: 2rem;
   font-size: var(--fs-xs);
   color: var(--text-muted);
 }
@@ -179,8 +316,7 @@
 .hero-map__footer {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-4);
-  border-top: 1px solid var(--glass-border);
+  padding: var(--space-1) var(--space-1) var(--space-1);
 }
 
 .hero-map__stats {
@@ -190,23 +326,51 @@
   gap: var(--space-3);
 }
 
-.hero-map__stats div {
-  padding: var(--space-3);
-  border-radius: var(--radius);
-  background: rgb(8 13 10 / 0.45);
-  border: 1px solid var(--glass-border);
+.hero-map__stats > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-1);
+}
+
+.hero-map__icon {
+  grid-row: 1 / 3;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--grad-brand);
+  color: var(--on-brand);
+  box-shadow: var(--glow-brand);
 }
 
 .hero-map__stats dt {
   font-size: var(--fs-xs);
+  font-weight: 600;
   color: var(--text-muted);
 }
 
 .hero-map__stats dd {
-  margin: var(--space-1) 0 0;
-  font-size: var(--fs-xl);
-  color: var(--accent);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--c-deep);
   font-variant-numeric: tabular-nums;
+}
+
+/* The first figure in gold (mockup); dark gold keeps it readable on white. */
+.hero-map__stats > div:first-child dd {
+  color: var(--accent-ink);
 }
 
 .hero-map__meta {
@@ -230,6 +394,7 @@
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
   font-size: var(--fs-xs);
+  color: var(--text);
 }
 
 .hero-map__legend li {
@@ -242,12 +407,26 @@
   width: 10px;
   height: 10px;
   border-radius: 3px;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4);
+  box-shadow: 0 0 0 1px rgb(9 39 25 / 0.3);
 }
 
-@media (max-width: 479px) {
-  .hero-map__stats dd {
-    font-size: var(--fs-lg);
+@media (max-width: 599px) {
+  .hero-map__stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1279px) {
+  .hero-map__stats > div {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    row-gap: var(--space-1);
+  }
+
+  .hero-map__icon {
+    grid-row: auto;
+    width: 34px;
+    height: 34px;
   }
 }
 
@@ -256,7 +435,8 @@
     animation: none;
   }
 
-  .hero-map__barangay {
+  .hero-map__barangay,
+  .hero-map__open {
     transition: none;
   }
 }

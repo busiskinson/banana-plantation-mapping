@@ -59,3 +59,10 @@ test('demonstration data stays labelled with the badge', () => {
   renderAbout()
   expect(screen.getByText('Demonstration data')).toBeInTheDocument()
 })
+
+test('every About section heading has a decorative icon', () => {
+  renderAbout()
+  for (const h of screen.getAllByRole('heading', { level: 2 })) {
+    expect(h.querySelector('svg[aria-hidden="true"]'), h.textContent).not.toBeNull()
+  }
+})

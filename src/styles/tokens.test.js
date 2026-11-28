@@ -29,34 +29,65 @@ const ratio = (fg, bg) => {
 const over = ([r, g, b, a], bg) => hex(bg).map((c, i) => [r, g, b][i] * a + c * (1 - a))
 
 test('raw palette matches the spec exactly', () => {
-  expect(tok('--c-bg')).toBe('#080d0a')
-  expect(tok('--c-forest')).toBe('#06140d')
-  expect(tok('--c-green-2')).toBe('#10251a')
-  expect(tok('--c-gold')).toBe('#d4af37')
+  expect(tok('--c-white')).toBe('#ffffff')
+  expect(tok('--c-soft')).toBe('#f8faf7')
+  expect(tok('--c-forest')).toBe('#123d2a')
+  expect(tok('--c-emerald')).toBe('#1e7a45')
+  expect(tok('--c-deep')).toBe('#092719')
+  expect(tok('--c-gold')).toBe('#d8ad32')
   expect(tok('--c-gold-light')).toBe('#f5d76e')
-  expect(tok('--c-lime')).toBe('#b7e532')
-  expect(tok('--c-text')).toBe('#f5f5f5')
-  expect(tok('--c-muted')).toBe('#a7b2a9')
-  expect(tok('--c-apricot')).toBe('#e9a86b')
-  expect(tok('--c-cta-ink')).toBe('#1a1405')
+  expect(raw('--surface')).toBe('rgba(255, 255, 255, 0.72)')
 })
 
-test('glass, motion and radii tokens match the spec', () => {
-  expect(raw('--surface-glass')).toBe('rgb(16 37 26 / 0.55)')
-  expect(raw('--surface-glass-strong')).toBe('rgb(16 37 26 / 0.78)')
-  expect(raw('--glass-border')).toBe('rgb(245 245 245 / 0.08)')
+test('motion and radii tokens match the spec', () => {
   expect(raw('--blur-chrome')).toBe('16px')
   expect(raw('--blur-map')).toBe('10px')
-  expect(raw('--surface-map')).toBe('rgb(8 18 13 / 0.86)')
   expect(raw('--ease-out')).toBe('cubic-bezier(0.22, 1, 0.36, 1)')
   expect([raw('--dur-fast'), raw('--dur'), raw('--dur-slow')]).toEqual(['150ms', '250ms', '400ms'])
   expect([raw('--radius-sm'), raw('--radius'), raw('--radius-lg'), raw('--radius-xl')]).toEqual(['8px', '12px', '16px', '24px'])
 })
 
 test('semantic names point at the palette', () => {
-  expect(raw('--text')).toBe('var(--c-text)')
+  expect(raw('--text')).toBe('var(--c-ink)')
   expect(raw('--text-muted')).toBe('var(--c-muted)')
-  expect(raw('--demo')).toBe('var(--c-apricot)')
+  expect(raw('--brand')).toBe('var(--c-forest)')
+  expect(raw('--brand-2')).toBe('var(--c-emerald)')
+  expect(raw('--accent')).toBe('var(--c-gold)')
+  expect(raw('--demo')).toBe('var(--c-amber)')
+})
+
+const glassOverGreen = over([255, 255, 255, 0.72], '#1e7a45')
+const mapPanelOverDark = over([255, 255, 255, 0.92], '#000000')
+
+test.each([
+  ['text on white', '--c-ink', '#ffffff'],
+  ['text on soft white', '--c-ink', '#f8faf7'],
+  ['muted on white', '--c-muted', '#ffffff'],
+  ['muted on glass white over green imagery', '--c-muted', glassOverGreen],
+  ['muted on a map panel over dark imagery', '--c-muted', mapPanelOverDark],
+  ['emerald on white', '--c-emerald', '#ffffff'],
+  ['accent text on white', '--accent-ink', '#ffffff'],
+  ['demo on white', '--c-amber', '#ffffff'],
+  ['danger on white', '--c-red', '#ffffff'],
+])('%s is at least 4.5:1', (_n, token, bg) => {
+  expect(ratio(tok(token), bg)).toBeGreaterThanOrEqual(4.5)
+})
+
+test.each([
+  ['white on forest', '#ffffff', '--c-forest'],
+  ['white on emerald', '#ffffff', '--c-emerald'],
+  ['CTA ink on gold', '--c-deep', '--c-gold'],
+  ['CTA ink on light gold', '--c-deep', '--c-gold-light'],
+])('%s is at least 4.5:1', (_n, fg, bg) => {
+  const v = (x) => (x.startsWith('--') ? tok(x) : x)
+  expect(ratio(v(fg), v(bg))).toBeGreaterThanOrEqual(4.5)
+})
+
+test('headings use Inter and Playfair Display is gone', () => {
+  expect(raw('--font-display')).toMatch(/^'Inter'/)
+  const main = readFileSync(resolve(__dirname, '../main.jsx'), 'utf8')
+  expect(main).toMatch(/@fontsource\/inter\/800\.css/)
+  expect(main).not.toMatch(/playfair/i)
 })
 
 /** Repo-relative paths of .css/.js/.jsx files under src whose text matches re. */
@@ -76,17 +107,17 @@ function usesOf(re) {
   return out
 }
 
-const ALIAS_USE = /var\(\s*--(bg|surface|surface-2|border|primary|primary-hover|earth|gold|shadow)\s*[,)]/
+const ALIAS_USE = /var\(\s*--(surface-2|primary|primary-hover|earth|gold|shadow)\s*[,)]/
 
 test('old alias names are retired everywhere', () => {
-  for (const n of ['--bg', '--surface', '--surface-2', '--border', '--primary', '--primary-hover', '--earth', '--gold', '--shadow']) {
+  for (const n of ['--surface-2', '--primary', '--primary-hover', '--earth', '--gold', '--shadow']) {
     expect(raw(n), n).toBeUndefined()
   }
   expect(usesOf(ALIAS_USE)).toEqual([])
 })
 
 test('the alias check also catches fallbacks and spaces', () => {
-  for (const s of ['var(--gold)', 'var(--gold, #fff)', 'var( --border )']) expect(s).toMatch(ALIAS_USE)
+  for (const s of ['var(--gold)', 'var(--gold, #fff)', 'var( --earth )']) expect(s).toMatch(ALIAS_USE)
   expect('var(--gold-light)').not.toMatch(ALIAS_USE)
 })
 
@@ -105,4 +136,9 @@ test.each([
   ['text on map panel over white imagery', '#f5f5f5', over([8, 18, 13, 0.86], '#ffffff')],
 ])('%s is at least 4.5:1', (_n, fg, bg) => {
   expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5)
+})
+
+
+test('the map base behind the tiles is dark enough for the light map lines', () => {
+  expect(ratio('#f5f5f5', tok('--map-base'))).toBeGreaterThanOrEqual(4.5)
 })

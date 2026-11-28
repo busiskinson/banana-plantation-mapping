@@ -22,10 +22,10 @@
   gap: var(--space-1);
   align-content: start;
   padding: var(--space-4) var(--space-5);
-  background: var(--surface-glass);
-  border: 1px solid var(--glass-border);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-1);
+  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-1);
 }
 
 .stat-card__label {
@@ -37,7 +37,7 @@
   font-family: var(--font-mono);
   font-size: var(--fs-2xl);
   font-weight: 400;
-  color: var(--accent);
+  color: var(--accent-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -48,6 +48,6 @@
 
 .stat-card__link {
   font-size: var(--fs-sm);
-  color: var(--c-gold-light);
+  color: var(--accent-ink);
   margin-top: var(--space-1);
 }

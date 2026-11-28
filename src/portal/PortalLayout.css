@@ -12,9 +12,9 @@
   align-items: center;
   gap: var(--space-3);
   padding-inline: var(--space-4);
-  border-bottom: 1px solid var(--glass-border);
-  background: var(--surface-glass-strong);
-  box-shadow: inset 0 -1px 0 var(--glass-highlight);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-strong);
+  box-shadow: inset 0 -1px 0 var(--highlight);
   backdrop-filter: blur(var(--blur-chrome)) saturate(1.2);
   -webkit-backdrop-filter: blur(var(--blur-chrome)) saturate(1.2);
   position: sticky;
@@ -28,8 +28,8 @@
   width: 44px;
   height: 44px;
   border-radius: var(--radius);
-  border: 1px solid var(--glass-border);
-  background: var(--surface-glass);
+  border: 1px solid var(--border);
+  background: var(--surface);
   color: var(--text);
 }
 
@@ -63,7 +63,7 @@
   align-items: center;
   padding-inline: var(--space-3);
   border-radius: var(--radius-pill);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   transition:
     color var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out);
@@ -81,8 +81,8 @@
   justify-content: space-between;
   gap: var(--space-5);
   padding: var(--space-4);
-  background: var(--surface-glass-strong);
-  border-right: 1px solid var(--glass-border);
+  background: var(--surface-strong);
+  border-right: 1px solid var(--border);
   overflow-y: auto;
   position: fixed;
   top: var(--header-h);
@@ -103,14 +103,14 @@
   visibility: visible;
   transition: transform var(--dur) var(--ease-out);
   /* Solid on phones: it slides over the page content. */
-  background: var(--c-forest);
+  background: var(--surface-solid);
 }
 
 .portal__backdrop {
   position: fixed;
   inset: var(--header-h) 0 0 0;
   z-index: 25;
-  background: rgb(4 8 6 / 0.6);
+  background: rgb(9 39 25 / 0.35);
   animation: backdrop-in var(--dur) var(--ease-out);
 }
 
@@ -149,7 +149,7 @@
 }
 
 .portal__link:hover {
-  background: rgb(245 245 245 / 0.05);
+  background: rgb(18 61 42 / 0.05);
   color: var(--text);
 }
 
@@ -160,7 +160,7 @@
 }
 
 .portal__link.active svg {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .portal__link:focus-visible {
@@ -190,8 +190,8 @@
 .portal__user {
   padding: var(--space-4);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--glass-border);
-  background: rgb(8 13 10 / 0.4);
+  border: 1px solid var(--border);
+  background: rgb(255 255 255 / 0.4);
 }
 
 .portal__user-name {
@@ -204,7 +204,7 @@
 .portal__user-role {
   margin: 0 0 var(--space-3);
   font-size: var(--fs-xs);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .portal__signout {
@@ -224,7 +224,7 @@
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .portal__topbar {
-    background: rgb(8 13 10 / 0.96);
+    background: rgb(255 255 255 / 0.96);
   }
 }
 
@@ -248,7 +248,7 @@
     transform: none;
     visibility: visible;
     transition: none;
-    background: var(--surface-glass-strong);
+    background: var(--surface-strong);
   }
 
   .portal__main {
@@ -272,7 +272,7 @@
 /* ---------- Shared portal page pieces ---------- */
 .portal-page__title {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
   font-size: var(--fs-2xl);
   margin-bottom: var(--space-2);
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { area } from '@turf/turf'
-import { MapPinned } from 'lucide-react'
+import { BookOpen, Cpu, Database, Map as MapIcon, MapPinned, Satellite, Target, Users, Workflow, ClipboardCheck } from 'lucide-react'
 import { about } from '../content/about.js'
 import { getBoundaries } from '../services/map-service.js'
 import DemoDataBadge from '../components/DemoDataBadge.jsx'
@@ -9,10 +9,15 @@ import useScrollReveal from '../hooks/useScrollReveal.js'
 import './ContentPage.css'
 
 /** One About section: a glass card with an h2 that names the region. */
-function Section({ id, title, wide = false, children }) {
+function Section({ id, title, icon: Icon, wide = false, children }) {
   return (
     <section className={`content-section glass-card reveal ${wide ? 'content-section--wide' : ''}`} aria-labelledby={id}>
-      <h2 id={id}>{title}</h2>
+      <h2 id={id}>
+        <span className="content-section__icon">
+          <Icon size={18} aria-hidden="true" />
+        </span>
+        {title}
+      </h2>
       {children}
     </section>
   )
@@ -52,13 +57,13 @@ export default function AboutPage() {
       </header>
 
       <div className="container about-grid">
-        <Section id="overview-h" title="Overview">
+        <Section id="overview-h" icon={BookOpen} title="Overview">
           {about.overview.map((p) => (
             <p key={p}>{p}</p>
           ))}
         </Section>
 
-        <Section id="study-h" title="Study area">
+        <Section id="study-h" icon={MapIcon} title="Study area">
           <p>{about.studyArea.text}</p>
           {facts.status === 'loading' && <span className="skeleton about-facts__skeleton" aria-hidden="true" />}
           {facts.status === 'ready' && (
@@ -71,13 +76,13 @@ export default function AboutPage() {
           )}
         </Section>
 
-        <Section id="purpose-h" title="Purpose">
+        <Section id="purpose-h" icon={Target} title="Purpose">
           {about.purpose.map((p) => (
             <p key={p}>{p}</p>
           ))}
         </Section>
 
-        <Section id="who-h" title="Who it serves">
+        <Section id="who-h" icon={Users} title="Who it serves">
           <ul className="about-list">
             {about.audiences.map((a) => (
               <li key={a.title}>
@@ -88,7 +93,7 @@ export default function AboutPage() {
           </ul>
         </Section>
 
-        <Section id="method-h" title="How the system works" wide>
+        <Section id="method-h" icon={Workflow} title="How the system works" wide>
           <ol className="steps">
             {about.method.map((s, i) => (
               <li key={s.title} className="step">
@@ -102,7 +107,7 @@ export default function AboutPage() {
           </ol>
         </Section>
 
-        <Section id="tech-h" title="Technology">
+        <Section id="tech-h" icon={Cpu} title="Technology">
           <ul className="tech-list">
             {about.technology.map((t) => (
               <li key={t.name}>
@@ -113,16 +118,16 @@ export default function AboutPage() {
           </ul>
         </Section>
 
-        <Section id="imagery-h" title="Satellite imagery">
+        <Section id="imagery-h" icon={Satellite} title="Satellite imagery">
           <p>{about.imagery.text}</p>
           <p className="about-muted">{about.imagery.licence}</p>
         </Section>
 
-        <Section id="results-h" title="Results and accuracy">
+        <Section id="results-h" icon={ClipboardCheck} title="Results and accuracy">
           <p className="about-muted">{about.results.text}</p>
         </Section>
 
-        <Section id="sources-h" title="Data sources and acknowledgements" wide>
+        <Section id="sources-h" icon={Database} title="Data sources and acknowledgements" wide>
           <ul className="plain-list">
             {about.sources.map((s) => (
               <li key={s}>{s}</li>

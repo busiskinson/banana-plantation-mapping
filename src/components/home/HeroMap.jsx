@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import { area, bbox, centroid } from '@turf/turf'
-import { Layers, Satellite } from 'lucide-react'
+import { Home, Layers, Leaf, Satellite, Sprout } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import imageMeta from '../../../public/media/guindulman-satellite.json'
 import DemoDataBadge from '../DemoDataBadge.jsx'
 import { varietyColor, varietyLabel } from '../map/varieties.js'
@@ -61,38 +62,40 @@ export default function HeroMap({ boundaries, plantations }) {
         </span>
       </div>
 
-      <svg
-        className="hero-map__svg"
-        viewBox={geo.viewBox}
-        role="img"
-        aria-label="Map of Guindulman: barangay boundaries and banana plantation areas on satellite imagery"
-        onMouseLeave={() => setHover(null)}
-      >
-        <defs>
-          <clipPath id={clip}>
-            <path d={geo.outline} />
-          </clipPath>
-        </defs>
-        <image href={IMAGE} width={W} height={H} className="hero-map__context" preserveAspectRatio="none" />
-        <image href={IMAGE} width={W} height={H} clipPath={`url(#${clip})`} preserveAspectRatio="none" />
-        {geo.barangays.map((b) => (
-          <path
-            key={b.name}
-            d={b.d}
-            data-testid="barangay"
-            className={`hero-map__barangay ${hover === b.name ? 'is-hover' : ''}`}
-            onMouseEnter={() => setHover(b.name)}
-            onClick={() => setHover(b.name)}
-          />
-        ))}
-        <path d={geo.outline} className="hero-map__outline" />
-        {spots.map((s) => (
-          <g key={s.id} className="hero-map__spot">
-            <circle cx={s.at[0]} cy={s.at[1]} r="6" fill={s.color} className="hero-map__halo" />
-            <path d={s.d} data-testid="plantation" fill={s.color} stroke={s.color} />
-          </g>
-        ))}
-      </svg>
+      <Link to="/map" className="hero-map__open" aria-label="Open the interactive map">
+        <svg
+          className="hero-map__svg"
+          viewBox={geo.viewBox}
+          role="img"
+          aria-label="Map of Guindulman: barangay boundaries and banana plantation areas on satellite imagery"
+          onMouseLeave={() => setHover(null)}
+        >
+          <defs>
+            <clipPath id={clip}>
+              <path d={geo.outline} />
+            </clipPath>
+          </defs>
+          <image href={IMAGE} width={W} height={H} className="hero-map__context" preserveAspectRatio="none" />
+          <image href={IMAGE} width={W} height={H} clipPath={`url(#${clip})`} preserveAspectRatio="none" />
+          {geo.barangays.map((b) => (
+            <path
+              key={b.name}
+              d={b.d}
+              data-testid="barangay"
+              className={`hero-map__barangay ${hover === b.name ? 'is-hover' : ''}`}
+              onMouseEnter={() => setHover(b.name)}
+              onClick={() => setHover(b.name)}
+            />
+          ))}
+          <path d={geo.outline} className="hero-map__outline" />
+          {spots.map((s) => (
+            <g key={s.id} className="hero-map__spot">
+              <circle cx={s.at[0]} cy={s.at[1]} r="6" fill={s.color} className="hero-map__halo" />
+              <path d={s.d} data-testid="plantation" fill={s.color} stroke={s.color} />
+            </g>
+          ))}
+        </svg>
+      </Link>
 
       <p className="hero-map__hover" data-testid="hover-name" aria-live="polite">
         {hover ?? 'Point at a barangay to see its name'}
@@ -101,14 +104,23 @@ export default function HeroMap({ boundaries, plantations }) {
       <div className="hero-map__footer">
         <dl className="hero-map__stats">
           <div>
+            <span className="hero-map__icon" aria-hidden="true">
+              <Home size={18} />
+            </span>
             <dt>Barangays</dt>
             <dd className="mono">{boundaries.barangays.features.length}</dd>
           </div>
           <div>
+            <span className="hero-map__icon" aria-hidden="true">
+              <Leaf size={18} />
+            </span>
             <dt>Land area, km²</dt>
             <dd className="mono">{geo.km2}</dd>
           </div>
           <div>
+            <span className="hero-map__icon" aria-hidden="true">
+              <Sprout size={18} />
+            </span>
             <dt>Plantation areas</dt>
             <dd className="mono">{plantations ? features.length : '—'}</dd>
           </div>

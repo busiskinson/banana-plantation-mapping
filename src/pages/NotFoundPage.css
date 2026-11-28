@@ -16,7 +16,7 @@
 }
 
 .not-found__icon {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .not-found__code {
@@ -29,7 +29,7 @@
 .not-found__card h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
   font-size: var(--fs-2xl);
 }
 

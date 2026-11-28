@@ -3,22 +3,22 @@
 
 /* Native controls (select menus, scrollbars, date pickers) render dark. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 /* ---------- Glass ---------- */
 .glass,
 .glass--strong,
 .glass-card {
-  background: var(--surface-glass);
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-1);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-1);
   backdrop-filter: blur(var(--blur-chrome)) saturate(1.2);
   -webkit-backdrop-filter: blur(var(--blur-chrome)) saturate(1.2);
 }
 
 .glass--strong {
-  background: var(--surface-glass-strong);
+  background: var(--surface-strong);
 }
 
 .glass-card {
@@ -31,14 +31,14 @@
 
 .glass-card:hover {
   border-color: rgb(212 175 55 / 0.35);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glow-gold);
+  box-shadow: inset 0 1px 0 var(--highlight), var(--glow-gold);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass,
   .glass--strong,
   .glass-card {
-    background: var(--surface-glass-strong);
+    background: var(--surface-strong);
   }
 }
 
@@ -77,48 +77,61 @@
 }
 
 .btn-primary {
-  background: var(--grad-cta);
-  color: var(--c-cta-ink);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, var(--shadow-1);
+  background: var(--grad-brand);
+  color: var(--on-brand);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.2) inset, var(--shadow-1);
 }
 
 .btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, var(--glow-gold);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.2) inset, var(--glow-brand);
 }
 
 .btn-secondary {
-  background: var(--surface-glass);
-  border-color: var(--glass-border);
-  color: var(--text);
+  background: var(--surface-strong);
+  border-color: var(--border-strong);
+  color: var(--brand);
   backdrop-filter: blur(var(--blur-map));
   -webkit-backdrop-filter: blur(var(--blur-map));
+  box-shadow: var(--shadow-1);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  border-color: rgb(212 175 55 / 0.45);
+  border-color: var(--border-gold);
   transform: translateY(-1px);
 }
 
+/* Gold call to action (header "Explore the Map"). */
+.btn-gold {
+  background: var(--grad-cta);
+  color: var(--cta-ink);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.4) inset, var(--shadow-1);
+}
+
+.btn-gold:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.4) inset, var(--glow-gold);
+}
+
 .btn-ghost {
-  border-color: rgb(245 245 245 / 0.22);
-  background: rgb(8 13 10 / 0.35);
+  border-color: rgb(18 61 42 / 0.22);
+  background: rgb(255 255 255 / 0.35);
   color: var(--text);
 }
 
 .btn-ghost:hover:not(:disabled) {
-  border-color: rgb(245 245 245 / 0.6);
-  background: rgb(245 245 245 / 0.04);
+  border-color: rgb(18 61 42 / 0.6);
+  background: rgb(18 61 42 / 0.04);
 }
 
 .btn-danger {
-  background: rgb(229 101 79 / 0.14);
-  border-color: rgb(229 101 79 / 0.55);
-  color: #f3a294;
+  background: rgb(180 35 24 / 0.08);
+  border-color: rgb(180 35 24 / 0.45);
+  color: var(--danger);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: rgb(229 101 79 / 0.24);
+  background: rgb(180 35 24 / 0.14);
 }
 
 .btn-sm {
@@ -152,8 +165,8 @@
 .field textarea {
   min-height: 44px;
   padding: 0 var(--space-3);
-  background: rgb(8 13 10 / 0.6);
-  border: 1px solid rgb(245 245 245 / 0.12);
+  background: rgb(255 255 255 / 0.6);
+  border: 1px solid rgb(18 61 42 / 0.12);
   border-radius: var(--radius-sm);
   color: var(--text);
   font: inherit;
@@ -164,13 +177,13 @@
 }
 
 .field select {
-  background: var(--c-forest);
+  background: var(--surface-solid);
 }
 
 .field input:hover,
 .field select:hover,
 .field textarea:hover {
-  border-color: rgb(245 245 245 / 0.24);
+  border-color: rgb(18 61 42 / 0.24);
 }
 
 .field textarea {
@@ -183,8 +196,8 @@
 .field select:focus-visible,
 .field textarea:focus-visible {
   outline: none;
-  border-color: var(--c-lime);
-  box-shadow: 0 0 0 3px rgb(183 229 50 / 0.2);
+  border-color: var(--brand-2);
+  box-shadow: 0 0 0 3px rgb(30 122 69 / 0.2);
 }
 
 .field-hint {
@@ -196,7 +209,7 @@
 
 .field-error {
   margin: 0;
-  color: #f08c79;
+  color: var(--danger);
   font-size: var(--fs-sm);
 }
 
@@ -211,7 +224,7 @@
 .checkbox input {
   width: 18px;
   height: 18px;
-  accent-color: var(--c-lime);
+  accent-color: var(--brand-2);
 }
 
 /* Toggle switch: <label class="toggle"><input type="checkbox" role="switch" /><span class="toggle__track" /> label</label> */
@@ -235,7 +248,7 @@
   width: 40px;
   height: 22px;
   border-radius: var(--radius-pill);
-  background: rgb(245 245 245 / 0.14);
+  background: rgb(18 61 42 / 0.14);
   transition: background-color var(--dur) var(--ease-out);
 }
 
@@ -252,12 +265,12 @@
 }
 
 .toggle input:checked + .toggle__track {
-  background: var(--c-lime);
+  background: var(--brand-2);
 }
 
 .toggle input:checked + .toggle__track::after {
   transform: translateX(18px);
-  background: var(--c-bg);
+  background: var(--bg);
 }
 
 .toggle input:focus-visible + .toggle__track {
@@ -271,8 +284,8 @@
   gap: var(--space-1);
   padding: 2px var(--space-3);
   border-radius: var(--radius-pill);
-  border: 1px solid var(--glass-border);
-  background: rgb(245 245 245 / 0.05);
+  border: 1px solid var(--border);
+  background: rgb(18 61 42 / 0.05);
   color: var(--text);
   font-size: var(--fs-xs);
   font-weight: 500;
@@ -280,13 +293,13 @@
 }
 
 .chip--live {
-  color: var(--c-lime);
-  border-color: rgb(183 229 50 / 0.4);
-  background: rgb(183 229 50 / 0.08);
+  color: var(--brand-2);
+  border-color: rgb(30 122 69 / 0.4);
+  background: rgb(30 122 69 / 0.08);
 }
 
 .chip--warn {
-  color: var(--c-apricot);
+  color: var(--demo);
   border-color: rgb(233 168 107 / 0.45);
   background: rgb(233 168 107 / 0.08);
 }
@@ -303,8 +316,8 @@
   margin: 0 0 var(--space-4);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius);
-  border: 1px solid var(--glass-border);
-  background: var(--surface-glass-strong);
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
   color: var(--text);
   font-size: var(--fs-sm);
   max-width: 1100px;
@@ -323,12 +336,12 @@
 }
 
 .notice--success {
-  border-color: rgb(183 229 50 / 0.45);
-  background: rgb(183 229 50 / 0.07);
+  border-color: rgb(30 122 69 / 0.45);
+  background: rgb(30 122 69 / 0.07);
 }
 
 .notice--success svg {
-  color: var(--c-lime);
+  color: var(--brand-2);
 }
 
 .notice--warn {
@@ -337,7 +350,7 @@
 }
 
 .notice--warn svg {
-  color: var(--c-apricot);
+  color: var(--demo);
 }
 
 .notice--error {
@@ -346,14 +359,14 @@
 }
 
 .notice--error svg {
-  color: #f08c79;
+  color: var(--danger);
 }
 
 /* ---------- Tabs ---------- */
 .tabs {
   display: flex;
   gap: var(--space-1);
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--border);
 }
 
 .tabs__tab {
@@ -395,7 +408,7 @@
   /* "safe" keeps a dialog taller than the window from being cut off at the top/bottom. */
   place-items: safe center;
   padding: var(--space-4);
-  background: rgb(4 8 6 / 0.65);
+  background: rgb(9 39 25 / 0.35);
   overflow-y: auto;
   animation: backdrop-fade var(--dur) var(--ease-out);
 }
@@ -408,11 +421,11 @@
   display: grid;
   gap: var(--space-4);
   padding: var(--space-5);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   background: var(--surface-map);
   color: var(--text);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-3);
+  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-3);
   backdrop-filter: blur(var(--blur-chrome));
   -webkit-backdrop-filter: blur(var(--blur-chrome));
   animation: dialog-in var(--dur) var(--ease-out);
@@ -421,7 +434,7 @@
 .dialog h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
   font-size: var(--fs-xl);
 }
 
@@ -441,8 +454,8 @@
   bottom: calc(-1 * var(--space-5));
   margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
   padding: var(--space-3) var(--space-5) var(--space-5);
-  background: var(--c-forest);
-  border-top: 1px solid var(--glass-border);
+  background: var(--surface-solid);
+  border-top: 1px solid var(--border);
 }
 
 @keyframes backdrop-fade {
@@ -463,8 +476,8 @@
   min-width: 200px;
   padding: var(--space-1);
   border-radius: var(--radius);
-  border: 1px solid var(--glass-border);
-  background: var(--surface-glass-strong);
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
   box-shadow: var(--shadow-2);
   backdrop-filter: blur(var(--blur-chrome));
   -webkit-backdrop-filter: blur(var(--blur-chrome));
@@ -487,14 +500,14 @@
 }
 
 .dropdown__item:hover {
-  background: rgb(245 245 245 / 0.06);
+  background: rgb(18 61 42 / 0.06);
 }
 
 .tooltip {
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
-  background: var(--c-forest);
-  border: 1px solid var(--glass-border);
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
   color: var(--text);
   font-size: var(--fs-xs);
   box-shadow: var(--shadow-1);
@@ -513,7 +526,7 @@
   display: block;
   min-height: 1em;
   border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, rgb(245 245 245 / 0.05), rgb(245 245 245 / 0.11), rgb(245 245 245 / 0.05));
+  background: linear-gradient(90deg, rgb(18 61 42 / 0.05), rgb(18 61 42 / 0.11), rgb(18 61 42 / 0.05));
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }
@@ -529,7 +542,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 2px solid rgb(245 245 245 / 0.18);
+  border: 2px solid rgb(18 61 42 / 0.18);
   border-top-color: var(--c-gold);
   animation: spin 0.8s linear infinite;
 }
@@ -545,10 +558,10 @@
 .table-wrap {
   max-height: 70vh;
   overflow: auto;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--surface-glass);
-  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  background: var(--surface);
+  box-shadow: inset 0 1px 0 var(--highlight);
 }
 
 .data-table {
@@ -562,7 +575,7 @@
 .data-table td {
   text-align: left;
   padding: var(--space-3);
-  border-bottom: 1px solid rgb(245 245 245 / 0.06);
+  border-bottom: 1px solid rgb(18 61 42 / 0.06);
   vertical-align: top;
 }
 
@@ -576,8 +589,8 @@
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--text-muted);
-  background: var(--c-forest);
-  border-bottom-color: var(--glass-border);
+  background: var(--surface-solid);
+  border-bottom-color: var(--border);
 }
 
 .data-table tbody tr {
@@ -585,7 +598,7 @@
 }
 
 .data-table tbody tr:hover {
-  background: rgb(245 245 245 / 0.03);
+  background: rgb(18 61 42 / 0.03);
 }
 
 .data-table tbody tr:last-child td {
@@ -608,7 +621,7 @@
 .page-header h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
   font-size: var(--fs-3xl);
 }
 

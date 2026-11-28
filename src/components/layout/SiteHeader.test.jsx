@@ -53,3 +53,8 @@ test('the indicator appears in place on first show, and slides only between link
   await user.click(within(screen.getByRole('navigation', { name: /main/i })).getByRole('link', { name: 'Home' }))
   expect(screen.getByTestId('nav-indicator')).toHaveAttribute('data-animate', 'true')
 })
+
+test('the header call to action is the gold button', () => {
+  at('/')
+  expect(screen.getByRole('link', { name: 'Explore the Map' })).toHaveClass('btn-gold')
+})
