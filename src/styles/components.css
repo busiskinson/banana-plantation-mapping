@@ -647,3 +647,29 @@
     animation: none;
   }
 }
+
+/* ---------- Loading block (skeleton placeholders) ---------- */
+.loading-block {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 1100px;
+  margin-bottom: var(--space-5);
+}
+
+.loading-block--lines .loading-block__item {
+  height: 48px;
+  border-radius: var(--radius);
+}
+
+.loading-block--lines .loading-block__item:nth-child(3n) {
+  width: 70%;
+}
+
+.loading-block--cards {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+.loading-block--cards .loading-block__item {
+  height: 112px;
+  border-radius: var(--radius-lg);
+}

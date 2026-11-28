@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getActivity } from '../../services/portal-service.js'
 import './ActivityPage.css'
+import LoadingBlock from '../../components/LoadingBlock.jsx'
 
 const PAGE = 50
 const ROLE = { agriculturist: 'Municipal Agriculturist', admin: 'System Administrator' }
@@ -100,7 +101,7 @@ export default function ActivityPage() {
           {error}
         </p>
       )}
-      {!rows && !error && <p className="muted">Loading…</p>}
+      {!rows && !error && <LoadingBlock rows={5} />}
       {rows && rows.length === 0 && <p className="muted">No activity to show.</p>}
       {rows && rows.length > 0 && (
         <ol className="activity__list">

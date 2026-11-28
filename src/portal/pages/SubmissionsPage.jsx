@@ -6,6 +6,7 @@ import DemoDataBadge from '../../components/DemoDataBadge.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
 import EditPlantationDialog from '../components/EditPlantationDialog.jsx'
 import './SubmissionsPage.css'
+import LoadingBlock from '../../components/LoadingBlock.jsx'
 
 export default function SubmissionsPage() {
   const [subs, setSubs] = useState(null)
@@ -90,7 +91,7 @@ export default function SubmissionsPage() {
           {error}
         </p>
       )}
-      {subs === null && !error && <p className="muted">Loading…</p>}
+      {subs === null && !error && <LoadingBlock rows={3} />}
       {subs?.length === 0 && <p className="muted">You have no draft or rejected submissions.</p>}
 
       <ul className="subs__list">

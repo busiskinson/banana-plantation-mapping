@@ -6,6 +6,7 @@ import DemoDataBadge from '../../components/DemoDataBadge.jsx'
 import BarChart from '../components/BarChart.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
 import './ReportsPage.css'
+import LoadingBlock from '../../components/LoadingBlock.jsx'
 
 const BARANGAY_COLS = [
   { key: 'barangay', label: 'Barangay' },
@@ -76,7 +77,7 @@ export default function ReportsPage() {
           {error}
         </p>
       )}
-      {!data && !error && <p className="muted">Loading…</p>}
+      {!data && !error && <LoadingBlock rows={4} />}
 
       {data && (
         <>

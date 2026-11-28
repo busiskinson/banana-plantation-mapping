@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getSetting, setShowDemoData } from '../../../services/portal-service.js'
 import DemoDataBadge from '../../../components/DemoDataBadge.jsx'
 import './SettingsPage.css'
+import LoadingBlock from '../../../components/LoadingBlock.jsx'
 
 export default function SettingsPage() {
   const [showDemo, setShowDemo] = useState(null)
@@ -41,7 +42,7 @@ export default function SettingsPage() {
           {error}
         </p>
       )}
-      {showDemo === null && !error && <p className="muted">Loading…</p>}
+      {showDemo === null && !error && <LoadingBlock rows={1} />}
       {showDemo !== null && (
         <div className="setting">
           <div className="setting__text">
