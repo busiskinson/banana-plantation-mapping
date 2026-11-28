@@ -3,7 +3,7 @@ export default function MapLoading({ error }) {
   if (error) {
     return (
       <div className="map-loading" role="alert">
-        <p className="notice notice--error map-loading__card">{error}</p>
+        <p className="notice notice--error">{error}</p>
       </div>
     )
   }

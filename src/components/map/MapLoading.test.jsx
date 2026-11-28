@@ -14,5 +14,7 @@ test('on error: an alert styled as an error notice, no placeholders', () => {
   const alert = screen.getByRole('alert')
   expect(alert).toHaveTextContent('The map could not be loaded.')
   expect(container.querySelector('.notice--error')).not.toBeNull()
+  // The neutral loading-card style must not override the red error notice.
+  expect(container.querySelector('.notice--error.map-loading__card')).toBeNull()
   expect(container.querySelectorAll('.skeleton')).toHaveLength(0)
 })

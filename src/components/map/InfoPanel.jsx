@@ -52,10 +52,15 @@ export default function InfoPanel({ selection, onClose }) {
   const isPhone = useMediaQuery('(max-width: 767px)')
   const open = Boolean(selection)
 
-  // Escape closes the panel (listener only while it is open).
+  // Escape closes the panel (listener only while it is open). Not when Escape belongs to a text field
+  // (e.g. clearing the search) or another control already handled it.
   useEffect(() => {
     if (!open) return undefined
-    const onKey = (e) => e.key === 'Escape' && onClose()
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable="true"]')) return
+      onClose()
+    }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [open, onClose])

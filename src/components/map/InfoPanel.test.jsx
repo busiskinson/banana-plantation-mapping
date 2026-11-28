@@ -139,3 +139,18 @@ test('Escape closes the details panel', async () => {
   await userEvent.setup().keyboard('{Escape}')
   expect(onClose).toHaveBeenCalledTimes(1)
 })
+
+test('Escape typed in a text field (e.g. clearing the search) does not close the panel', async () => {
+  setWidth(false)
+  const onClose = vi.fn()
+  render(
+    <>
+      <input aria-label="Search" />
+      <InfoPanel selection={barangay} onClose={onClose} />
+    </>,
+  )
+  const user = userEvent.setup()
+  await user.click(screen.getByLabelText('Search'))
+  await user.keyboard('{Escape}')
+  expect(onClose).not.toHaveBeenCalled()
+})
