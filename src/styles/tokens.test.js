@@ -36,12 +36,17 @@ test('raw palette matches the spec exactly', () => {
   expect(tok('--c-deep')).toBe('#092719')
   expect(tok('--c-gold')).toBe('#d8ad32')
   expect(tok('--c-gold-light')).toBe('#f5d76e')
-  expect(raw('--surface')).toBe('rgba(255, 255, 255, 0.72)')
+  expect(raw('--surface')).toBe('rgba(255, 255, 255, 0.45)')
+  expect(raw('--surface-strong')).toBe('rgba(255, 255, 255, 0.7)')
+  expect(raw('--surface-read')).toBe('rgba(255, 255, 255, 0.88)')
+  expect(raw('--surface-map')).toBe('rgba(255, 255, 255, 0.86)')
+  expect(raw('--page-veil')).toBe('rgba(248, 250, 247, 0.85)')
+  expect(tok('--brand-2-ink')).toBe('#17643a')
 })
 
 test('motion and radii tokens match the spec', () => {
-  expect(raw('--blur-chrome')).toBe('16px')
-  expect(raw('--blur-map')).toBe('10px')
+  expect(raw('--blur-chrome')).toBe('18px')
+  expect(raw('--blur-map')).toBe('14px')
   expect(raw('--ease-out')).toBe('cubic-bezier(0.22, 1, 0.36, 1)')
   expect([raw('--dur-fast'), raw('--dur'), raw('--dur-slow')]).toEqual(['150ms', '250ms', '400ms'])
   expect([raw('--radius-sm'), raw('--radius'), raw('--radius-lg'), raw('--radius-xl')]).toEqual(['8px', '12px', '16px', '24px'])
@@ -56,14 +61,40 @@ test('semantic names point at the palette', () => {
   expect(raw('--demo')).toBe('var(--c-amber)')
 })
 
-const glassOverGreen = over([255, 255, 255, 0.72], '#1e7a45')
-const mapPanelOverDark = over([255, 255, 255, 0.92], '#000000')
+/** An rgba() token as [r, g, b, a], so the contrast cases follow the real token values. */
+const rgba = (name) => raw(name).match(/[\d.]+/g).map(Number)
+/** A colour over an rgb array (for glass on top of glass). */
+const overRgb = ([r, g, b, a], bg) => bg.map((c, i) => [r, g, b][i] * a + c * (1 - a))
+const mapPanelOverDark = over(rgba('--surface-map'), '#000000')
+// Worst case behind the page glass: the darkest leaf shadow in the photo (#142d19) under the page veil.
+const veiledDark = over(rgba('--page-veil'), '#142d19')
+const pageGlass = overRgb(rgba('--surface'), veiledDark)
+const readGlass = overRgb(rgba('--surface-read'), veiledDark)
+// The Home hero sits on the sharp photo with no page veil: worst case is black.
+const strongOverDark = over(rgba('--surface-strong'), '#000000')
+// Dialogs can open over the satellite map: worst case is black imagery.
+const readOverDark = over(rgba('--surface-read'), '#000000')
 
 test.each([
   ['text on white', '--c-ink', '#ffffff'],
   ['text on soft white', '--c-ink', '#f8faf7'],
   ['muted on white', '--c-muted', '#ffffff'],
-  ['muted on glass white over green imagery', '--c-muted', glassOverGreen],
+  ['muted on page glass over the darkest part of the photo', '--c-muted', pageGlass],
+  ['demo on page glass over the darkest part of the photo', '--c-amber', pageGlass],
+  ['danger on page glass over the darkest part of the photo', '--c-red', pageGlass],
+  ['accent text on page glass over the darkest part of the photo', '--accent-ink', pageGlass],
+  ['emerald on the reading glass (tables, forms) over the darkest part of the photo', '--c-emerald', readGlass],
+  ['muted text straight on the page (no card) over the darkest part of the photo', '--c-muted', veiledDark],
+  ['demo text straight on the page', '--c-amber', veiledDark],
+  ['danger text straight on the page', '--c-red', veiledDark],
+  ['accent text straight on the page', '--accent-ink', veiledDark],
+  ['green text straight on the page', '--brand-2-ink', veiledDark],
+  ['green text on page glass', '--brand-2-ink', pageGlass],
+  ['text on strong glass over the sharp hero photo', '--c-ink', strongOverDark],
+  ['brand on strong glass over the sharp hero photo', '--c-forest', strongOverDark],
+  ['muted on reading glass over the sharp hero photo or the map', '--c-muted', readOverDark],
+  ['danger in a dialog over the map', '--c-red', readOverDark],
+  ['accent text in a dialog over the map', '--accent-ink', readOverDark],
   ['muted on a map panel over dark imagery', '--c-muted', mapPanelOverDark],
   ['emerald on white', '--c-emerald', '#ffffff'],
   ['accent text on white', '--accent-ink', '#ffffff'],

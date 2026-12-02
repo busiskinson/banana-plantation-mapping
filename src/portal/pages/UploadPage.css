@@ -39,7 +39,7 @@
 }
 
 .dropzone svg {
-  color: var(--brand-2);
+  color: var(--brand-2-ink);
 }
 
 .dropzone__title {
@@ -64,7 +64,7 @@
 }
 
 .text-ok {
-  color: var(--brand-2);
+  color: var(--brand-2-ink);
 }
 
 .upload__fields {

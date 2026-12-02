@@ -13,17 +13,45 @@ html {
 body {
   margin: 0;
   background-color: var(--bg);
-  /* Soft light: a faint green and gold glow over off-white, CSS only, fixed behind every page. */
-  background-image:
-    radial-gradient(ellipse 70% 50% at 0% 0%, rgb(30 122 69 / 0.08), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 100% 0%, rgb(216 173 50 / 0.1), transparent 70%);
-  background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-ui);
   font-size: var(--fs-base);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+
+/* Behind every page: the plantation photo, softly blurred, under a white veil (the glass needs
+   something to show through). Fixed, so it does not move while the page scrolls. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body::before {
+  position: fixed;
+  background: url('/media/hero-background.webp') center 70% / cover no-repeat;
+  filter: blur(6px);
+  transform: scale(1.04); /* hides the blur's soft edges */
+}
+
+body::after {
+  background: var(--page-veil);
+}
+
+/* People who ask their system for less transparency get solid surfaces. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --surface: var(--c-white);
+    --surface-strong: var(--c-white);
+    --surface-read: var(--c-white);
+    --surface-map: var(--c-white);
+    --page-veil: var(--c-soft);
+  }
 }
 
 h1,

@@ -165,7 +165,7 @@
 .field textarea {
   min-height: 44px;
   padding: 0 var(--space-3);
-  background: rgb(255 255 255 / 0.6);
+  background: var(--surface-read);
   border: 1px solid rgb(18 61 42 / 0.12);
   border-radius: var(--radius-sm);
   color: var(--text);
@@ -293,7 +293,7 @@
 }
 
 .chip--live {
-  color: var(--brand-2);
+  color: var(--brand-2-ink);
   border-color: rgb(30 122 69 / 0.4);
   background: rgb(30 122 69 / 0.08);
 }
@@ -341,7 +341,7 @@
 }
 
 .notice--success svg {
-  color: var(--brand-2);
+  color: var(--brand-2-ink);
 }
 
 .notice--warn {
@@ -423,7 +423,7 @@
   padding: var(--space-5);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  background: var(--surface-map);
+  background: var(--surface-read);
   color: var(--text);
   box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-3);
   backdrop-filter: blur(var(--blur-chrome));
@@ -560,7 +560,7 @@
   overflow: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--surface-read);
   box-shadow: inset 0 1px 0 var(--highlight);
 }
 

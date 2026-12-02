@@ -5,7 +5,8 @@
   z-index: 50;
   height: calc(var(--header-h) - 14px);
   border-radius: 20px;
-  background: var(--surface);
+  /* Strong glass: on Home it floats over the sharp photo. */
+  background: var(--surface-strong);
   border: 1px solid var(--border);
   box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-1);
   backdrop-filter: blur(var(--blur-chrome)) saturate(1.3);

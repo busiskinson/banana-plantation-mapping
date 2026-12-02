@@ -115,3 +115,36 @@ test('the return trip keeps the query string and anchor', async () => {
   )
   expect(await screen.findByText('/portal/records?status=PENDING#top')).toBeInTheDocument()
 })
+
+test('show password reveals what was typed and hides it again', async () => {
+  supabaseState.configured = true
+  const user = userEvent.setup()
+  renderLogin(vi.fn(async () => ({ error: null })))
+  const input = screen.getByLabelText('Password')
+  await user.type(input, 'my-secret')
+  expect(input).toHaveAttribute('type', 'password')
+  const toggle = screen.getByRole('button', { name: 'Show password' })
+  expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await user.click(toggle)
+  expect(input).toHaveAttribute('type', 'text')
+  expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await user.click(toggle)
+  expect(input).toHaveAttribute('type', 'password')
+})
+
+test('the password is hidden again when signing in', async () => {
+  supabaseState.configured = true
+  const user = userEvent.setup()
+  renderLogin(vi.fn(async () => ({ error: 'Wrong email or password.' })))
+  await user.type(screen.getByLabelText('Email'), 'agri@example.test')
+  await user.type(screen.getByLabelText('Password'), 'my-secret')
+  await user.click(screen.getByRole('button', { name: 'Show password' }))
+  await user.click(screen.getByRole('button', { name: 'Sign in' }))
+  expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password')
+})
+
+test('the sign-in page shows the plantation photo behind the glass card', () => {
+  supabaseState.configured = true
+  const { container } = renderLogin(vi.fn())
+  expect(container.querySelector('img.login__bg')).toHaveAttribute('src', '/media/hero-background.webp')
+})
