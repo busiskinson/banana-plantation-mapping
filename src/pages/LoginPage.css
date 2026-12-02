@@ -134,7 +134,7 @@
 }
 
 .password-field__toggle[aria-pressed='true'] {
-  color: var(--brand-2);
+  color: var(--brand-2-ink);
 }
 
 .login__submit {

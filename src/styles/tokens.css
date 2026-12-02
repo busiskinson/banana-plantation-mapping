@@ -17,26 +17,32 @@
 
   /* Surfaces (white glass) */
   --bg: var(--c-soft);
-  --surface: rgba(255, 255, 255, 0.72);
-  --surface-strong: rgba(255, 255, 255, 0.9);
+  --surface: rgba(255, 255, 255, 0.45);
+  --surface-strong: rgba(255, 255, 255, 0.7);
+  /* Tables, forms and dialogs: more solid, so staff can read and type easily. */
+  --surface-read: rgba(255, 255, 255, 0.88);
   --surface-solid: var(--c-white);
   --surface-sunken: #EEF4EF;
-  /* Panels over the live satellite map: almost opaque so text stays readable over any imagery. */
-  --surface-map: rgba(255, 255, 255, 0.92);
+  /* Panels over the live satellite map: see-through, but text stays >= 4.5:1 even over black imagery. */
+  --surface-map: rgba(255, 255, 255, 0.86);
+  /* White veil over the blurred plantation photo behind every page. */
+  --page-veil: rgba(248, 250, 247, 0.85);
   --border: rgb(18 61 42 / 0.14);
   --border-strong: rgb(18 61 42 / 0.28);
   --border-gold: rgb(216 173 50 / 0.45);
   --highlight: rgb(255 255 255 / 0.9);
   --tint: rgb(18 61 42 / 0.05);
   --tint-strong: rgb(18 61 42 / 0.1);
-  --blur-chrome: 16px;
-  --blur-map: 10px;
+  --blur-chrome: 18px;
+  --blur-map: 14px;
 
   /* Text and brand */
   --text: var(--c-ink);
   --text-muted: var(--c-muted);
   --brand: var(--c-forest);
   --brand-2: var(--c-emerald);
+  /* Green-coloured text: plain emerald is too faint on see-through glass. */
+  --brand-2-ink: #17643A;
   --on-brand: var(--c-white);
   --accent: var(--c-gold);
   /* Gold-coloured text on white (plain gold is only 2:1 on white). */

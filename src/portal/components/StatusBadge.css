@@ -12,7 +12,7 @@
 }
 
 .status-badge--approved {
-  color: var(--brand-2);
+  color: var(--brand-2-ink);
 }
 
 .status-badge--pending {

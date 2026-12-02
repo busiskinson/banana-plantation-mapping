@@ -225,3 +225,41 @@ test('the sign-in card is see-through glass with a strong blur and a solid fallb
   expect(css).toMatch(/\.login__card\s*\{[^}]*backdrop-filter:\s*blur\(20px\)/)
   expect(css).toMatch(/@supports not[\s\S]*\.login__card/)
 })
+
+test('the blurred plantation photo sits behind every page, under a white veil', () => {
+  const css = read('src/styles/global.css')
+  expect(css).toMatch(/body::before\s*\{[^}]*position:\s*fixed[^}]*hero-background\.webp/)
+  expect(css).toMatch(/body::after\s*\{[^}]*background:\s*var\(--page-veil\)/)
+})
+
+test('tables and dialogs use the more solid reading glass', () => {
+  const css = read('src/styles/components.css')
+  expect(css).toMatch(/\.table-wrap\s*\{[^}]*background:\s*var\(--surface-read\)/)
+  expect(css).toMatch(/\.dialog\s*\{[^}]*background:\s*var\(--surface-read\)/)
+})
+
+test('people who ask for less transparency get solid surfaces and no photo showing through', () => {
+  const block = read('src/styles/global.css').match(/@media \(prefers-reduced-transparency: reduce\)\s*\{([\s\S]*?)\n\}/)
+  expect(block).not.toBeNull()
+  for (const t of ['--surface', '--surface-strong', '--surface-read', '--surface-map']) {
+    expect(block[1]).toMatch(new RegExp(`${t}:\\s*var\\(--c-white\\)`))
+  }
+  expect(block[1]).toMatch(/--page-veil:\s*var\(--c-soft\)/)
+})
+
+test('green text uses the darker green ink, never plain emerald (too faint on glass)', () => {
+  const offenders = cssUnder(['src']).filter((f) => /^\s*color:\s*var\(--brand-2\)/m.test(read(f)))
+  expect(offenders).toEqual([])
+})
+
+test('glass over the sharp Home photo is solid enough to read', () => {
+  expect(read('src/components/layout/SiteHeader.css')).toMatch(/\.site-header\s*\{[^}]*background:\s*var\(--surface-strong\)/)
+  const hero = read('src/components/home/HeroSection.css')
+  expect(hero).toMatch(/\.hero-map\s*\{[^}]*background:\s*var\(--surface-strong\)/)
+  expect(hero).toMatch(/\.hero__credits\s*\{[^}]*background:\s*var\(--surface-read\)/)
+})
+
+test('on wide screens the portal sidebar is frosted glass like the top bar', () => {
+  const css = read('src/portal/PortalLayout.css')
+  expect(css).toMatch(/@media \(min-width: 1024px\)[\s\S]*\.portal__sidebar\.is-open\s*\{[^}]*backdrop-filter:\s*blur\(var\(--blur-chrome\)\)/)
+})

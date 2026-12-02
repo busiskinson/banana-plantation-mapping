@@ -23,7 +23,7 @@
 }
 
 .check--ok {
-  color: var(--brand-2);
+  color: var(--brand-2-ink);
 }
 
 .check--error {
