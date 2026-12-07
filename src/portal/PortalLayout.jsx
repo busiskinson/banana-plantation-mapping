@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
+import { asset } from '../lib/asset.js'
 import {
   Activity,
   BarChart3,
@@ -97,7 +98,7 @@ export default function PortalLayout() {
           {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
         </button>
         <Link to="/" className="portal__brand">
-          <img src="/brand/logo.png" alt="" width="32" height="32" />
+          <img src={asset('brand/logo.png')} alt="" width="32" height="32" />
           <span>Banana Plantation Mapping · Portal</span>
         </Link>
         <Link to="/map" className="portal__public-link">

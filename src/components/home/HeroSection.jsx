@@ -5,6 +5,7 @@ import { getBoundaries } from '../../services/map-service.js'
 import { getPublicPlantations } from '../../services/plantation-service.js'
 import { BOUNDARY_ATTRIBUTION } from '../map/mapStyle.js'
 import HeroMap from './HeroMap.jsx'
+import { asset } from '../../lib/asset.js'
 import './HeroSection.css'
 
 const STRENGTHS = [
@@ -43,7 +44,7 @@ export default function HeroSection({ plantations: shared }) {
   if (failed) {
     visual = (
       <figure className="hero-map">
-        <img className="hero-map__still" src="/media/guindulman-satellite.jpg" alt="Satellite view of Guindulman (EOxCloudless)" />
+        <img className="hero-map__still" src={asset('media/guindulman-satellite.jpg')} alt="Satellite view of Guindulman (EOxCloudless)" />
       </figure>
     )
   } else if (boundaries && (plantations || plantationsFailed)) {
@@ -56,7 +57,7 @@ export default function HeroSection({ plantations: shared }) {
   return (
     <section className="hero" aria-labelledby="hero-title">
       {/* The student's background (tropical plantation, banana leaves); decorative. */}
-      <img className="hero__bg" src="/media/hero-background.webp" alt="" fetchPriority="high" decoding="async" />
+      <img className="hero__bg" src={asset('media/hero-background.webp')} alt="" fetchPriority="high" decoding="async" />
       <div className="hero__veil" aria-hidden="true" />
 
       <div className="container hero__grid">
