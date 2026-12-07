@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, matchPath, useLocation } from 'react-router-dom'
 import { Home, Info, Map as MapIcon, Menu, X, MapPinned } from 'lucide-react'
 import useAuth from '../../auth/useAuth.js'
+import { asset } from '../../lib/asset.js'
 import './SiteHeader.css'
 
 const LINKS = [
@@ -72,7 +73,7 @@ export default function SiteHeader({ overlay = false }) {
     <header className={`site-header ${solid ? 'site-header--solid' : ''}`}>
       <div className="site-header__inner">
         <Link to="/" className="site-header__brand">
-          <img src="/brand/logo.png" alt="" width="36" height="36" />
+          <img src={asset('brand/logo.png')} alt="" width="36" height="36" />
           <span>
             <span className="site-header__title">Banana Plantation Mapping</span>
             <span className="site-header__subtitle">Guindulman, Bohol</span>

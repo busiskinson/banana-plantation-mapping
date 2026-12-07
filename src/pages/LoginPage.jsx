@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, LockKeyhole } from 'lucide-react'
 import useAuth from '../auth/useAuth.js'
 import { getSupabase } from '../lib/supabase.js'
+import { asset } from '../lib/asset.js'
 import './LoginPage.css'
 
 export default function LoginPage() {
@@ -38,7 +39,7 @@ export default function LoginPage() {
   return (
     <div className="login">
       {/* The plantation photo behind the glass card (decorative). */}
-      <img className="login__bg" src="/media/hero-background.webp" alt="" decoding="async" />
+      <img className="login__bg" src={asset('media/hero-background.webp')} alt="" decoding="async" />
       <div className="login__veil" aria-hidden="true" />
       <form className="login__card" onSubmit={onSubmit} noValidate={false}>
         <LockKeyhole size={24} aria-hidden="true" className="login__icon" />

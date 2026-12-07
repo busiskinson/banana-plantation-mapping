@@ -7,10 +7,11 @@ import DemoDataBadge from '../DemoDataBadge.jsx'
 import { varietyColor, varietyLabel } from '../map/varieties.js'
 import { featurePath, makeMercator } from './heroMap.js'
 import useMediaQuery from '../../hooks/useMediaQuery.js'
+import { asset } from '../../lib/asset.js'
 
 const W = 1024
 const H = Math.round((W * imageMeta.height) / imageMeta.width)
-const IMAGE = '/media/guindulman-satellite.jpg'
+const IMAGE = asset('media/guindulman-satellite.jpg')
 
 /**
  * Glass "product shot" of the real map: satellite image clipped to Guindulman, barangay lines,
