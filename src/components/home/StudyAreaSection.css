@@ -1,0 +1,158 @@
+/* Close-up of the banana plant (real photos at three depths), then the study area in glass. */
+.study-area {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(96px, 12vw, 160px);
+}
+
+.study-area__scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.study-area__leaves {
+  inset: -18% 0;
+  width: 100%;
+  height: 136%;
+}
+
+/* Grades the daylight leaves into a deep, shadowed green so glass reads clearly on top. */
+.study-area__grade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, var(--bg) 0%, rgb(2 16 10 / 0.8) 14%, rgb(3 22 14 / 0.72) 60%, rgb(2 14 9 / 0.9) 92%, var(--bg) 100%),
+    radial-gradient(60% 50% at 25% 30%, rgb(255 230 170 / 0.08), transparent 70%);
+}
+
+/* ---------- Close-up ----------
+   Three depths: dark canopy (slowest), the bunch photo (middle), a cut-out leaf near the camera (fastest). */
+.closeup {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: max(100vh, 640px);
+  display: grid;
+  align-items: center;
+  margin: calc(-1 * clamp(96px, 12vw, 160px)) 0 clamp(72px, 10vw, 140px);
+}
+
+.closeup__scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.closeup__canopy {
+  inset: -14% 0;
+  width: 100%;
+  height: 128%;
+  opacity: 0.55;
+}
+
+/* The bunch fills the left part of the frame and dissolves into the canopy on its right. */
+.closeup__bunch {
+  top: -14%;
+  left: 0;
+  width: 60%;
+  height: 128%;
+  object-position: 55% 42%;
+  -webkit-mask-image: linear-gradient(90deg, #000 55%, transparent 98%);
+  mask-image: linear-gradient(90deg, #000 55%, transparent 98%);
+}
+
+/* Soft light on the bunch, the right side in shade for the text, glare on the pale leaves tamed. */
+.closeup__grade {
+  position: absolute;
+  inset: 0;
+  /* The top/bottom fade is the first (topmost) layer, so the section meets its neighbours in exact --bg. */
+  background:
+    linear-gradient(180deg, var(--bg) 0%, var(--bg) 6%, rgb(3 20 12 / 0.6) 18%, transparent 32%, transparent 80%, var(--bg) 100%),
+    radial-gradient(45% 60% at 30% 45%, transparent 30%, rgb(2 14 9 / 0.35) 100%),
+    linear-gradient(90deg, rgb(2 14 9 / 0.3) 0%, rgb(2 14 9 / 0.2) 30%, rgb(2 14 9 / 0.7) 62%, rgb(2 14 9 / 0.85) 100%);
+}
+
+.closeup__leafwrap {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* The near leaf enters from the bottom left, out of focus range: darker and larger than life. */
+.closeup__leaf {
+  left: -3%;
+  bottom: -22%;
+  width: min(26vw, 380px);
+  height: auto;
+  transform: rotate(32deg);
+  transform-origin: bottom center;
+}
+
+.closeup__leafwrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(40% 60% at 0% 100%, rgb(2 14 9 / 0.45), transparent 70%);
+}
+
+.closeup__content {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.closeup__copy {
+  max-width: 32rem;
+  padding: clamp(24px, 3.5vw, 40px);
+  border-radius: var(--radius-xl);
+}
+
+.closeup__quote {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 2.8vw, 2.3rem);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.closeup__credit {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+@media (max-width: 899px) {
+  .closeup {
+    align-items: end;
+    padding-bottom: var(--space-7);
+  }
+
+  .closeup__bunch {
+    width: 100%;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .closeup__grade {
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 6%, rgb(2 14 9 / 0.15) 26%, rgb(2 14 9 / 0.45) 55%, rgb(2 14 9 / 0.9) 100%);
+  }
+
+  .closeup__leaf {
+    width: 62vw;
+    left: -18%;
+  }
+}
+
+/* ---------- Study area ---------- */
+.study-area__copy {
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: var(--radius-xl);
+}
+
+.study-area__copy .btn {
+  margin-top: var(--space-2);
+}

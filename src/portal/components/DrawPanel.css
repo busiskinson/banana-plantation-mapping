@@ -34,7 +34,7 @@
     max-height: 540px;
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: rgb(18 61 42 / 0.28) transparent;
+    scrollbar-color: var(--border-strong) transparent;
   }
 }
 

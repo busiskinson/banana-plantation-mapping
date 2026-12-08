@@ -12,6 +12,7 @@ import '@fontsource/jetbrains-mono/400.css'
 import './styles/tokens.css'
 import './styles/global.css'
 import './styles/components.css'
+import './styles/cinema.css'
 import App from './App.jsx'
 import AuthProvider from './auth/AuthProvider.jsx'
 

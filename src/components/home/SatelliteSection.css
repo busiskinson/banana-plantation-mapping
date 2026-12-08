@@ -1,0 +1,343 @@
+/* Satellite section: the Sentinel-2 mosaic zooms out behind the copy; the glass map card floats in front. */
+.satellite {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(96px, 14vw, 180px);
+}
+
+.satellite__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.satellite__image {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.75;
+  will-change: transform;
+}
+
+/* A faint coordinate grid, nearer than the imagery. */
+.satellite__grid {
+  position: absolute;
+  inset: -20% 0;
+  background-image:
+    linear-gradient(rgb(122 245 189 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(122 245 189 / 0.07) 1px, transparent 1px);
+  background-size: 64px 64px;
+  will-change: transform;
+}
+
+/* The plantation's dark green fades into the imagery at the top and back out at the bottom. */
+.satellite__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, var(--bg) 0%, rgb(3 20 12 / 0.55) 22%, rgb(3 20 12 / 0.45) 70%, var(--bg) 100%),
+    radial-gradient(80% 60% at 20% 50%, rgb(3 20 12 / 0.75), transparent 70%);
+}
+
+.satellite__grid-layout {
+  display: grid;
+  gap: var(--space-7);
+  align-items: center;
+}
+
+.satellite__copy .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.satellite__facts {
+  list-style: none;
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.satellite__facts li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.satellite__facts svg {
+  flex: none;
+  color: var(--aurora);
+}
+
+.satellite__visual {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.hero__credits {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  justify-self: start;
+  border-radius: var(--radius-pill);
+  background: var(--surface-read);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+@media (min-width: 1024px) {
+  .satellite__grid-layout {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+}
+
+/* ---------- Map card (glass) ---------- */
+.hero-map {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: 28px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-3), 0 0 80px rgb(43 212 127 / 0.12);
+  backdrop-filter: blur(var(--blur-chrome)) saturate(1.2);
+  -webkit-backdrop-filter: blur(var(--blur-chrome)) saturate(1.2);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hero-map {
+    background: var(--surface-read);
+  }
+}
+
+.hero-map--loading {
+  aspect-ratio: 4 / 3.4;
+}
+
+.hero-map__still {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+}
+
+.hero-map__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-3);
+  font-size: var(--fs-sm);
+}
+
+.hero-map__place {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 800;
+  color: var(--text);
+}
+
+.hero-map__place svg {
+  color: var(--aurora);
+}
+
+.hero-map__open {
+  display: block;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--border);
+  transition: box-shadow var(--dur) var(--ease-out);
+}
+
+.hero-map__open:hover {
+  box-shadow: 0 0 0 2px var(--border-gold), var(--shadow-2);
+}
+
+.hero-map__open:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.hero-map__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(52vh, 540px);
+  background: var(--map-base); /* behind the satellite tile, so the clipped outline reads as land */
+}
+
+/* Satellite outside the municipality: faint context only. */
+.hero-map__context {
+  opacity: 0.28;
+}
+
+/* Lines and labels sit on satellite imagery: light strokes. */
+.hero-map__barangay {
+  fill: transparent;
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 0.8;
+  cursor: pointer;
+  transition: fill var(--dur-fast) var(--ease-out);
+}
+
+.hero-map__barangay:hover,
+.hero-map__barangay.is-hover {
+  fill: rgb(216 173 50 / 0.28);
+  stroke: var(--c-gold-light);
+}
+
+.hero-map__outline {
+  fill: none;
+  stroke: var(--c-gold-light);
+  stroke-width: 2.2;
+  pointer-events: none;
+}
+
+.hero-map__spot {
+  pointer-events: none;
+}
+
+.hero-map__spot path {
+  stroke-width: 1.5;
+}
+
+.hero-map__halo {
+  opacity: 0.4;
+}
+
+.hero-map__hover {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-1) var(--space-2);
+  min-height: 2rem;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.hero-map__footer {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-1);
+}
+
+.hero-map__stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.hero-map__stats > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--tint);
+  border: 1px solid var(--border);
+}
+
+.hero-map__icon {
+  grid-row: 1 / 3;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--grad-brand);
+  color: var(--on-brand);
+  box-shadow: var(--glow-brand);
+}
+
+.hero-map__stats dt {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.hero-map__stats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-map__stats > div:first-child dd {
+  color: var(--accent-ink);
+}
+
+.hero-map__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.hero-map__note {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.hero-map__legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--fs-xs);
+  color: var(--text);
+}
+
+.hero-map__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hero-map__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3);
+}
+
+@media (max-width: 599px) {
+  .hero-map__stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1279px) {
+  .hero-map__stats > div {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    row-gap: var(--space-1);
+  }
+
+  .hero-map__icon {
+    grid-row: auto;
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-map__barangay,
+  .hero-map__open {
+    transition: none;
+  }
+}

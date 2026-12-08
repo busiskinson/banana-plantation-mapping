@@ -22,10 +22,6 @@
 }
 
 /* Study area */
-.study-area {
-  border-top: 1px solid var(--border);
-}
-
 .study-area__grid {
   display: grid;
   gap: var(--space-7);

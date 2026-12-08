@@ -58,3 +58,9 @@ test('the header call to action is the gold button', () => {
   at('/')
   expect(screen.getByRole('link', { name: 'Explore the Map' })).toHaveClass('btn-gold')
 })
+
+test('signed-out visitors get a staff sign-in link in the navbar', () => {
+  at('/')
+  expect(screen.getByRole('link', { name: 'Staff sign-in' })).toHaveAttribute('href', '/login')
+  expect(screen.queryByRole('link', { name: 'Portal' })).toBeNull()
+})

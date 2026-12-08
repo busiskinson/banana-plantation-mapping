@@ -47,7 +47,11 @@ function fitPadding(map, pad) {
  *   measureMode?: boolean,
  *   onMeasure?: (state: { a?: number[], b?: number[] }) => void,
  *   onCursor?: (latlng: { lat: number, lng: number } | null) => void,
+ *   wheelZoomOnClick?: boolean,
  * }} props
+ *   wheelZoomOnClick: for a map inside a scrolling page — the mouse wheel scrolls the page until the
+ *   map is clicked, and does so again once the pointer leaves the map. On touch screens one-finger
+ *   panning likewise scrolls the page until the map is tapped.
  */
 export default function MapView({
   data,
@@ -61,6 +65,7 @@ export default function MapView({
   measureMode = false,
   onMeasure,
   onCursor,
+  wheelZoomOnClick = false,
 }) {
   const containerRef = useRef(null)
   const [map, setMap] = useState(null)
@@ -87,6 +92,8 @@ export default function MapView({
   // Create the map once.
   useEffect(() => {
     let m
+    // Touch screens: a map that grabs every swipe would trap the visitor half-way down the page.
+    const touchFirst = wheelZoomOnClick && window.matchMedia?.('(pointer: coarse)').matches
     try {
       // zoomSnap 0.25: fits the municipality as closely as before (whole-number zoom leaves it too big or small).
       m = L.map(containerRef.current, {
@@ -96,6 +103,8 @@ export default function MapView({
         maxZoom: 19,
         zoomSnap: 0.25,
         zoomDelta: 0.5,
+        scrollWheelZoom: !wheelZoomOnClick,
+        dragging: !touchFirst,
       })
       m.fitBounds(toLatLngBounds(BOHOL_BOUNDS))
     } catch (err) {
@@ -105,6 +114,13 @@ export default function MapView({
     }
     for (const { name, zIndex } of Object.values(PANES)) m.createPane(name).style.zIndex = String(zIndex)
     L.control.zoom({ position: 'bottomright' }).addTo(m)
+    if (wheelZoomOnClick) {
+      m.on('click focus', () => {
+        m.scrollWheelZoom.enable()
+        m.dragging.enable()
+      })
+      m.on('mouseout blur', () => m.scrollWheelZoom.disable())
+    }
     L.control.scale({ position: 'bottomleft', imperial: false }).addTo(m)
     const t = L.tileLayer(SATELLITE_TILES, satelliteLayerOptions()).addTo(m)
     // Barangay names overlap when zoomed out (e.g. on phones): only show them from zoom 12.

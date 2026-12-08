@@ -1,0 +1,188 @@
+/* About + closing call: the plantation photo, graded to deep green, moves slower than the page;
+   leaves frame the corners and move faster. */
+.about-cine {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(120px, 16vw, 220px) clamp(80px, 10vw, 140px);
+}
+
+.about-cine__scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.about-cine__photo {
+  inset: -22% 0;
+  width: 100%;
+  height: 144%;
+  object-position: center 60%;
+}
+
+.about-cine__mist {
+  left: -20%;
+  top: 40%;
+  width: 140%;
+  height: 40%;
+  opacity: 0.18;
+}
+
+/* Grades the bright daylight photo into the night-emerald palette (a gradient, not a filter). */
+.about-cine__grade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, var(--bg) 0%, rgb(2 14 9 / 0.74) 18%, rgb(3 26 16 / 0.62) 55%, rgb(2 12 8 / 0.9) 88%, var(--bg) 100%),
+    radial-gradient(60% 50% at 70% 60%, rgb(43 212 127 / 0.18), transparent 70%);
+}
+
+.about-cine__leaves {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.about-cine__leaf {
+  width: min(30vw, 440px);
+  height: auto;
+  opacity: 0.92;
+}
+
+.about-cine__leaf--left {
+  top: -12%;
+  left: -8%;
+  transform: rotate(152deg);
+}
+
+.about-cine__leaf--right {
+  bottom: -18%;
+  right: -7%;
+  transform: scaleX(-1) rotate(-34deg);
+}
+
+@media (max-width: 767px) {
+  .about-cine__leaf--left {
+    display: none;
+  }
+
+  .about-cine__leaf {
+    width: 52vw;
+  }
+}
+
+.about-cine__intro {
+  max-width: 48rem;
+}
+
+.about-cine__grid {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-7);
+}
+
+@media (min-width: 900px) {
+  .about-cine__grid {
+    grid-template-columns: 1fr 1.15fr;
+  }
+}
+
+.about-cine__panel {
+  padding: clamp(24px, 3.5vw, 36px);
+  border-radius: var(--radius-xl);
+}
+
+.about-cine__panel h3 {
+  font-size: var(--fs-xl);
+  margin-bottom: var(--space-5);
+}
+
+.about-cine__objectives,
+.about-cine__benefits {
+  list-style: none;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.about-cine__objectives li {
+  display: flex;
+  gap: var(--space-3);
+  line-height: 1.55;
+}
+
+.about-cine__objectives svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--aurora);
+}
+
+.about-cine__benefits li {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.about-cine__benefits strong {
+  display: block;
+  color: var(--text);
+}
+
+.about-cine__benefits li > span:last-child > span {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.about-cine__icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--tint);
+  border: 1px solid var(--border);
+  color: var(--accent-ink);
+}
+
+.about-cine__final {
+  margin-top: clamp(64px, 10vw, 120px);
+  padding: clamp(28px, 4vw, 48px);
+  border-radius: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  border-color: var(--border-gold);
+  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-3), 0 0 100px rgb(216 173 50 / 0.1);
+}
+
+.about-cine__final-title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+  letter-spacing: -0.02em;
+}
+
+.about-cine__final p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.about-cine__final-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.about-cine__final-actions .btn {
+  min-height: 52px;
+  border-radius: var(--radius-pill);
+  padding-inline: var(--space-6);
+}

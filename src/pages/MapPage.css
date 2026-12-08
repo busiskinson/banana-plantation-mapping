@@ -1,15 +1,14 @@
+/* Photo header first, then the map viewer filling the screen below the fixed site header. */
 .map-page {
-  height: 100svh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  min-height: 100svh;
 }
 
 .map-page__main {
   position: relative;
-  flex: 1;
-  margin-top: var(--header-h);
-  min-height: 0;
+  height: calc(100svh - var(--header-h));
+  min-height: 480px;
+  scroll-margin-top: 80px;
+  overflow: hidden;
 }
 
 .map-view {

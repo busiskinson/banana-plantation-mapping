@@ -32,7 +32,7 @@
   height: 30px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: rgb(18 61 42 / 0.12);
+  background: var(--tint-strong);
   transition: background-color var(--dur) var(--ease-out);
 }
 

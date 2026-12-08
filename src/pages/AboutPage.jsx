@@ -5,7 +5,9 @@ import { BookOpen, Cpu, Database, Map as MapIcon, MapPinned, Satellite, Target, 
 import { about } from '../content/about.js'
 import { getBoundaries } from '../services/map-service.js'
 import DemoDataBadge from '../components/DemoDataBadge.jsx'
-import useScrollReveal from '../hooks/useScrollReveal.js'
+import useCinematicScroll from '../hooks/useCinematicScroll.js'
+import PageHero from '../components/layout/PageHero.jsx'
+import { PHOTOS } from '../components/home/scenery/photos.js'
 import './ContentPage.css'
 
 /** One About section: a glass card with an h2 that names the region. */
@@ -43,18 +45,19 @@ function useStudyAreaFacts() {
 
 export default function AboutPage() {
   const scope = useRef(null)
-  useScrollReveal(scope)
+  useCinematicScroll(scope)
   const facts = useStudyAreaFacts()
 
   return (
     <article className="content-page" ref={scope}>
-      <header className="content-page__hero">
-        <div className="container">
-          <span className="eyebrow">Banana Plantation Mapping</span>
-          <h1 className="content-page__title">{about.title}</h1>
-          <p className="content-page__lead">{about.lead}</p>
-        </div>
-      </header>
+      <PageHero
+        photo="leaves"
+        eyebrow="Banana Plantation Mapping"
+        title={about.title}
+        lead={about.lead}
+        credit={`Illustrative photo: ${PHOTOS.leaves.credit}. Not Guindulman.`}
+        cue={{ href: '#overview-h', label: 'Read more' }}
+      />
 
       <div className="container about-grid">
         <Section id="overview-h" icon={BookOpen} title="Overview">

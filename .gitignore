@@ -7,3 +7,4 @@ dist/
 /ChatGPT Image*.png
 /Geospatial_animation*.mp4
 /Banana Plantation Mapping Badge*.png
+.playwright-mcp/

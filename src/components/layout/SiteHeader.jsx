@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, matchPath, useLocation } from 'react-router-dom'
-import { Home, Info, Map as MapIcon, Menu, X, MapPinned } from 'lucide-react'
+import { Home, Info, LogIn, Map as MapIcon, Menu, X, MapPinned } from 'lucide-react'
 import useAuth from '../../auth/useAuth.js'
 import { asset } from '../../lib/asset.js'
 import './SiteHeader.css'
@@ -114,9 +114,15 @@ export default function SiteHeader({ overlay = false }) {
               />
             )}
           </nav>
-          {status === 'signedIn' && (
+          {/* Staff (Municipal Agriculturist, admin): sign in from any public page; once signed in, go to the portal. */}
+          {status === 'signedIn' ? (
             <Link to="/portal" className="site-header__link site-header__portal">
               Portal
+            </Link>
+          ) : (
+            <Link to="/login" className="btn btn-secondary site-header__signin" title="Staff sign-in">
+              <LogIn size={16} aria-hidden="true" />
+              <span className="site-header__signin-text">Staff sign-in</span>
             </Link>
           )}
           <Link to="/map" className="btn btn-gold site-header__cta">

@@ -1,0 +1,208 @@
+/* Cinematic theme — the homepage's deep forest-green night with aurora light.
+   Scoped to .cinema (set on Home, About, the map viewer and the staff portal), so other pages keep the
+   light glass theme. It re-points the semantic tokens; shared components follow automatically. */
+.cinema {
+  /* Palette */
+  --cine-night: #03140c;
+  --cine-forest: #072a1b;
+  --aurora: #5be39a;
+
+  --bg: var(--cine-night);
+  --text: #e9f5ee;
+  --text-muted: #a9c6b5;
+  --brand: #eaf6ef;
+  --brand-2-ink: #6ee2a5;
+  --accent-ink: #f2cf63;
+  --demo: #f4b860;
+  --danger: #ff9a8a;
+  --cta-ink: var(--c-deep);
+
+  /* Frosted dark glass */
+  --surface: rgb(8 34 22 / 0.5);
+  --surface-strong: rgb(6 28 18 / 0.68);
+  --surface-read: rgb(5 22 14 / 0.9);
+  --surface-solid: #072014;
+  --surface-sunken: #04170e;
+  --surface-map: rgb(5 24 15 / 0.84);
+  --border: rgb(150 240 195 / 0.14);
+  --border-strong: rgb(150 240 195 / 0.28);
+  --border-gold: rgb(245 215 110 / 0.4);
+  --highlight: rgb(255 255 255 / 0.07);
+  --tint: rgb(150 240 195 / 0.06);
+  --tint-strong: rgb(150 240 195 / 0.12);
+  /* Lighter blur than the light theme: cheaper on laptops, and dark glass needs less to read well. */
+  --blur-chrome: 14px;
+  --blur-map: 12px;
+
+  --glow-brand: 0 0 0 1px rgb(63 214 138 / 0.35), 0 8px 28px rgb(43 212 127 / 0.25);
+  --glow-gold: 0 0 0 1px rgb(245 215 110 / 0.35), 0 10px 30px rgb(216 173 50 / 0.18);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 14px rgb(0 0 0 / 0.25);
+  --shadow-2: 0 12px 34px rgb(0 0 0 / 0.38);
+  --shadow-3: 0 28px 70px rgb(0 0 0 / 0.5);
+  --focus-ring: 0 0 0 2px var(--cine-night), 0 0 0 4px var(--aurora);
+
+  color-scheme: dark;
+  position: relative;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.cinema ::selection {
+  background: rgb(91 227 154 / 0.35);
+}
+
+/* Section rhythm and type on the dark stage */
+.cinema .section {
+  padding-block: clamp(88px, 12vw, 160px);
+}
+
+.cinema .section__title {
+  letter-spacing: -0.03em;
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  line-height: 1.04;
+}
+
+.cinema .eyebrow {
+  letter-spacing: 0.22em;
+}
+
+/* Glass cards: a whisper of aurora light along the top edge. */
+.cinema .glass,
+.cinema .glass-card {
+  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-2);
+}
+
+.cinema .glass-card:hover {
+  border-color: rgb(122 245 189 / 0.32);
+  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-2), 0 0 40px rgb(43 212 127 / 0.14);
+}
+
+/* Shared components whose light-theme tints are literal colours */
+.cinema .chip {
+  background: var(--tint);
+}
+
+.cinema .demo-badge {
+  background: rgb(244 184 96 / 0.1);
+  border-color: rgb(244 184 96 / 0.55);
+}
+
+/* The light theme's white wash turns grey on the dark stage: use the green tint and a gold edge. */
+.cinema .btn-ghost {
+  color: var(--accent-ink);
+  background: var(--tint);
+  border-color: var(--border-gold);
+}
+
+.cinema .btn-ghost:hover:not(:disabled) {
+  background: var(--tint);
+}
+
+.cinema .btn-secondary {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--border-strong);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.cinema .btn-secondary:hover:not(:disabled) {
+  background: var(--tint-strong);
+  border-color: rgb(122 245 189 / 0.45);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .cinema .btn-secondary {
+    background: var(--surface-read);
+  }
+}
+
+.cinema .skeleton {
+  background: var(--tint);
+}
+
+/* Forms, toggles, menus and tables (portal) — their light-theme lines and washes are literal colours. */
+.cinema .field input,
+.cinema .field select,
+.cinema .field textarea {
+  border-color: var(--border);
+}
+
+.cinema .field input:hover,
+.cinema .field select:hover,
+.cinema .field textarea:hover {
+  border-color: var(--border-strong);
+}
+
+.cinema .toggle__track {
+  background: var(--tint-strong);
+}
+
+.cinema .dropdown__item:hover {
+  background: var(--tint);
+}
+
+.cinema .spinner {
+  border-color: var(--border-strong);
+  border-top-color: var(--c-gold);
+}
+
+.cinema .data-table th,
+.cinema .data-table td {
+  border-bottom-color: var(--border);
+}
+
+.cinema .data-table tbody tr:hover {
+  background: var(--tint);
+}
+
+/* Map labels and popups inside the homepage's live map */
+.cinema .map-popup strong {
+  color: var(--accent-ink);
+}
+
+.cinema .layer-panel__switch {
+  background: var(--tint);
+}
+
+/* Study area figure on dark glass */
+.cinema .boundary-sketch__barangay {
+  fill: rgb(91 227 154 / 0.08);
+  stroke: rgb(170 245 205 / 0.45);
+}
+
+.cinema .boundary-sketch__barangay:hover {
+  fill: rgb(245 215 110 / 0.28);
+}
+
+.cinema .fact {
+  background: var(--tint);
+  border: 1px solid var(--border);
+}
+
+/* Footer on the homepage: continues the night, divided by a soft aurora line. */
+.cinema .site-footer {
+  position: relative;
+  background:
+    radial-gradient(ellipse 60% 120% at 100% 100%, rgb(216 173 50 / 0.08), transparent 70%),
+    linear-gradient(180deg, var(--bg), #010a06);
+}
+
+.cinema .site-footer::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(122 245 189 / 0.45), transparent);
+}
+
+/* Less transparency requested: solid dark surfaces. */
+@media (prefers-reduced-transparency: reduce) {
+  .cinema {
+    --surface: var(--surface-solid);
+    --surface-strong: var(--surface-solid);
+    --surface-read: var(--surface-solid);
+    --surface-map: var(--surface-solid);
+  }
+}

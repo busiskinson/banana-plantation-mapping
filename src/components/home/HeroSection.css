@@ -1,42 +1,102 @@
-/* Homepage hero (student mockup): text and calls to action beside a white glass card of the real map,
-   over the student's tropical plantation background. */
+/* Cinematic hero: a full-screen photographic landscape built from real photos stacked far to near
+   (the plantation behind, cut-out banana leaves in front). Layers move with transforms only
+   (useCinematicScroll); the night-emerald look comes from gradient overlays, not CSS filters. */
 .hero {
   position: relative;
+  min-height: max(100svh, 640px);
+  display: grid;
+  align-items: center;
   overflow: hidden;
   isolation: isolate;
-  padding-top: calc(var(--header-h) + clamp(32px, 5vw, 64px));
-  padding-bottom: clamp(48px, 7vw, 88px);
+  padding-top: calc(var(--header-h) + var(--space-6));
+  padding-bottom: clamp(96px, 14vh, 160px);
 }
 
-.hero__bg {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 70%;
-}
-
-/* Soft white light from the left (where the text is) so the photo never fights the words. */
-.hero__veil {
+.hero__scene {
   position: absolute;
   inset: 0;
   z-index: -1;
+  pointer-events: none;
+  background: #06231a;
+}
+
+/* Back layer: the plantation photo, full bleed. Its bright sky gaps read as daylight through the canopy. */
+.hero__plantation {
+  inset: -6% 0 auto;
+  width: 100%;
+  height: 112%;
+  object-position: center 38%;
+}
+
+/* Cinematic grade: an emerald wash over the photo, darker edges, a calm pool behind the title. */
+.hero__grade {
+  position: absolute;
+  inset: 0;
   background:
-    linear-gradient(90deg, rgb(248 250 247 / 0.92) 0%, rgb(248 250 247 / 0.7) 42%, rgb(248 250 247 / 0.15) 70%, transparent 85%),
-    linear-gradient(0deg, var(--page-veil) 0%, transparent 22%);
+    radial-gradient(70% 55% at 50% 48%, rgb(2 16 10 / 0.6), rgb(2 16 10 / 0.22) 60%, transparent 85%),
+    linear-gradient(180deg, rgb(3 20 12 / 0.6) 0%, rgb(3 22 14 / 0.25) 35%, rgb(3 26 16 / 0.35) 70%, rgb(3 20 12 / 0.85) 100%),
+    radial-gradient(140% 100% at 50% 50%, transparent 50%, rgb(1 8 5 / 0.7) 100%),
+    linear-gradient(rgb(6 40 26 / 0.28), rgb(6 40 26 / 0.28));
+}
+
+/* Front layer: real banana leaves (cut-out photo) framing the scene — one rising from the bottom left,
+   one hanging in from the top right. */
+.hero__leaves {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* The cut-out's stem end dissolves, so a leaf never shows a straight cut when it reaches the frame edge. */
+.hero__leaf {
+  width: min(34vw, 540px);
+  height: auto;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 92%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 92%);
+}
+
+.hero__leaf--low {
+  left: -6%;
+  bottom: -14%;
+  transform: rotate(24deg);
+  transform-origin: bottom center;
+}
+
+.hero__leaf--high {
+  right: -7%;
+  top: -34%;
+  transform: rotate(152deg);
+  transform-origin: center;
+}
+
+/* Hands the scene over to the next section's colour. Static (no parallax), above the leaves, so the
+   hero always ends in solid --bg with no visible edge. */
+.hero__fade {
+  position: absolute;
+  inset: auto 0 -2px; /* 2px past the bottom covers a fractional last pixel row */
+  height: 32%;
+  background: linear-gradient(180deg, transparent, rgb(3 20 12 / 0.7) 55%, var(--bg) 92%);
+}
+
+.hero__content {
+  position: relative;
+  will-change: transform, opacity;
+}
+
+/* A soft dark pool behind the copy, so it reads over the trees without a box. */
+.hero__content::before {
+  content: '';
+  position: absolute;
+  inset: -12% 6%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(1 10 6 / 0.72), rgb(1 10 6 / 0.4) 60%, transparent);
   pointer-events: none;
 }
 
-.hero__grid {
-  display: grid;
-  gap: var(--space-7);
-  align-items: center;
-}
-
 .hero__text {
-  max-width: 38rem;
+  max-width: 44rem;
+  margin-inline: auto;
+  text-align: center;
 }
 
 .hero__eyebrow {
@@ -45,28 +105,31 @@
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
-  background: var(--surface-strong);
+  background: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 0 1px 0 var(--highlight);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   font-size: var(--fs-xs);
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--brand);
+  color: var(--text);
 }
 
 .hero__eyebrow svg {
-  color: var(--brand-2-ink);
+  color: var(--aurora);
 }
 
 .hero__title {
   margin: var(--space-5) 0 var(--space-4);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: var(--fs-hero);
-  line-height: 0.98;
-  letter-spacing: -0.03em;
-  color: var(--c-deep);
+  font-size: clamp(2.4rem, 5.4vw, 4.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  color: var(--text);
+  text-shadow: 0 12px 48px rgb(0 0 0 / 0.5);
 }
 
 .hero__title span {
@@ -75,30 +138,32 @@
 
 .hero__w2 {
   font-style: italic;
-  background: var(--grad-brand);
+  background: linear-gradient(100deg, #9ff5c9 0%, #3fd68a 45%, #f5d76e 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  padding-right: 0.06em; /* italic overhang */
+  padding-inline: 0.06em; /* italic overhang */
+  text-shadow: none;
 }
 
 @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
   .hero__w2 {
-    color: var(--brand-2-ink);
+    color: var(--aurora);
   }
 }
 
 .hero__lead {
-  margin: 0 0 var(--space-6);
-  max-width: 36rem;
-  font-size: var(--fs-lg);
-  line-height: 1.6;
-  color: var(--text);
+  margin: 0 auto var(--space-6);
+  max-width: 34rem;
+  font-size: var(--fs-base);
+  line-height: 1.65;
+  color: var(--text-muted);
 }
 
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-3);
 }
 
@@ -112,331 +177,88 @@
 .hero__strengths {
   list-style: none;
   margin: var(--space-7) 0 0;
-  padding: var(--space-3);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-1);
-  backdrop-filter: blur(var(--blur-chrome));
-  -webkit-backdrop-filter: blur(var(--blur-chrome));
-}
-
-.hero__strengths li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--brand);
-}
-
-.hero__strengths svg {
-  flex: none;
-  color: var(--accent);
-  filter: drop-shadow(0 1px 0 rgb(122 85 0 / 0.35));
-}
-
-@media (min-width: 1100px) {
-  .hero__strengths {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.hero__visual {
-  min-width: 0;
-  display: grid;
-  gap: var(--space-3);
-}
-
-.hero__credits {
-  margin: 0;
-  padding: var(--space-1) var(--space-3);
-  justify-self: start;
-  border-radius: var(--radius-pill);
-  background: var(--surface-read);
-  font-size: 0.6875rem;
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-
-@media (min-width: 1024px) {
-  .hero__grid {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-    gap: var(--space-7);
-  }
-}
-
-/* Phones and narrow tablets: the photo shows the plantation band; text gets a stronger white veil. */
-@media (max-width: 1023px) {
-  .hero__bg {
-    object-position: 70% 100%;
-  }
-
-  .hero__veil {
-    background:
-      linear-gradient(180deg, rgb(248 250 247 / 0.94) 0%, rgb(248 250 247 / 0.86) 55%, rgb(248 250 247 / 0.6) 100%);
-  }
-}
-
-/* ---------- Map card (white glass) ---------- */
-.hero-map {
-  margin: 0;
-  padding: var(--space-3);
-  border-radius: 28px;
-  background: var(--surface-strong);
-  border: 1px solid var(--border);
-  box-shadow: inset 0 1px 0 var(--highlight), var(--shadow-3);
-  backdrop-filter: blur(var(--blur-chrome)) saturate(1.2);
-  -webkit-backdrop-filter: blur(var(--blur-chrome)) saturate(1.2);
-  animation: hero-map-in var(--dur-slow) var(--ease-out) both;
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .hero-map {
-    background: var(--surface-strong);
-  }
-}
-
-@keyframes hero-map-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-
-.hero-map--loading {
-  aspect-ratio: 4 / 3.4;
-}
-
-.hero-map__still {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: var(--radius-lg);
-}
-
-.hero-map__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-2) var(--space-3);
-  font-size: var(--fs-sm);
-}
-
-.hero-map__place {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-weight: 800;
-  color: var(--brand);
-}
-
-.hero-map__place svg {
-  color: var(--brand-2-ink);
-}
-
-.hero-map__open {
-  display: block;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: 0 0 0 1px var(--border);
-  transition: box-shadow var(--dur) var(--ease-out);
-}
-
-.hero-map__open:hover {
-  box-shadow: 0 0 0 2px var(--border-gold), var(--shadow-2);
-}
-
-.hero-map__open:focus-visible {
-  box-shadow: var(--focus-ring);
-}
-
-.hero-map__svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: min(48vh, 520px); /* keeps the whole card on screen on 800 px tall laptops */
-  background: var(--map-base); /* behind the satellite tile, so the clipped outline reads as land */
-}
-
-/* Satellite outside the municipality: faint context only. */
-.hero-map__context {
-  opacity: 0.28;
-}
-
-/* Lines and labels sit on satellite imagery: light strokes. */
-.hero-map__barangay {
-  fill: transparent;
-  stroke: rgb(255 255 255 / 0.55);
-  stroke-width: 0.8;
-  cursor: pointer;
-  transition: fill var(--dur-fast) var(--ease-out);
-}
-
-.hero-map__barangay:hover,
-.hero-map__barangay.is-hover {
-  fill: rgb(216 173 50 / 0.28);
-  stroke: var(--c-gold-light);
-}
-
-.hero-map__outline {
-  fill: none;
-  stroke: var(--c-gold-light);
-  stroke-width: 2.2;
-  pointer-events: none;
-}
-
-.hero-map__spot {
-  pointer-events: none;
-}
-
-.hero-map__spot path {
-  stroke-width: 1.5;
-}
-
-.hero-map__halo {
-  opacity: 0.4;
-}
-
-.hero-map__hover {
-  margin: var(--space-2) 0 0;
-  padding: var(--space-1) var(--space-2);
-  min-height: 2rem;
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
-.hero-map__footer {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-1) var(--space-1) var(--space-1);
-}
-
-.hero-map__stats {
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-
-.hero-map__stats > div {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto auto;
-  column-gap: var(--space-3);
-  align-items: center;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg);
-  background: var(--surface-strong);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-1);
-}
-
-.hero-map__icon {
-  grid-row: 1 / 3;
-  display: inline-grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--grad-brand);
-  color: var(--on-brand);
-  box-shadow: var(--glow-brand);
-}
-
-.hero-map__stats dt {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.hero-map__stats dd {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-2xl);
-  font-weight: 800;
-  line-height: 1.1;
-  color: var(--c-deep);
-  font-variant-numeric: tabular-nums;
-}
-
-/* The first figure in gold (mockup); dark gold keeps it readable on white. */
-.hero-map__stats > div:first-child dd {
-  color: var(--accent-ink);
-}
-
-.hero-map__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-}
-
-.hero-map__note {
-  margin: 0;
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
-.hero-map__legend {
-  list-style: none;
-  margin: 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  font-size: var(--fs-xs);
-  color: var(--text);
-}
-
-.hero-map__legend li {
-  display: inline-flex;
-  align-items: center;
+  justify-content: center;
   gap: var(--space-2);
 }
 
-.hero-map__swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  box-shadow: 0 0 0 1px rgb(9 39 25 / 0.3);
+.hero__strengths li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: rgb(3 20 12 / 0.35);
+  border: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
 }
 
-@media (max-width: 599px) {
-  .hero-map__stats {
-    grid-template-columns: 1fr;
+.hero__strengths svg {
+  color: var(--accent-ink);
+}
+
+.hero__cue {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-5);
+  translate: -50% 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--text-muted);
+}
+
+.hero__cue svg {
+  animation: cue-bob 1.8s ease-in-out infinite;
+}
+
+@keyframes cue-bob {
+  50% {
+    translate: 0 5px;
   }
 }
 
-@media (min-width: 600px) and (max-width: 1279px) {
-  .hero-map__stats > div {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto;
-    row-gap: var(--space-1);
+/* Phones: fewer, lighter layers; the copy stays centred and readable. */
+@media (max-width: 767px) {
+  .hero__title {
+    font-size: clamp(2.2rem, 11vw, 3rem);
   }
 
-  .hero-map__icon {
-    grid-row: auto;
-    width: 34px;
-    height: 34px;
+  .hero__strengths li {
+    font-size: var(--fs-xs);
+  }
+
+  .hero__leaf {
+    width: 62vw;
+  }
+
+  .hero__leaf--low {
+    left: -20%;
+    bottom: -4%;
+  }
+
+  .hero__leaf--high {
+    right: -26%;
+    top: -12%;
+  }
+
+  .hero__plantation {
+    object-position: 40% 40%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-map {
+  .hero__cue svg {
     animation: none;
-  }
-
-  .hero-map__barangay,
-  .hero-map__open {
-    transition: none;
   }
 }

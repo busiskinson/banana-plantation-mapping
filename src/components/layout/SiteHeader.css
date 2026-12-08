@@ -161,7 +161,8 @@
   display: none;
 }
 
-.site-header__cta {
+.site-header__cta,
+.site-header__signin {
   justify-content: center;
 }
 
@@ -194,6 +195,11 @@
   }
 
   /* The links sit in a white pill; the green indicator pill slides behind the active one. */
+  /* Sign-in sits right beside the gold call to action. */
+  .site-header__signin {
+    margin-right: calc(var(--space-3) - var(--space-5));
+  }
+
   .site-header__menu nav {
     padding: 4px;
     border-radius: var(--radius-pill);
@@ -230,6 +236,23 @@
       transform var(--dur) var(--ease-out),
       width var(--dur) var(--ease-out);
     pointer-events: none;
+  }
+}
+
+/* Narrow desktops: the sign-in button shows only its icon so the brand keeps its width.
+   The text stays in the accessibility tree (visually hidden), so the link keeps its name. */
+@media (min-width: 900px) and (max-width: 1119px) {
+  .site-header__signin {
+    padding-inline: var(--space-3);
+  }
+
+  .site-header__signin-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

@@ -252,9 +252,9 @@ test('green text uses the darker green ink, never plain emerald (too faint on gl
   expect(offenders).toEqual([])
 })
 
-test('glass over the sharp Home photo is solid enough to read', () => {
+test('the header and the homepage map card use the stronger glass', () => {
   expect(read('src/components/layout/SiteHeader.css')).toMatch(/\.site-header\s*\{[^}]*background:\s*var\(--surface-strong\)/)
-  const hero = read('src/components/home/HeroSection.css')
+  const hero = read('src/components/home/SatelliteSection.css')
   expect(hero).toMatch(/\.hero-map\s*\{[^}]*background:\s*var\(--surface-strong\)/)
   expect(hero).toMatch(/\.hero__credits\s*\{[^}]*background:\s*var\(--surface-read\)/)
 })
@@ -262,4 +262,19 @@ test('glass over the sharp Home photo is solid enough to read', () => {
 test('on wide screens the portal sidebar is frosted glass like the top bar', () => {
   const css = read('src/portal/PortalLayout.css')
   expect(css).toMatch(/@media \(min-width: 1024px\)[\s\S]*\.portal__sidebar\.is-open\s*\{[^}]*backdrop-filter:\s*blur\(var\(--blur-chrome\)\)/)
+})
+
+test('the cinematic homepage theme is scoped to .cinema and leaves the light tokens alone', () => {
+  const css = read('src/styles/cinema.css')
+  expect(css).toMatch(/^\.cinema\s*\{[^}]*--bg:/m)
+  expect(css).toMatch(/\.cinema\s*\{[^}]*color-scheme:\s*dark/)
+  expect(css).not.toMatch(/^:root/m)
+  expect(read('src/main.jsx').indexOf('styles/cinema.css')).toBeGreaterThan(read('src/main.jsx').indexOf('styles/components.css'))
+})
+
+test('parallax photo layers only animate transforms, and the scroll cue stops under reduced motion', () => {
+  const hero = read('src/components/home/HeroSection.css')
+  expect(read('src/components/home/scenery/PhotoLayer.css')).toMatch(/\.photo-layer\s*\{[^}]*will-change:\s*transform/)
+  expect(hero).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.hero__cue svg[\s\S]*animation: none/)
+  expect(hero).not.toMatch(/(?<!backdrop-)filter:\s*blur/)
 })

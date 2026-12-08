@@ -5,15 +5,19 @@ import FeatureCards from '../components/home/FeatureCards.jsx'
 import StudyAreaSection from '../components/home/StudyAreaSection.jsx'
 import HowItWorks from '../components/home/HowItWorks.jsx'
 import StatisticsSection from '../components/home/StatisticsSection.jsx'
+import AerialSection from '../components/home/AerialSection.jsx'
+import SatelliteSection from '../components/home/SatelliteSection.jsx'
+import GisSection from '../components/home/GisSection.jsx'
+import AboutSection from '../components/home/AboutSection.jsx'
 import { getPublicPlantations } from '../services/plantation-service.js'
-import useScrollReveal from '../hooks/useScrollReveal.js'
+import useCinematicScroll from '../hooks/useCinematicScroll.js'
 import './HomePage.css'
 
 export default function HomePage() {
   const scope = useRef(null)
-  useScrollReveal(scope)
+  useCinematicScroll(scope)
   const { hash } = useLocation()
-  // One request for the approved plantations, shared by the hero map card and the statistics.
+  // One request for the approved plantations, shared by the satellite map card, the live map and the statistics.
   const [plantations] = useState(() => getPublicPlantations())
   // Only a page opened at /#statistics jumps; later in-page clicks use the browser's smooth anchor scroll.
   const initialHash = useRef(hash)
@@ -44,12 +48,17 @@ export default function HomePage() {
     }
   }, [])
   return (
-    <div ref={scope}>
-      <HeroSection plantations={plantations} />
-      <StatisticsSection plantations={plantations} />
-      <FeatureCards />
+    // The cinematic journey: landscape → close-up → aerial → orbit → live map → what it does → figures → how → why.
+    <div ref={scope} className="cinema-home">
+      <HeroSection />
       <StudyAreaSection />
+      <AerialSection />
+      <SatelliteSection plantations={plantations} />
+      <GisSection plantations={plantations} />
+      <FeatureCards />
+      <StatisticsSection plantations={plantations} />
       <HowItWorks />
+      <AboutSection />
     </div>
   )
 }

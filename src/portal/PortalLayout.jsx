@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react'
 import useAuth from '../auth/useAuth.js'
+import PhotoLayer from '../components/home/scenery/PhotoLayer.jsx'
 import './PortalLayout.css'
 
 const NAV = [
@@ -85,7 +86,12 @@ export default function PortalLayout() {
   }, [open])
 
   return (
-    <div className="portal">
+    // The staff portal shares the site's dark emerald glass theme.
+    <div className="portal cinema">
+      {/* Background: a dark-graded plantation photo behind the glass sidebar, bar and cards (fixed, no motion). */}
+      <div className="portal__bg" aria-hidden="true">
+        <PhotoLayer name="plantation" className="portal__bg-photo" eager />
+      </div>
       <header className="portal__topbar">
         <button
           ref={menuBtn}
@@ -108,7 +114,8 @@ export default function PortalLayout() {
 
       {open && <div className="portal__backdrop" data-testid="portal-backdrop" aria-hidden="true" onClick={() => setOpen(false)} />}
 
-      <aside ref={sidebar} className={`portal__sidebar ${open ? 'is-open' : ''}`}>
+      {/* data-lenis-prevent: the sidebar scrolls on its own, not through the page's smooth scrolling. */}
+      <aside ref={sidebar} className={`portal__sidebar ${open ? 'is-open' : ''}`} data-lenis-prevent>
         <nav aria-label="Portal">
           <ul>
             {NAV.map(({ to, label, icon: Icon, end }) => (

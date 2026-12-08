@@ -1,0 +1,9 @@
+/* A photo in a parallax scene: positioned by its scene's CSS, moved with transforms only. */
+.photo-layer {
+  position: absolute;
+  display: block;
+  max-width: none;
+  object-fit: cover;
+  user-select: none;
+  will-change: transform;
+}

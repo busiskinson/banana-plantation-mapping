@@ -29,7 +29,7 @@
 }
 
 .verify__item:hover {
-  border-color: rgb(18 61 42 / 0.22);
+  border-color: var(--border-strong);
 }
 
 .verify__item.is-selected {

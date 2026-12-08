@@ -1,5 +1,4 @@
-import { Link } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, Globe2, SearchCheck, UploadCloud } from 'lucide-react'
+import { CheckCircle2, Globe2, SearchCheck, UploadCloud } from 'lucide-react'
 import './HowItWorks.css'
 
 const STEPS = [
@@ -9,7 +8,7 @@ const STEPS = [
   { icon: Globe2, title: 'Publish', text: 'Only approved data appears on the public map. Pending and rejected data stay private.' },
 ]
 
-/** "How it works" steps and the closing call to action. */
+/** "How it works": the four steps from field to map. */
 export default function HowItWorks() {
   return (
     <section className="section how" aria-labelledby="how-title">
@@ -18,7 +17,7 @@ export default function HowItWorks() {
         <h2 id="how-title" className="section__title reveal">
           Four steps from field to map
         </h2>
-        <ol className="how__steps">
+        <ol className="how__steps" data-stagger>
           {STEPS.map(({ icon: Icon, title, text }, i) => (
             <li key={title} className="how-step glass-card reveal">
               <span className="how-step__num" aria-hidden="true">
@@ -30,13 +29,6 @@ export default function HowItWorks() {
             </li>
           ))}
         </ol>
-
-        <div className="how__cta glass reveal">
-          <h2 className="how__cta-title">See Guindulman’s banana plantations</h2>
-          <Link to="/map" className="btn btn-gold">
-            Explore the Map <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </div>
       </div>
     </section>
   )

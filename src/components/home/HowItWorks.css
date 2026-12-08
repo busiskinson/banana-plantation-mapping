@@ -29,7 +29,8 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--c-deep);
+  background: var(--tint);
+  border: 1px solid var(--border-gold);
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
   color: var(--c-gold-light);
@@ -48,33 +49,4 @@
   margin: 0;
   color: var(--text-muted);
   line-height: 1.6;
-}
-
-.how__cta {
-  margin-top: var(--space-8);
-  padding: var(--space-7) var(--space-6);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-5);
-  border-radius: var(--radius-xl);
-  /* Closing call to action: a forest-green band (part of the 30 % green), white text, gold button. */
-  background:
-    radial-gradient(ellipse 80% 120% at 100% 0%, rgb(216 173 50 / 0.22), transparent 60%),
-    linear-gradient(135deg, var(--c-forest), var(--c-deep));
-  border-color: var(--border-gold);
-}
-
-.how__cta-title {
-  margin: 0;
-  color: var(--on-brand);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--fs-2xl);
-}
-
-.how__cta .btn {
-  min-height: 44px;
-  gap: var(--space-2);
 }

@@ -1,29 +1,65 @@
+.features {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.features__aurora {
+  position: absolute;
+  inset: 0 -10%;
+  z-index: -1;
+  background:
+    radial-gradient(35% 40% at 15% 30%, rgb(43 212 127 / 0.14), transparent 70%),
+    radial-gradient(30% 35% at 85% 70%, rgb(245 215 110 / 0.08), transparent 70%);
+  pointer-events: none;
+  will-change: transform;
+}
+
 .features__grid {
   list-style: none;
   margin: var(--space-7) 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: var(--space-4);
 }
 
 .feature-card {
+  position: relative;
   display: grid;
   align-content: start;
   gap: var(--space-3);
   padding: var(--space-6) var(--space-5);
+  overflow: hidden;
+}
+
+/* A thin aurora line along the top edge. */
+.feature-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(122 245 189 / 0.6), transparent);
 }
 
 .feature-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-4px);
+}
+
+.feature-card__num {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-5);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
 }
 
 .feature-card__icon {
   display: inline-grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
   background: var(--grad-brand);
   color: var(--on-brand);
   box-shadow: var(--glow-brand);

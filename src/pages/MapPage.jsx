@@ -1,6 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { WifiOff } from 'lucide-react'
 import SiteHeader from '../components/layout/SiteHeader.jsx'
+import PageHero from '../components/layout/PageHero.jsx'
+import { PHOTOS } from '../components/home/scenery/photos.js'
+import useCinematicScroll from '../hooks/useCinematicScroll.js'
 import DemoDataBadge from '../components/DemoDataBadge.jsx'
 import MapView from '../components/map/MapView.jsx'
 import MapSearch from '../components/map/MapSearch.jsx'
@@ -19,6 +22,8 @@ import './MapPage.css'
 const DEFAULT_VISIBILITY = { plantations: true, municipality: true, barangays: true, labels: true, satellite: true }
 
 export default function MapPage() {
+  const scope = useRef(null)
+  useCinematicScroll(scope)
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
   const [ready, setReady] = useState(false)
@@ -91,11 +96,22 @@ export default function MapPage() {
   const hasDemo = data?.plantations.features.some((f) => f.properties.is_demo) ?? true
 
   return (
-    <div className="map-page">
-      <SiteHeader />
+    <div className="map-page cinema" ref={scope}>
+      <SiteHeader overlay />
+      <PageHero
+        compact
+        photo="aerial"
+        eyebrow="Live GIS map · Guindulman, Bohol"
+        title="Guindulman GIS Map Viewer"
+        lead="Barangay boundaries, banana plantation areas and Sentinel-2 imagery — search a place, switch layers, measure distances and areas."
+        credit={`Illustrative photo: ${PHOTOS.aerial.credit}. Not Guindulman.`}
+        cue={{ href: '#main', label: 'Open the map' }}
+      />
+      {/* The map fills the screen below the header. The page scrolls above it, so the mouse wheel
+          scrolls until the map is clicked (wheelZoomOnClick), then zooms the map. */}
       <main className="map-page__main" id="main">
-        <h1 className="visually-hidden">Guindulman GIS Map Viewer</h1>
         <MapView
+          wheelZoomOnClick
           data={data}
           visibility={visibility}
           selection={selection}
