@@ -219,10 +219,10 @@ test('on phones the bar chart keeps a readable size and scrolls sideways instead
   expect(read('src/portal/components/BarChart.css')).toMatch(/\.bar-chart__scroll\s*\{[^}]*overflow-x:\s*auto/)
 })
 
-test('the sign-in card is see-through glass with a strong blur and a solid fallback', () => {
+test('the sign-in card is dark frosted glass with a blur and a solid fallback', () => {
   const css = read('src/pages/LoginPage.css')
-  expect(css).toMatch(/\.login__card\s*\{[^}]*background:\s*rgba\(255, 255, 255, 0\.4\d?\)/)
-  expect(css).toMatch(/\.login__card\s*\{[^}]*backdrop-filter:\s*blur\(20px\)/)
+  expect(css).toMatch(/\.login__card\s*\{[^}]*background:\s*var\(--surface-strong\)/)
+  expect(css).toMatch(/\.login__card\s*\{[^}]*backdrop-filter:\s*blur\(var\(--blur-chrome\)\)/)
   expect(css).toMatch(/@supports not[\s\S]*\.login__card/)
 })
 

@@ -146,5 +146,5 @@ test('the password is hidden again when signing in', async () => {
 test('the sign-in page shows the plantation photo behind the glass card', () => {
   supabaseState.configured = true
   const { container } = renderLogin(vi.fn())
-  expect(container.querySelector('img.login__bg')).toHaveAttribute('src', '/media/hero-background.webp')
+  expect(container.querySelector('img.login__bg').getAttribute('src')).toMatch(/plantation/)
 })

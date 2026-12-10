@@ -15,7 +15,7 @@ export default function RequireRole({ roles, children }) {
 
   if (status === 'loading') {
     return (
-      <div className="guard-screen" role="status">
+      <div className="guard-screen cinema" role="status">
         <span className="spinner" aria-hidden="true" />
         <p>Checking your session…</p>
       </div>
@@ -26,7 +26,7 @@ export default function RequireRole({ roles, children }) {
   }
   if (profileError) {
     return (
-      <div className="guard-screen" role="alert">
+      <div className="guard-screen cinema" role="alert">
         <AlertTriangle size={28} aria-hidden="true" />
         <h1>Something went wrong</h1>
         <p>We could not load your account: {profileError}</p>
@@ -43,7 +43,7 @@ export default function RequireRole({ roles, children }) {
   }
   if (profile?.active === false) {
     return (
-      <div className="guard-screen">
+      <div className="guard-screen cinema">
         <ShieldAlert size={28} aria-hidden="true" />
         <h1>Access turned off</h1>
         <p>Your account has been deactivated. Contact an administrator if you need access again.</p>
@@ -55,7 +55,7 @@ export default function RequireRole({ roles, children }) {
   }
   if (!profile?.role) {
     return (
-      <div className="guard-screen">
+      <div className="guard-screen cinema">
         <Hourglass size={28} aria-hidden="true" />
         <h1>Almost there</h1>
         <p>Your account is waiting for an administrator to assign a role.</p>
@@ -70,7 +70,7 @@ export default function RequireRole({ roles, children }) {
   }
   if (!roles.includes(profile.role)) {
     return (
-      <div className="guard-screen">
+      <div className="guard-screen cinema">
         <ShieldAlert size={28} aria-hidden="true" />
         <h1>Administrators only</h1>
         <p>This page is for administrators.</p>

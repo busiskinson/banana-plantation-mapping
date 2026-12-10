@@ -26,3 +26,14 @@
   flex-wrap: wrap;
   justify-content: center;
 }
+
+/* Outside the portal (loading, errors) the screen carries the dark theme itself and fills the page.
+   Inside the portal (the admin-only check) it sits in the content column, so it keeps its own size. */
+.guard-screen.cinema {
+  min-height: 100svh;
+}
+
+.portal .guard-screen.cinema {
+  min-height: 70vh;
+  background: transparent;
+}

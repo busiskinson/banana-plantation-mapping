@@ -1,4 +1,4 @@
-/* Sign-in: a see-through white glass card over the plantation photo. */
+/* Sign-in: a dark frosted glass card over the plantation photo (the portal's theme). */
 .login {
   position: relative;
   isolation: isolate;
@@ -16,41 +16,41 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 70%;
+  object-position: center 55%;
 }
 
-/* A light white veil, so the photo never fights the form. */
+/* A deep forest veil, so the photo never fights the form. */
 .login__veil {
   position: absolute;
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(ellipse 60% 70% at 50% 45%, rgb(248 250 247 / 0.35), transparent 75%),
-    linear-gradient(180deg, rgb(248 250 247 / 0.25), rgb(248 250 247 / 0.45));
+    radial-gradient(ellipse 70% 80% at 50% 45%, transparent 30%, rgb(1 8 5 / 0.55)),
+    linear-gradient(180deg, rgb(3 20 12 / 0.72), rgb(3 20 12 / 0.6) 45%, rgb(3 20 12 / 0.9));
   pointer-events: none;
 }
 
-/* The glass card: transparent white, strong blur, thin white edge, faint gold line on top. */
+/* The glass card: dark frosted glass, thin green edge, faint gold line on top. */
 .login__card {
   width: min(420px, 100%);
   display: grid;
   gap: var(--space-4);
   padding: var(--space-6);
   border-radius: 28px;
-  background: rgba(255, 255, 255, 0.42);
-  border: 1px solid rgb(255 255 255 / 0.6);
+  background: var(--surface-strong);
+  border: 1px solid var(--border-strong);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.9),
-    inset 0 3px 0 -1px rgb(216 173 50 / 0.55),
-    0 24px 60px rgb(9 39 25 / 0.22);
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    inset 0 1px 0 var(--highlight),
+    inset 0 3px 0 -1px var(--border-gold),
+    var(--shadow-3);
+  backdrop-filter: blur(var(--blur-chrome)) saturate(1.3);
+  -webkit-backdrop-filter: blur(var(--blur-chrome)) saturate(1.3);
 }
 
 /* Browsers without blur: a near-solid card so the text stays readable. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .login__card {
-    background: rgb(255 255 255 / 0.94);
+    background: var(--surface-read);
   }
 }
 
@@ -59,16 +59,16 @@
   font-family: var(--font-display);
   font-weight: 800;
   font-size: var(--fs-2xl);
-  color: var(--c-deep);
+  color: var(--text);
 }
 
 /* Lock icon in a gold-ringed glass disc. */
 .login__icon {
-  color: var(--brand);
+  color: var(--accent-ink);
   padding: var(--space-2);
   box-sizing: content-box;
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.6);
+  background: var(--tint-strong);
   box-shadow: 0 0 0 2px var(--border-gold);
 }
 
@@ -76,23 +76,24 @@
 .login__hint {
   margin: 0;
   font-size: var(--fs-sm);
-  color: var(--c-ink);
+  color: var(--text-muted);
 }
 
 .login__notice {
   margin: 0;
   padding: var(--space-3) var(--space-4);
-  border: 1px dashed rgb(138 75 0 / 0.5);
+  border: 1px dashed var(--demo);
   border-radius: var(--radius);
-  background: rgb(255 255 255 / 0.7);
+  background: var(--tint);
   color: var(--demo);
   font-size: var(--fs-sm);
 }
 
-/* Fields on glass: semi-transparent, solid white with a green ring while typing. */
+/* Fields on glass: a darker well, solid while typing. */
 .login__card .field input {
-  background: rgb(255 255 255 / 0.55);
-  border-color: rgb(255 255 255 / 0.8);
+  background: rgb(1 12 7 / 0.45);
+  border-color: var(--border-strong);
+  color: var(--text);
 }
 
 .login__card .field input:focus-visible {
@@ -102,7 +103,7 @@
 .login__card .field-error {
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
-  background: rgb(255 255 255 / 0.8);
+  background: rgb(255 120 100 / 0.1);
 }
 
 /* Password with a show/hide eye button inside the field. */
@@ -144,7 +145,7 @@
 /* Phones: the card fills the width; the photo shows the plantation band. */
 @media (max-width: 599px) {
   .login__bg {
-    object-position: 70% 100%;
+    object-position: 60% 50%;
   }
 
   .login__card {
